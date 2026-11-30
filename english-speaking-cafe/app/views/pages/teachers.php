@@ -1,7 +1,7 @@
 <?php
 $heading = t('The') . ' <span class="serif-italic">' . t('team.') . '</span>';
 $eyebrow = __('XY Academy');
-$aside = t('A founder-led academy: Hatice teaches, Nikolaos supports the materials, the events and the community.');
+$aside = t('Two trainers, one approach: real conversation, personal feedback and lessons built around your goal.');
 require APP . '/views/partials/page-hero.php';
 ?>
 <section>

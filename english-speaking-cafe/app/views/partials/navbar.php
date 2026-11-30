@@ -11,7 +11,7 @@
           <a href="<?= url('teachers') ?>" class="navbar_link<?= active_nav('teachers') ?>"><?= t('Teachers') ?></a>
           <a href="<?= url('how-it-works') ?>" class="navbar_link<?= active_nav('how-it-works') ?>"><?= t('How It Works') ?></a>
           <a href="<?= url('level-test') ?>" class="navbar_link<?= active_nav('level-test') ?>"><?= t('Level test') ?></a>
-          <a href="<?= url('book') ?>" class="navbar_link<?= active_nav('book') ?>"><?= t('Book a Lesson') ?></a>
+          <a href="<?= url('book') ?>" class="navbar_link is-menu-only<?= active_nav('book') ?>"><?= t('Book a Lesson') ?></a>
           <a href="<?= url('events') ?>" class="navbar_link<?= active_nav('events') ?>"><?= t('Speaking Events') ?></a>
           <a href="<?= url('library') ?>" class="navbar_link<?= active_nav('library') ?>"><?= t('Library') ?></a>
           <a href="<?= url('contact') ?>" class="navbar_link<?= active_nav('contact') ?>"><?= t('Contact') ?></a>

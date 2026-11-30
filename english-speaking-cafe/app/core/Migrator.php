@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 9;
+    public const VERSION = 10;
 
     public static function run(): void
     {
@@ -23,6 +23,7 @@ final class Migrator
         if ($v < 7) self::v7();
         if ($v < 8) self::v8();
         if ($v < 9) self::v9();
+        if ($v < 10) self::v10();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -442,5 +443,27 @@ final class Migrator
             DB::insert('teachers', $data + ['user_id' => $uid]);
         }
         if ($hatice) DB::update('teachers', ['sort_order' => 0, 'is_bookable' => 1], 'id = ?', [$hatice]);
+    }
+
+    /** v10 — Nikolaos rejoint l'équipe pédagogique : parcours universitaire réel, réservable. */
+    private static function v10(): void
+    {
+        $data = [
+            'display_name' => 'Nikolaos Can Xynidis',
+            'origin' => 'Istanbul, Türkiye',
+            'accent' => '',
+            'is_active' => 1,
+            'is_bookable' => 1,
+            'sort_order' => 1,
+            'hourly_rate' => 45,
+            'photo' => 'assets/img/teachers/nikolas-xynidis.jpg',
+            'specialties' => 'Conversation,Teens,University life,Academic English',
+            'headline' => 'Conversation host · Chemical Engineering student (English-medium), Boğaziçi University',
+            'headline_tr' => 'Sohbet sunucusu · Boğaziçi Üniversitesi, Kimya Mühendisliği (İngilizce) öğrencisi',
+            'bio' => 'Nikolaos Can Xynidis studies Chemical Engineering at Boğaziçi University, in the English-medium programme of the Faculty of Engineering. He grew up bilingual — his father is a foreign national — and speaks English at a near-native level. At XY Academy he hosts the conversation tables and evening groups: real-life topics, today’s vocabulary and no pressure, which makes him a natural fit for university students, young professionals and teenagers.',
+            'bio_tr' => 'Nikolaos Can Xynidis, Boğaziçi Üniversitesi Mühendislik Fakültesi’nin İngilizce Kimya Mühendisliği programında okuyor. Yabancı uyruklu babası sayesinde iki dilli büyüdü ve İngilizceyi anadiline yakın bir düzeyde konuşuyor. XY Academy’de sohbet masalarını ve akşam gruplarını yönetiyor: gerçek hayat konuları, güncel kelimeler ve sıfır baskı — üniversite öğrencileri, genç profesyoneller ve gençler için ideal.',
+        ];
+        $n = DB::one("SELECT id FROM teachers WHERE display_name = 'Nikolaos Can Xynidis'");
+        if ($n) DB::update('teachers', $data, 'id = ?', [$n['id']]);
     }
 }

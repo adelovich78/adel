@@ -265,7 +265,15 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .navbar_container { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; }
 .navbar_logo-link { display: flex; align-items: center; gap: .7rem; flex-shrink: 0; }
 .navbar_logo-link .logo_svg { height: 2.9rem; width: auto; }
-.navbar_menu { display: flex; align-items: center; gap: .3rem; }
+.navbar_menu { display: flex; align-items: center; gap: .3rem; min-width: 0; }
+/* Doublons du bouton principal : visibles seulement dans le menu plein écran */
+.navbar_link.is-menu-only { display: none; }
+/* Entre 1180 et 1440 px, le turc allonge les libellés : on resserre le menu */
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .navbar_menu { gap: .05rem; }
+  .navbar_menu .navbar_link { padding-left: .5rem; padding-right: .5rem; font-size: .92rem; }
+  .navbar_button-wrapper .button.hide-tablet-nav { display: none; }
+}
 .navbar_link { position: relative; padding: .55rem .8rem; font-size: .9rem; font-weight: 600; border-radius: var(--radius-round); transition: background-color .3s, color .3s; }
 .navbar_link::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .3rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease-out); }
 .navbar_link:hover::after, .navbar_link.w--current::after { transform: scaleX(1); transform-origin: left; }
@@ -282,6 +290,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .is-home .navbar_component:not(.is-scrolled) .navbar_icon-button, .has-dark-hero .navbar_component:not(.is-scrolled) .navbar_icon-button { border-color: rgba(247,243,234,.3); }
 .is-home .navbar_component:not(.is-scrolled) .button.is-secondary, .has-dark-hero .navbar_component:not(.is-scrolled) .button.is-secondary { --btn-text: var(--cream); border-color: rgba(247,243,234,.35); }
 @media (max-width: 1180px) {
+  .navbar_link.is-menu-only { display: block; }
   .navbar_menu { position: fixed; inset: 0; z-index: -1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 6rem 1.5rem 2rem; background: var(--espresso-ink); color: var(--cream); clip-path: inset(0 0 100% 0); transition: clip-path .8s var(--ease-in-out); }
   .navbar_menu.is-open { clip-path: inset(0 0 0 0); }
   .navbar_menu .navbar_link { font-family: var(--font-display); font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 400; padding: .2rem 0; line-height: 1.15; }

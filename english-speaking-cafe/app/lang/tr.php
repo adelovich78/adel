@@ -606,4 +606,9 @@ return [
     'New here? Start with the free level test.' => 'Yeni misiniz? Ücretsiz seviye testiyle başlayın.',
     'A few questions and you will know which programme to request. Two minutes, no sign-up.' => 'Birkaç soru, hangi programı talep edeceğinizi öğrenin. İki dakika, kayıt yok.',
     'Back to top' => 'Başa dön',
+    'Two trainers, one approach: real conversation, personal feedback and lessons built around your goal.' => 'İki eğitmen, tek bir yaklaşım: gerçek sohbet, kişisel geri bildirim ve hedefinize göre kurgulanan dersler.',
+    'Academic English' => 'Akademik İngilizce',
+    'University life' => 'Üniversite hayatı',
+    'Conversation' => 'Konuşma',
+    'Teens' => 'Gençler',
 ];
