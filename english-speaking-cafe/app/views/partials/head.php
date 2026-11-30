@@ -21,7 +21,7 @@ $metaDesc = $description ?? __('Founder-led English education with Hatice Söz X
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:image" content="<?= e(full_url('assets/logo/logo-full-light.png')) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14263D">
+<meta name="theme-color" content="#0f4a37">
 <link rel="icon" type="image/svg+xml" href="<?= asset('logo/favicon.svg') ?>">
 <link rel="apple-touch-icon" href="<?= asset('logo/apple-touch-icon.png') ?>">
 <link rel="preload" href="<?= url('assets/fonts/playfair.woff2') ?>" as="font" type="font/woff2" crossorigin>
