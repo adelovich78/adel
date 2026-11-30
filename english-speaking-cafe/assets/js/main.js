@@ -430,3 +430,21 @@
     bar.hidden = true;
   });
 })();
+
+/* ---- Bouton « retour en haut » : visible après un écran de défilement ---- */
+(function () {
+  var btn = document.querySelector('[data-to-top]');
+  if (!btn) return;
+  btn.hidden = false;
+  var shown = false;
+  function update() {
+    var should = window.scrollY > window.innerHeight * 0.9;
+    if (should !== shown) { shown = should; btn.classList.toggle('is-visible', should); }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+  btn.addEventListener('click', function () {
+    if (window.__lenis) window.__lenis.scrollTo(0);
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();

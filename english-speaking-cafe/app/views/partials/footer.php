@@ -54,3 +54,8 @@
   </p>
   <button type="button" class="button is-small" data-cookie-ok><?= t('Got it') ?></button>
 </div>
+
+<!-- Retour en haut de page -->
+<button type="button" class="to-top" data-to-top hidden aria-label="<?= t('Back to top') ?>" title="<?= t('Back to top') ?>">
+  <?= icon('arrow', 'to-top_icon') ?>
+</button>

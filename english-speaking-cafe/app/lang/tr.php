@@ -605,4 +605,5 @@ return [
     'Community' => 'Topluluk',
     'New here? Start with the free level test.' => 'Yeni misiniz? Ücretsiz seviye testiyle başlayın.',
     'A few questions and you will know which programme to request. Two minutes, no sign-up.' => 'Birkaç soru, hangi programı talep edeceğinizi öğrenin. İki dakika, kayıt yok.',
+    'Back to top' => 'Başa dön',
 ];
