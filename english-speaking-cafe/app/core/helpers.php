@@ -114,9 +114,11 @@ function clear_old(): void
 function money($amount, ?string $currency = null): string
 {
     $currency = $currency ?: setting('currency', 'EUR');
-    $symbols = ['EUR' => '€', 'USD' => '$', 'GBP' => '£', 'MAD' => 'MAD ', 'DZD' => 'DA ', 'CHF' => 'CHF '];
+    $symbols = ['TRY' => '₺', 'EUR' => '€', 'USD' => '$', 'GBP' => '£', 'MAD' => 'MAD ', 'DZD' => 'DA ', 'CHF' => 'CHF '];
     $n = (float)$amount;
-    $str = fmod($n, 1.0) === 0.0 ? number_format($n, 0, '.', ' ') : number_format($n, 2, '.', ' ');
+    // Séparateur de milliers : point en turc, virgule en anglais
+    $thousands = lang() === 'tr' ? '.' : ',';
+    $str = fmod($n, 1.0) === 0.0 ? number_format($n, 0, ',', $thousands) : number_format($n, 2, ',', $thousands);
     $s = $symbols[$currency] ?? ($currency . ' ');
     return in_array($currency, ['EUR'], true) ? $str . ' ' . $s : $s . $str;
 }
@@ -396,6 +398,15 @@ function lang_url(string $code): string
     $q = $_GET;
     $q['lang'] = $code;
     return strtok($_SERVER['REQUEST_URI'] ?? '/', '?') . '?' . http_build_query($q);
+}
+
+/** Fourchette de prix : « ₺450–500 » */
+function money_range($from, $to = null, ?string $currency = null): string
+{
+    $a = money($from, $currency);
+    if (!$to || (float)$to <= (float)$from) return $a;
+    $b = money($to, $currency);
+    return $a . '–' . ltrim(str_replace(['₺', '€', '$', '£'], '', $b));
 }
 
 /** Réglage traduisible : clé_tr en turc si renseignée */

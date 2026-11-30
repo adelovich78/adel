@@ -18,7 +18,7 @@
   <div class="table_wrap"><table class="data_table">
     <?php foreach (array_slice($payments, 0, 6) as $pay): ?>
     <tr><td><?= e(fmt_date($pay['created_at'], 'j M')) ?></td><td><?= t(ucfirst($pay['purpose'])) ?> <span class="text-color-muted text-size-tiny">· <?= t($pay['method']) ?></span></td><td class="is-num"><b><?= money($pay['amount'], $pay['currency']) ?></b></td><td><?= status_badge($pay['status']) ?></td>
-      <td><?php if ($pay['status'] === 'pending'): ?><form method="post" action="<?= url('payments/' . (int)$pay['id'] . '/pay') ?>"><?= csrf_field() ?><button class="button is-tiny" type="submit"><?= t('Pay') ?></button></form><?php endif; ?></td></tr>
+      <td></td>
     <?php endforeach; ?>
   </table></div>
 </div>

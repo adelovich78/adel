@@ -69,10 +69,11 @@ final class ApiController
     {
         $rows = Booking::availableSessions([
             'program' => input('program'), 'level' => input('level'), 'teacher' => input('teacher'),
+            'format' => in_array(input('format'), ['online', 'in_person'], true) ? input('format') : null,
             'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)input('date')) ? input('date') : null, 'limit' => input('limit', 120),
         ]);
         $out = array_map(fn($r) => [
-            'id' => (int)$r['id'], 'program' => $r['program_name'], 'program_slug' => $r['program_slug'], 'category' => $r['category'],
+            'id' => (int)$r['id'], 'program' => tf($r, 'program_name'), 'program_slug' => $r['program_slug'], 'category' => $r['category'],
             'title' => $r['title'], 'level' => $r['level'], 'starts_at' => $r['starts_at'], 'ends_at' => $r['ends_at'],
             'date' => date('Y-m-d', strtotime($r['starts_at'])), 'day' => fmt_date($r['starts_at'], 'D j M'), 'time' => date('H:i', strtotime($r['starts_at'])),
             'teacher' => $r['teacher_name'], 'teacher_photo' => $r['teacher_photo'] ? media_url($r['teacher_photo']) : null, 'teacher_id' => $r['teacher_id'] ? (int)$r['teacher_id'] : null, 'accent' => $r['teacher_accent'],

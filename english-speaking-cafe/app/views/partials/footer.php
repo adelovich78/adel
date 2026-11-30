@@ -5,46 +5,39 @@
         <div class="footer_top">
           <div>
             <a href="<?= url('/') ?>" class="footer_logo" aria-label="XY Academy"><?= logo('horizontal') ?></a>
-            <p class="text-size-medium" style="margin-top:1.5rem;max-width:22rem;color:rgba(247,243,234,.75)"><?= t('A boutique café where English becomes a conversation, not a lesson.') ?></p>
-            <form class="footer_newsletter" action="<?= url('contact') ?>" method="get">
-              <label class="sr-only" for="nl">Email</label>
-              <input id="nl" class="form_input" type="email" name="email" placeholder="<?= t('Your email for café news') ?>" required>
-              <button class="button is-cream is-small" type="submit"><?= t('Join') ?></button>
-            </form>
+            <p class="text-size-medium" style="margin-top:1.5rem;max-width:24rem;color:rgba(245,240,231,.78)"><?= t('Founder-led English education. Real conversation and personal guidance, online or in welcoming local venues.') ?></p>
+            <p class="text-size-small" style="color:rgba(245,240,231,.6)"><?= t('Founded and led by Hatice Söz Xynidis') ?></p>
           </div>
           <div>
-            <div class="footer_title"><?= t('Speak') ?></div>
-            <a class="footer_link" href="<?= url('programs') ?>"><?= t('All programs') ?></a>
-            <a class="footer_link" href="<?= url('one-to-one') ?>"><?= t('1-to-1 coaching') ?></a>
-            <a class="footer_link" href="<?= url('business') ?>"><?= t('Business English') ?></a>
-            <a class="footer_link" href="<?= url('programs/pronunciation-lab') ?>"><?= t('Pronunciation Lab') ?></a>
-            <a class="footer_link" href="<?= url('programs/kids-english') ?>"><?= t('Kids & teens') ?></a>
+            <div class="footer_title"><?= t('Learn') ?></div>
+            <a class="footer_link" href="<?= url('programs') ?>"><?= t('Programmes') ?></a>
+            <a class="footer_link" href="<?= url('how-it-works') ?>"><?= t('How It Works') ?></a>
+            <a class="footer_link" href="<?= url('book') ?>"><?= t('Book a Lesson') ?></a>
             <a class="footer_link" href="<?= url('level-test') ?>"><?= t('Level test') ?></a>
           </div>
           <div>
-            <div class="footer_title"><?= t('Café') ?></div>
-            <a class="footer_link" href="<?= url('events') ?>"><?= t('Events') ?></a>
-            <a class="footer_link" href="<?= url('teachers') ?>"><?= t('Native teachers') ?></a>
-            <a class="footer_link" href="<?= url('memberships') ?>"><?= t('Memberships') ?></a>
-            <a class="footer_link" href="<?= url('library') ?>"><?= t('Library') ?></a>
-            <a class="footer_link" href="<?= url('about') ?>"><?= t('Our story') ?></a>
+            <div class="footer_title"><?= t('XY Academy') ?></div>
+            <a class="footer_link" href="<?= url('about') ?>"><?= t('About') ?></a>
+            <a class="footer_link" href="<?= url('events') ?>"><?= t('Speaking Events') ?></a>
+            <a class="footer_link" href="<?= url('contact') ?>"><?= t('Contact') ?></a>
+            <a class="footer_link" href="<?= url('legal') ?>"><?= t('Terms, privacy & KVKK') ?></a>
           </div>
           <div>
-            <div class="footer_title"><?= t('Visit') ?></div>
-            <p style="color:rgba(247,243,234,.85)"><?= e(setting('address', '')) ?><br><?= e(setting_t('opening_hours', '')) ?></p>
-            <a class="footer_link" href="mailto:<?= e(setting('contact_email', '')) ?>"><?= e(setting('contact_email', '')) ?></a>
-            <a class="footer_link" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone', ''))) ?>"><?= e(setting('phone', '')) ?></a>
+            <div class="footer_title"><?= t('Contact') ?></div>
+            <?php if (setting('contact_email')): ?><a class="footer_link" href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a><?php endif; ?>
+            <?php if (setting('phone')): ?><a class="footer_link" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone'))) ?>"><?= e(setting('phone')) ?></a><?php endif; ?>
             <?php if (setting('instagram')): ?><a class="footer_link" href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener">Instagram ↗</a><?php endif; ?>
             <?php if (setting('linkedin')): ?><a class="footer_link" href="<?= e(setting('linkedin')) ?>" target="_blank" rel="noopener">LinkedIn ↗</a><?php endif; ?>
+            <p class="text-size-small" style="color:rgba(245,240,231,.6);margin-top:.75rem"><?= t('Lessons take place online or at a venue confirmed with you before the lesson.') ?></p>
           </div>
         </div>
-        <?php $grp = '<div class="footer_wordmark-group"><span>Speak English</span><i>✦</i><em>for real.</em><i>✦</i><span>Engage</span><i>✦</i><em>Learn</em><i>✦</i><span>Connect</span><i>✦</i></div>'; ?>
+        <?php $grp = '<div class="footer_wordmark-group"><span>Speak English</span><i>✦</i><em>with confidence.</em><i>✦</i></div>'; ?>
         <div class="footer_wordmark" aria-hidden="true" data-footer-wordmark>
-          <div class="footer_wordmark-track" data-marquee><?= $grp . $grp ?></div>
+          <div class="footer_wordmark-track" data-marquee><?= $grp . $grp . $grp ?></div>
         </div>
       </div>
       <div class="footer_bottom">
-        <span>© <?= date('Y') ?> XY Academy — English Speaking Café. <?= t('All rights reserved.') ?> · <a href="<?= url('legal') ?>"><?= t('Terms & privacy') ?></a></span>
+        <span>© <?= date('Y') ?> XY Academy. <?= t('All rights reserved.') ?></span>
         <a class="footer_credit" href="https://webina.com.tr" target="_blank" rel="noopener" aria-label="<?= t('Created and developed by Webina') ?> — webina.com.tr">
           <span><?= t('Created and developed by') ?> <b>Webina</b><small>webina.com.tr</small></span>
           <img src="<?= asset('logo/webina-light.png') ?>" alt="Webina — Digital Creation Agency" width="58" height="47" loading="lazy">
@@ -53,3 +46,11 @@
     </div>
   </div>
 </footer>
+
+<!-- Bandeau cookies : uniquement des cookies strictement nécessaires (session, langue, thème). -->
+<div class="cookie_bar" data-cookie-bar hidden>
+  <p class="cookie_bar-text"><?= t('This website only uses the cookies it needs to work: your session, your language and your theme. No advertising or tracking.') ?>
+    <a class="text-link" href="<?= lang_url('/legal') ?>"><?= t('Learn more') ?></a>
+  </p>
+  <button type="button" class="button is-small" data-cookie-ok><?= t('Got it') ?></button>
+</div>

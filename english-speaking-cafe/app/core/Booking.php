@@ -131,6 +131,73 @@ final class Booking
         });
     }
 
+
+    /** Retrouve ou crée un apprenant à partir de son e-mail (réservation sans compte) */
+    public static function learnerFor(string $name, string $email, ?string $phone = null): int
+    {
+        $email = mb_strtolower(trim($email));
+        $u = DB::one('SELECT id, first_name, phone FROM users WHERE email = ?', [$email]);
+        if ($u) {
+            $upd = [];
+            if ($phone && !$u['phone']) $upd['phone'] = mb_substr($phone, 0, 40);
+            if ($upd) DB::update('users', $upd, 'id = ?', [$u['id']]);
+            return (int)$u['id'];
+        }
+        $parts = preg_split('/\s+/', trim($name), 2);
+        return DB::insert('users', [
+            'role' => 'student', 'first_name' => mb_substr($parts[0] ?? $name, 0, 80),
+            'last_name' => mb_substr($parts[1] ?? '', 0, 80), 'email' => $email,
+            'phone' => $phone ? mb_substr($phone, 0, 40) : null, 'password_hash' => null,
+        ]);
+    }
+
+    /**
+     * Demande de cours sur un créneau publié. Aucun paiement : la réservation reste
+     * « en attente de confirmation » jusqu'à validation par l'académie.
+     */
+    public static function requestSeat(int $sessionId, array $d): array
+    {
+        return DB::tx(function () use ($sessionId, $d) {
+            $s = DB::one('SELECT s.*, p.name AS program_name FROM sessions s JOIN programs p ON p.id = s.program_id WHERE s.id = ? FOR UPDATE', [$sessionId]);
+            if (!$s || $s['status'] !== 'scheduled') throw new \DomainException(__('This time is no longer available.'));
+            if (strtotime($s['starts_at']) <= time()) throw new \DomainException(__('This time has already passed.'));
+
+            $userId = self::learnerFor($d['name'], $d['email'], $d['phone'] ?? null);
+            $dup = DB::val("SELECT id FROM bookings WHERE session_id = ? AND user_id = ? AND status IN ('pending','confirmed','waitlist')", [$sessionId, $userId]);
+            if ($dup) throw new \DomainException(__('You already have a request for this time. Check your inbox or contact us.'));
+
+            $taken = (int)DB::val('SELECT COUNT(*) FROM bookings WHERE session_id = ? AND status IN ' . self::SEATED, [$sessionId]);
+            $full = $taken >= (int)$s['capacity'];
+            $row = [
+                'session_id' => $sessionId, 'user_id' => $userId, 'booked_by' => $userId,
+                'guest_name' => mb_substr($d['name'], 0, 160), 'guest_phone' => $d['phone'] ? mb_substr($d['phone'], 0, 40) : null,
+                'format' => $d['format'] ?? $s['mode'] ?? 'online', 'created_at' => date('Y-m-d H:i:s'),
+                'teacher_note' => $d['message'] ? mb_substr($d['message'], 0, 2000) : null,
+            ];
+            if ($full) {
+                $pos = (int)DB::val("SELECT COALESCE(MAX(waitlist_position),0) FROM bookings WHERE session_id = ? AND status = 'waitlist'", [$sessionId]) + 1;
+                $id = DB::insert('bookings', $row + ['status' => 'waitlist', 'waitlist_position' => $pos]);
+                return ['booking_id' => $id, 'status' => 'waitlist', 'position' => $pos];
+            }
+            $id = DB::insert('bookings', $row + ['status' => 'pending']);
+            return ['booking_id' => $id, 'status' => 'pending', 'position' => null];
+        });
+    }
+
+    /** Demande sans créneau publié (l'apprenant propose ses disponibilités) */
+    public static function requestOpen(array $d): int
+    {
+        $userId = self::learnerFor($d['name'], $d['email'], $d['phone'] ?? null);
+        return DB::insert('lesson_requests', [
+            'program_id' => $d['program_id'] ?: null, 'user_id' => $userId,
+            'name' => mb_substr($d['name'], 0, 160), 'email' => mb_strtolower(trim($d['email'])),
+            'phone' => $d['phone'] ? mb_substr($d['phone'], 0, 40) : null,
+            'format' => in_array($d['format'] ?? '', ['online', 'in_person'], true) ? $d['format'] : 'online',
+            'preferred' => $d['preferred'] ? mb_substr($d['preferred'], 0, 190) : null,
+            'message' => $d['message'] ? mb_substr($d['message'], 0, 2000) : null,
+        ]);
+    }
+
     /** Annule une réservation et promeut la liste d'attente */
     public static function cancel(int $bookingId, bool $force = false): void
     {
@@ -200,6 +267,10 @@ final class Booking
         if (!empty($f['program'])) { $where[] = 'p.slug = ?'; $params[] = $f['program']; }
         if (!empty($f['teacher'])) { $where[] = 's.teacher_id = ?'; $params[] = (int)$f['teacher']; }
         if (!empty($f['date'])) { $where[] = 'DATE(s.starts_at) = ?'; $params[] = $f['date']; }
+        if (!empty($f['format'])) {
+            $where[] = 's.mode = ?';
+            $params[] = $f['format'] === 'in_person' ? 'cafe' : 'online';
+        }
         if (!empty($f['level']) && in_array($f['level'], CEFR, true)) {
             $idx = cefr_index($f['level']);
             $where[] = "(s.level IS NULL OR s.level = ?)";
@@ -209,7 +280,7 @@ final class Booking
         }
         $limit = min(200, max(1, (int)($f['limit'] ?? 80)));
         $sql = 'SELECT s.*, p.name AS program_name, p.slug AS program_slug, p.category, p.price AS program_price, p.duration_min,
-                       t.display_name AS teacher_name, t.accent AS teacher_accent, t.photo AS teacher_photo,
+                       t.display_name AS teacher_name, t.accent AS teacher_accent, t.photo AS teacher_photo, p.name_tr AS program_name_tr, p.duration_to, p.price_to,
                        (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.id AND b.status IN ' . self::SEATED . ') AS taken,
                        (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.id AND b.status = \'waitlist\') AS waiting
                 FROM sessions s JOIN programs p ON p.id = s.program_id LEFT JOIN teachers t ON t.id = s.teacher_id

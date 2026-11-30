@@ -88,7 +88,10 @@ final class AdminController
                     ['title', 'text', 'Title / theme'], ['level', 'select', 'Level', 'options' => ['' => 'Any (program range)'] + self::levels()],
                     ['starts_at', 'datetime', 'Starts', 'required' => true], ['ends_at', 'datetime', 'Ends', 'required' => true],
                     ['capacity', 'number', 'Capacity', 'help' => 'Cannot be set below the number of seated learners'], ['price', 'decimal', 'Price override', 'help' => 'Empty = program price'],
-                    ['room', 'text', 'Room / table'], ['mode', 'select', 'Mode', 'options' => ['cafe' => 'At the café', 'online' => 'Online']],
+                    ['mode', 'select', 'Format', 'options' => ['online' => 'Online', 'cafe' => 'Face-to-face']],
+                    ['venue', 'text', 'Venue (face-to-face)', 'help' => 'Written in the confirmation email'],
+                    ['meeting_link', 'text', 'Meeting link (online)', 'help' => 'Zoom / Meet link sent with the confirmation'],
+                    ['room', 'text', 'Room / table'],
                     ['status', 'select', 'Status', 'options' => ['scheduled' => 'Scheduled', 'cancelled' => 'Cancelled', 'completed' => 'Completed']],
                 ],
             ],
@@ -183,6 +186,18 @@ final class AdminController
                 'list' => ['name' => 'Name', 'contact_email' => 'Contact', 'seats_included' => 'Seats'],
                 'search' => ['name', 'contact_email'],
                 'fields' => fn() => [['name', 'text', 'Name', 'required' => true], ['contact_email', 'email', 'Contact email'], ['seats_included', 'number', 'Seats included'], ['notes', 'textarea', 'Notes']],
+            ],
+            'requests' => [
+                'table' => 'lesson_requests', 'label' => 'Lesson requests', 'singular' => 'request', 'icon' => 'mail',
+                'query' => 'SELECT lr.*, p.name AS program FROM lesson_requests lr LEFT JOIN programs p ON p.id = lr.program_id',
+                'order' => 'lr.created_at DESC', 'alias' => 'lr',
+                'list' => ['created_at' => 'Received', 'name' => 'Name', 'email' => 'Email', 'phone' => 'Phone', 'program' => 'Programme', 'format' => 'Format', 'preferred' => 'Preferred', 'status' => 'Status'],
+                'search' => ['lr.name', 'lr.email', 'lr.phone'], 'filter' => ['status' => ['new', 'contacted', 'scheduled', 'declined']],
+                'fields' => fn() => [
+                    ['status', 'select', 'Status', 'options' => ['new' => 'New', 'contacted' => 'Contacted', 'scheduled' => 'Scheduled', 'declined' => 'Declined']],
+                    ['admin_note', 'textarea', 'Internal note'],
+                ],
+                'no_create' => true,
             ],
             'messages' => [
                 'table' => 'contact_messages', 'label' => 'Messages', 'singular' => 'message', 'icon' => 'mail',
@@ -420,22 +435,21 @@ final class AdminController
         'contact_email' => ['Contact email', ''],
         'phone' => ['Phone', ''],
         'address' => ['Address', ''],
-        'opening_hours' => ['Opening hours (English)', ''],
+        'opening_hours' => ['Opening hours (optional)', ''],
         'opening_hours_tr' => ['Opening hours (Turkish)', 'Pzt–Cum 9:00–21:30 · Cmt 10:00–18:00'],
         'instagram' => ['Instagram URL', ''],
         'linkedin' => ['LinkedIn URL', ''],
         'whatsapp' => ['WhatsApp number', ''],
-        'booking_hold_minutes' => ['Seat hold during online payment (minutes)', '20'],
-        'cancellation_hours' => ['Free cancellation until (hours before)', '12'],
-        'allow_onsite_payment' => ['Allow “pay at the café” (1/0)', '1'],
+        'cancellation_hours' => ['Free cancellation until (hours before)', '24'],
         'hero_tagline' => ['Hero tagline', 'SPEAK ENGLISH. FOR REAL.'],
+        'legal_company' => ['Legal: service provider (name, address)', ''],
+        'legal_tax' => ['Legal: tax office and number', ''],
+        'default_venue' => ['Default venue for face-to-face lessons', ''],
+        'default_meeting_link' => ['Default online meeting link', ''],
+        'pack_4_price' => ['Online pack — 4 lessons', '4200'],
+        'pack_8_price' => ['Online pack — 8 lessons', '8000'],
         'hero_subtitle' => ['Hero subtitle (English)', ''],
         'hero_subtitle_tr' => ['Hero subtitle (Turkish)', 'Anadili İngilizce olan öğretmenlerle, beş kişilik masalarda, güzel bir kahve eşliğinde gerçek İngilizce pratiği yaptığınız butik bir kafe.'],
-        'stat_learners' => ['Stat: learners', '1200'],
-        'stat_countries' => ['Stat: nationalities', '38'],
-        'stat_sessions' => ['Stat: sessions hosted', '9400'],
-        'trial_price' => ['Trial session price', '15'],
-        'business_from_price' => ['Business: “from” price per employee/month', '149'],
     ];
 
     public function settings(): void
@@ -452,5 +466,15 @@ final class AdminController
         }
         flash('success', 'Settings saved.');
         redirect('/admin/settings');
+    }
+
+    /** Statut d'une demande de cours sans créneau */
+    public function requestStatus(string $id): void
+    {
+        $status = (string)input('status');
+        if (!in_array($status, ['new', 'contacted', 'scheduled', 'declined'], true)) abort(400);
+        DB::update('lesson_requests', ['status' => $status], 'id = ?', [(int)$id]);
+        flash('success', __('Request updated.'));
+        back();
     }
 }

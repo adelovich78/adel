@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 4;
+    public const VERSION = 7;
 
     public static function run(): void
     {
@@ -18,6 +18,9 @@ final class Migrator
         if ($v < 2) self::v2();
         if ($v < 3) self::v3();
         if ($v < 4) self::v4();
+        if ($v < 5) self::v5();
+        if ($v < 6) self::v6();
+        if ($v < 7) self::v7();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -153,5 +156,184 @@ final class Migrator
         foreach (['Hatice Söz Xynidis' => 0, 'Nikolas Xynidis' => 1, 'Julia Whitmore' => 2, 'Ethan Clarke' => 3] as $name => $order) {
             DB::q('UPDATE teachers SET sort_order = ? WHERE display_name = ?', [$order, $name]);
         }
+    }
+
+    /**
+     * v5 — Audit « Developer Brief 29/11/2026 » : crédibilité et transparence.
+     * Supprime tout contenu non vérifié (faux professeurs, statistiques, témoignages,
+     * événements et bibliothèque de démonstration), repositionne la marque et
+     * applique la grille tarifaire en livres turques.
+     */
+    private static function v5(): void
+    {
+        foreach ([
+            'programs' => ['price_to' => 'DECIMAL(8,2) NULL', 'duration_to' => 'SMALLINT UNSIGNED NULL', 'formats' => "VARCHAR(40) NOT NULL DEFAULT 'online,in_person'"],
+            'bookings' => ['guest_name' => 'VARCHAR(160) NULL', 'guest_phone' => 'VARCHAR(40) NULL', 'format' => "ENUM('online','in_person') NULL", 'admin_note' => 'TEXT NULL'],
+        ] as $table => $cols) {
+            foreach ($cols as $c => $d) self::addColumn($table, $c, $d);
+        }
+
+        // --- 1. Professeurs : uniquement les personnes réelles et confirmées
+        $hatice = DB::one("SELECT * FROM teachers WHERE display_name LIKE 'Hatice%'");
+        $haticeId = $hatice['id'] ?? null;
+        if ($haticeId) {
+            DB::update('teachers', [
+                'display_name' => 'Hatice Söz Xynidis',
+                'origin' => 'İstanbul, Türkiye',
+                'accent' => 'International',
+                'photo' => 'assets/img/teachers/hatice-soz-xynidis.jpg',
+                'specialties' => 'General English,Business English,Speaking,Professional Communication',
+                'headline' => 'Founder & Lead English Trainer · Corporate English Trainer | Business & General English Instructor',
+                'headline_tr' => 'Kurucu ve Baş İngilizce Eğitmeni · Kurumsal İngilizce Eğitmeni | İş ve Genel İngilizce Öğretmeni',
+                'bio' => 'Hatice Söz Xynidis is the founder and lead English trainer at XY Academy, specialising in General English, Business English and speaking-focused programmes. With over 10 years of teaching experience, she designs practical, interactive learning experiences that help learners communicate with greater confidence in everyday and professional situations.',
+                'bio_tr' => 'Hatice Söz Xynidis, XY Academy’nin kurucusu ve baş İngilizce eğitmenidir. Genel İngilizce, İş İngilizcesi ve konuşma odaklı programlarda uzmanlaşmaktadır. 10 yılı aşkın öğretmenlik deneyimiyle, öğrencilerin günlük ve profesyonel ortamlarda daha özgüvenli iletişim kurmalarını destekleyen pratik ve interaktif öğrenme deneyimleri tasarlamaktadır.',
+                'hourly_rate' => 1100, 'sort_order' => 0, 'is_active' => 1,
+            ], 'id = ?', [$haticeId]);
+        }
+        // Profils non vérifiés ou inventés : séances réattribuées puis suppression
+        foreach (DB::all("SELECT id, user_id FROM teachers WHERE display_name NOT LIKE 'Hatice%'") as $t) {
+            DB::q('UPDATE sessions SET teacher_id = ? WHERE teacher_id = ?', [$haticeId, $t['id']]);
+            DB::q('UPDATE progress SET teacher_id = NULL WHERE teacher_id = ?', [$t['id']]);
+            DB::q('DELETE FROM teachers WHERE id = ?', [$t['id']]);
+            if ($t['user_id']) DB::q("DELETE FROM users WHERE id = ? AND role = 'teacher'", [$t['user_id']]);
+        }
+
+        // --- 2. Comptes et réservations de démonstration
+        DB::q("DELETE FROM users WHERE email LIKE '%@demo.cafe' OR email LIKE '%@northwind.demo' OR last_name = 'Demo'");
+        DB::q("DELETE FROM companies WHERE name = 'Northwind Logistics'");
+        DB::q("DELETE FROM users WHERE email IS NULL AND role = 'student' AND password_hash IS NULL");
+        // Créneaux sans aucune réservation réelle : fausse disponibilité
+        DB::q('DELETE FROM sessions WHERE id NOT IN (SELECT DISTINCT session_id FROM bookings)');
+        DB::q("DELETE FROM contact_messages WHERE email LIKE '%@example.com'");
+
+        // --- 3. Événements : uniquement ceux dont la date, le lieu et la capacité sont confirmés
+        DB::q("DELETE FROM event_registrations WHERE event_id IN (SELECT id FROM events WHERE location = 'XY Academy Speaking Café')");
+        DB::q("DELETE FROM events WHERE location = 'XY Academy Speaking Café'");
+
+        // --- 4. Bibliothèque : les fichiers de démonstration ne sont pas des ressources réelles
+        DB::q('DELETE FROM book_downloads');
+        DB::q('DELETE FROM books');
+
+        // --- 5. Abonnements masqués pendant la phase pilote
+        DB::q('UPDATE membership_plans SET is_active = 0');
+
+        // --- 6. Programmes : intitulés, formats, durées et tarifs du brief
+        $programs = [
+            ['conversation-groups', 'Small Group Conversation', 'Küçük Grup Konuşma',
+             'Speak more in a small group guided by your trainer.', 'Eğitmeniniz rehberliğinde küçük bir grupta daha çok konuşun.',
+             'A guided conversation session in a small group. Each meeting has a clear topic and gives every learner plenty of speaking time, with feedback on fluency, vocabulary and pronunciation.',
+             'Küçük bir grupta, eğitmen rehberliğinde konuşma seansı. Her buluşmanın net bir konusu vardır; her katılımcıya bolca konuşma zamanı tanınır ve akıcılık, kelime bilgisi ve telaffuz üzerine geri bildirim verilir.',
+             'Adults and university students', 'Yetişkinler ve üniversite öğrencileri', 60, 75, 450, 500, 'online,in_person', 5],
+            ['one-to-one', 'One-to-One Coaching', 'Birebir Koçluk',
+             'A private lesson built entirely around your goals.', 'Tamamen sizin hedeflerinize göre kurgulanan özel ders.',
+             'A private lesson designed around your objective: everyday confidence, work situations, interviews, presentations or exam speaking practice. Available online or face-to-face.',
+             'Hedefinize göre tasarlanan özel ders: günlük özgüven, iş durumları, mülakatlar, sunumlar veya sınav konuşma pratiği. Online veya yüz yüze yapılabilir.',
+             'All learners', 'Tüm öğrenciler', 60, null, 1100, 1200, 'online,in_person', 1],
+            ['conversation-tables', 'Conversation Tables', 'Konuşma Masaları',
+             'Relaxed group speaking practice on a set topic.', 'Belirlenen bir konu üzerine rahat grup konuşma pratiği.',
+             'A relaxed speaking session around a prepared topic. Lower intensity than a full lesson: the focus is on practising, listening to others and building the habit of speaking English.',
+             'Önceden hazırlanmış bir konu üzerine rahat bir konuşma seansı. Tam bir derse göre daha hafif: amaç pratik yapmak, başkalarını dinlemek ve İngilizce konuşma alışkanlığı kazanmaktır.',
+             'Adults and university students', 'Yetişkinler ve üniversite öğrencileri', 45, 60, 350, 400, 'online,in_person', 6],
+            ['business-english', 'Business English', 'İş İngilizcesi',
+             'Meetings, presentations and professional communication.', 'Toplantılar, sunumlar ve profesyonel iletişim.',
+             'Practical English for the workplace: meetings, presentations, business correspondence, phone and video calls, and real workplace scenarios adapted to your sector.',
+             'İş hayatı için pratik İngilizce: toplantılar, sunumlar, iş yazışmaları, telefon ve video görüşmeleri ve sektörünüze uyarlanmış gerçek iş yeri senaryoları.',
+             'Professionals and companies', 'Profesyoneller ve şirketler', 60, null, 1250, null, 'online,in_person', 1],
+            ['pronunciation-workshop', 'Pronunciation Workshop', 'Telaffuz Atölyesi',
+             'Work on sounds, word stress, rhythm and intonation.', 'Sesler, vurgu, ritim ve tonlama üzerine çalışın.',
+             'A practical workshop on the sounds, word stress, rhythm and intonation of English, with exercises you can continue on your own between sessions.',
+             'İngilizcenin sesleri, kelime vurgusu, ritmi ve tonlaması üzerine pratik bir atölye; seanslar arasında tek başınıza sürdürebileceğiniz alıştırmalarla birlikte.',
+             'All learners', 'Tüm öğrenciler', 45, 60, 450, 500, 'online,in_person', 5],
+            ['kids-english', 'Kids English Club', 'Çocuk İngilizce Kulübü',
+             'Games, stories and songs for young learners.', 'Küçük yaş grubu için oyunlar, hikâyeler ve şarkılar.',
+             'A playful club for young learners: games, stories, songs and simple speaking activities that build vocabulary and confidence step by step.',
+             'Küçük öğrenciler için eğlenceli bir kulüp: oyunlar, hikâyeler, şarkılar ve kelime dağarcığını ve özgüveni adım adım geliştiren basit konuşma etkinlikleri.',
+             'Children', 'Çocuklar', 60, 75, 500, 650, 'online,in_person', 6],
+            ['teen-english', 'Teen English Workshop', 'Genç İngilizce Atölyesi',
+             'Speaking, school support and exam practice for teenagers.', 'Gençler için konuşma, okul desteği ve sınav pratiği.',
+             'A workshop for teenagers combining speaking practice, school support and exam preparation, with topics chosen to keep the group engaged.',
+             'Gençler için konuşma pratiği, okul desteği ve sınav hazırlığını birleştiren bir atölye; grubun ilgisini canlı tutacak konularla.',
+             'Teenagers', 'Gençler', 60, 75, 500, 650, 'online,in_person', 6],
+        ];
+        $keep = [];
+        foreach ($programs as $i => $p) {
+            [$slug, $name, $nameTr, $tag, $tagTr, $desc, $descTr, $aud, $audTr, $dur, $durTo, $price, $priceTo, $formats, $cap] = $p;
+            $data = [
+                'name' => $name, 'name_tr' => $nameTr, 'tagline' => $tag, 'tagline_tr' => $tagTr,
+                'description' => $desc, 'description_tr' => $descTr, 'audience' => $aud, 'audience_tr' => $audTr,
+                'duration_min' => $dur, 'duration_to' => $durTo, 'price' => $price, 'price_to' => $priceTo,
+                'formats' => $formats, 'capacity' => $cap, 'min_level' => 'A1', 'max_level' => 'C2',
+                'membership_eligible' => 0, 'is_active' => 1, 'sort_order' => $i,
+            ];
+            // Anciens intitulés du site pilote
+            $old = ['pronunciation-workshop' => 'pronunciation-lab', 'teen-english' => 'teens-english'][$slug] ?? $slug;
+            $row = DB::one('SELECT id FROM programs WHERE slug = ?', [$slug]) ?: DB::one('SELECT id FROM programs WHERE slug = ?', [$old]);
+            if ($row) { DB::update('programs', $data + ['slug' => $slug], 'id = ?', [$row['id']]); $keep[] = (int)$row['id']; }
+            else $keep[] = DB::insert('programs', $data + ['slug' => $slug, 'category' => 'group', 'color' => 'green']);
+        }
+        if ($keep) DB::q('UPDATE programs SET is_active = 0 WHERE id NOT IN (' . implode(',', $keep) . ')');
+        // Catégories alignées sur les sept programmes
+        foreach (['conversation-groups' => 'group', 'one-to-one' => 'one_to_one', 'conversation-tables' => 'table',
+                  'business-english' => 'business', 'pronunciation-workshop' => 'pronunciation',
+                  'kids-english' => 'kids', 'teen-english' => 'teens'] as $slug => $cat) {
+            DB::q('UPDATE programs SET category = ? WHERE slug = ?', [$cat, $slug]);
+        }
+
+        // --- 7. Réglages : repositionnement de la marque, aucune statistique inventée
+        $settings = [
+            'currency' => 'TRY',
+            'hero_tagline' => 'Speak English with confidence.',
+            'hero_subtitle' => 'Real conversation. Personal guidance. Practical English for everyday life, work and study — online or in welcoming local venues.',
+            'hero_subtitle_tr' => 'Gerçek sohbet, kişisel rehberlik. Günlük yaşam, iş ve eğitim için pratik İngilizce — online veya önceden planlanan buluşma mekânlarında.',
+            'address' => '', 'opening_hours' => '', 'opening_hours_tr' => '',
+            'stat_learners' => '', 'stat_countries' => '', 'stat_sessions' => '',
+            'trial_price' => '', 'business_from_price' => '',
+            'pack_4_price' => '4200', 'pack_8_price' => '8000',
+            'booking_mode' => 'request', 'cancellation_hours' => '24',
+        ];
+        foreach ($settings as $k => $v) {
+            DB::q('INSERT INTO settings (`key`, `value`, label) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)', [$k, $v, $k]);
+        }
+        // Réglages obsolètes (café permanent, paiement non connecté)
+        DB::q("DELETE FROM settings WHERE `key` IN ('allow_onsite_payment', 'booking_hold_minutes')");
+    }
+
+    /** v6 — Demandes de cours sans créneau fixe + lieu/lien de la séance */
+    private static function v6(): void
+    {
+        self::addColumn('sessions', 'meeting_link', 'VARCHAR(255) NULL');
+        self::addColumn('sessions', 'venue', 'VARCHAR(190) NULL');
+        DB::pdo()->exec("CREATE TABLE IF NOT EXISTS lesson_requests (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            program_id INT UNSIGNED NULL,
+            user_id INT UNSIGNED NULL,
+            name VARCHAR(160) NOT NULL,
+            email VARCHAR(190) NOT NULL,
+            phone VARCHAR(40) NULL,
+            format ENUM('online','in_person') NOT NULL DEFAULT 'online',
+            preferred VARCHAR(190) NULL,
+            message TEXT NULL,
+            status ENUM('new','contacted','scheduled','declined') NOT NULL DEFAULT 'new',
+            admin_note TEXT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_status (status),
+            CONSTRAINT fk_lr_program FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE SET NULL,
+            CONSTRAINT fk_lr_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        foreach ([
+            'legal_company' => '', 'legal_tax' => '',
+            'default_venue' => '', 'default_meeting_link' => '',
+        ] as $k => $v) {
+            DB::q('INSERT IGNORE INTO settings (`key`, `value`, label) VALUES (?, ?, ?)', [$k, $v, $k]);
+        }
+    }
+
+    /** v7 — Suppression des coordonnées fictives (aucune donnée inventée). */
+    private static function v7(): void
+    {
+        // Numéro de démonstration français : effacé tant qu'un vrai numéro n'est pas fourni.
+        DB::q("UPDATE settings SET `value` = '' WHERE `key` = 'phone' AND `value` LIKE '+33%'");
+        // Adresse e-mail de démonstration : remplacée par le domaine réel du site.
+        DB::q("UPDATE settings SET `value` = 'info@xy-academy.net' WHERE `key` = 'contact_email' AND `value` LIKE '%@xyacademy.cafe'");
     }
 }

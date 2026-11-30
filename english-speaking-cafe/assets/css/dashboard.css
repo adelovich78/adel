@@ -2,8 +2,8 @@
    Espaces connectés : élève, prof, parent, entreprise, admin
    ========================================================= */
 .dash_layout { display: grid; grid-template-columns: 17rem 1fr; min-height: 100svh; }
-.dash_sidebar { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 1rem; background: var(--espresso-ink); color: var(--cream); overflow-y: auto; --logo-primary: var(--cream); --logo-accent: var(--amber-2); --logo-dots: var(--espresso-ink); }
-:root[data-theme="dark"] .dash_sidebar { background: #0b0a09; border-right: 1px solid var(--color-border); }
+.dash_sidebar { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 1rem; background: var(--navy); color: var(--ivory); overflow-y: auto; --logo-primary: var(--cream); --logo-accent: var(--amber-2); --logo-dots: var(--espresso-ink); }
+:root[data-theme="dark"] .dash_sidebar { background: #091320; border-right: 1px solid var(--color-border); }
 .dash_logo { padding: 0 .5rem; } .dash_logo .logo_svg { height: 2.6rem; width: auto; }
 .dash_nav { display: grid; gap: .15rem; }
 .dash_nav-title { font-size: .66rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; opacity: .45; padding: 1rem .75rem .4rem; }

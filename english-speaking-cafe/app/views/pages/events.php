@@ -1,16 +1,24 @@
 <?php
-$heading = t('After hours,') . ' <span class="serif-italic">' . t('in English.') . '</span>';
-$eyebrow = __('Events');
-$aside = t('Quiz nights, debates, movie nights, networking, book club and karaoke. Free for Flat White & Club members.');
+$heading = t('Speaking') . ' <span class="serif-italic">' . t('events.') . '</span>';
+$eyebrow = __('Speaking Events');
+$aside = t('Occasional speaking meetups, conversation tables, quiz and film evenings. An event appears here only once its date, venue, host and number of places are confirmed.');
 require APP . '/views/partials/page-hero.php';
 ?>
-<section class="section_marquee is-amber" aria-hidden="true"><div class="marquee_track" data-marquee><?php for ($k = 0; $k < 2; $k++): ?><div class="marquee_group"><span><?= t('Quiz night') ?></span><?= icon('sparkles', 'marquee_star') ?><span><em><?= t('Debate club') ?></em></span><?= icon('sparkles', 'marquee_star') ?><span><?= t('Movie night') ?></span><?= icon('sparkles', 'marquee_star') ?><span><em><?= t('Networking') ?></em></span><?= icon('sparkles', 'marquee_star') ?><span><?= t('Book club') ?></span><?= icon('sparkles', 'marquee_star') ?><span><em><?= t('Karaoke') ?></em></span><?= icon('sparkles', 'marquee_star') ?></div><?php endfor; ?></div></section>
 <section>
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
-    <div class="events_list">
-      <?php $withDesc = true; foreach ($events as $ev) include APP . '/views/partials/event-row.php'; ?>
-      <?php if (!$events): ?><div class="empty_state"><?= t('New events are brewing. Check back soon!') ?></div><?php endif; ?>
-    </div>
+    <?php if ($events): ?>
+      <div class="events_list"><?php $withDesc = true; foreach ($events as $ev) include APP . '/views/partials/event-row.php'; ?></div>
+      <p class="text-size-small text-color-muted margin-top margin-medium"><?= t('Requesting a place does not confirm it: we reply by email with the details and the number of places left.') ?></p>
+    <?php else: ?>
+      <div class="empty_state" style="padding:4rem 1.5rem">
+        <h2 class="heading-style-h3" style="margin:0 0 .75rem"><?= t('No event is scheduled at the moment.') ?></h2>
+        <p class="max-width-medium align-center"><?= t('Speaking events are occasional. The next date, venue and number of places will be published here as soon as they are confirmed.') ?></p>
+        <div class="button-group is-center margin-top margin-medium">
+          <a class="button" href="<?= url('contact?topic=Speaking events') ?>"><?= t('Keep me informed') ?></a>
+          <a class="button is-secondary" href="<?= url('programs') ?>"><?= t('Explore Programmes') ?></a>
+        </div>
+      </div>
+    <?php endif; ?>
   </div></div></div>
 </section>
 <?php require APP . '/views/partials/cta.php'; ?>

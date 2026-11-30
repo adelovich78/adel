@@ -1,6 +1,7 @@
 <?php
-$heading = t('Come say') . ' <span class="serif-italic">' . t('hello.') . '</span>';
+$heading = t('Get in') . ' <span class="serif-italic">' . t('touch.') . '</span>';
 $eyebrow = __('Contact');
+$aside = t('A question about a programme, a group for your company, or the next speaking event? Write to us and we reply by email.');
 require APP . '/views/partials/page-hero.php';
 $topic = old('topic', input('topic', 'General'));
 ?>
@@ -15,16 +16,21 @@ $topic = old('topic', input('topic', 'General'));
           <div class="form_field"><label class="form_label" for="c-email"><?= t('Email') ?></label><input class="form_input" id="c-email" type="email" name="email" value="<?= e(old('email', input('email', ''))) ?>" required></div>
         </div>
         <div class="form_field"><label class="form_label" for="c-topic"><?= t('Topic') ?></label>
-          <select class="form_input" id="c-topic" name="topic"><?php foreach (['General', 'Booking', 'Business', 'Kids & teens', 'Memberships', 'Events', 'Careers'] as $tp): ?><option value="<?= e($tp) ?>" <?= $tp === $topic ? 'selected' : '' ?>><?= t($tp) ?></option><?php endforeach; ?></select></div>
+          <select class="form_input" id="c-topic" name="topic"><?php foreach (['General', 'Booking a lesson', 'Business English', 'Kids & teens', 'Speaking events', 'Other'] as $tp): ?><option value="<?= e($tp) ?>" <?= $tp === $topic ? 'selected' : '' ?>><?= t($tp) ?></option><?php endforeach; ?></select></div>
         <div class="form_field"><label class="form_label" for="c-msg"><?= t('Message') ?></label><textarea class="form_input" id="c-msg" name="message" required><?= e(old('message')) ?></textarea></div>
+        <p class="text-size-tiny text-color-muted"><?= t('By sending this message you accept our') ?> <a class="text-link" href="<?= url('legal') ?>"><?= t('privacy notice') ?></a>.</p>
         <button class="button" type="submit" data-magnetic><?= t('Send message') ?> <?= icon('arrow', 'button_arrow') ?></button>
       </form>
       <div>
         <div class="feature_list" style="margin-top:0">
-          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('pin') ?></span><div><b><?= t('Visit the café') ?></b><p class="text-color-muted" style="margin:.25rem 0 0"><?= e(setting('address', '')) ?></p></div></div>
-          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('clock') ?></span><div><b><?= t('Opening hours') ?></b><p class="text-color-muted" style="margin:.25rem 0 0"><?= e(setting_t('opening_hours', '')) ?></p></div></div>
-          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('phone') ?></span><div><b><?= t('Call us') ?></b><p style="margin:.25rem 0 0"><a href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone', ''))) ?>"><?= e(setting('phone', '')) ?></a></p></div></div>
-          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('mail') ?></span><div><b><?= t('Email') ?></b><p style="margin:.25rem 0 0"><a href="mailto:<?= e(setting('contact_email', '')) ?>"><?= e(setting('contact_email', '')) ?></a></p></div></div>
+          <?php if (setting('contact_email')): ?>
+          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('mail') ?></span><div><b><?= t('Email') ?></b><p style="margin:.25rem 0 0"><a class="text-link" href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a></p></div></div>
+          <?php endif; ?>
+          <?php if (setting('phone')): ?>
+          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('phone') ?></span><div><b><?= t('Phone') ?></b><p style="margin:.25rem 0 0"><a class="text-link" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone'))) ?>"><?= e(setting('phone')) ?></a></p></div></div>
+          <?php endif; ?>
+          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('pin') ?></span><div><b><?= t('Where lessons take place') ?></b><p class="text-color-muted" style="margin:.25rem 0 0"><?= t('Online, or at a venue in Istanbul confirmed with you before the lesson.') ?></p></div></div>
+          <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('clock') ?></span><div><b><?= t('Reply time') ?></b><p class="text-color-muted" style="margin:.25rem 0 0"><?= t('We answer messages and booking requests by email, usually within one working day.') ?></p></div></div>
         </div>
         <div class="contact-logo_component margin-top margin-medium" data-reveal="scale" aria-hidden="true"><?= logo('full', 'contact-logo_svg') ?></div>
       </div>

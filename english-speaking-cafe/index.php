@@ -16,17 +16,26 @@ $r = new Router();
 $r->get('/', [Site::class, 'home']);
 $r->get('/programs', [Site::class, 'programs']);
 $r->get('/programs/{slug}', [Site::class, 'program']);
-$r->get('/one-to-one', [Site::class, 'oneToOne']);
-$r->get('/business', [Site::class, 'business']);
+$r->get('/how-it-works', [Site::class, 'howItWorks']);
 $r->get('/events', [Site::class, 'events']);
-$r->get('/teachers', [Site::class, 'teachers']);
-$r->get('/memberships', [Site::class, 'memberships']);
 $r->get('/about', [Site::class, 'about']);
+// Anciennes adresses conservées pour le référencement
+$r->get('/one-to-one', fn() => redirect('/programs/one-to-one'));
+$r->get('/business', fn() => redirect('/programs/business-english'));
+$r->get('/teachers', fn() => redirect('/about'));
+$r->get('/memberships', fn() => redirect('/programs'));
+$r->get('/programs/pronunciation-lab', fn() => redirect('/programs/pronunciation-workshop'));
+$r->get('/programs/teens-english', fn() => redirect('/programs/teen-english'));
 $r->get('/contact', [Site::class, 'contact']);
 $r->post('/contact', [Site::class, 'contactSend']);
 $r->get('/library', [Site::class, 'library']);
+$r->post('/admin/requests/{id}/status', [Admin::class, 'requestStatus']);
 $r->get('/library/download/{id}', [Site::class, 'download']);
 $r->get('/legal', [Site::class, 'legal']);
+$r->get('/privacy', [Site::class, 'legal']);
+$r->get('/kvkk', [Site::class, 'legal']);
+$r->get('/sitemap.xml', [Site::class, 'sitemap']);
+$r->get('/robots.txt', [Site::class, 'robots']);
 $r->get('/level-test', [Test::class, 'show']);
 $r->post('/level-test', [Test::class, 'submit']);
 $r->get('/level-test/result', [Test::class, 'result']);
@@ -46,15 +55,9 @@ $r->post('/reset/{token}', [AuthC::class, 'reset']);
 // --- Réservation & paiement
 $r->get('/book', [Book::class, 'wizard']);
 $r->post('/book', [Book::class, 'store']);
+$r->get('/book/sent', [Book::class, 'sent']);
 $r->post('/bookings/{id}/cancel', [Book::class, 'cancel']);
-$r->post('/payments/{id}/pay', [Book::class, 'pay']);
-$r->get('/checkout/{id}', [Book::class, 'demoCheckout']);
-$r->post('/checkout/{id}', [Book::class, 'demoConfirm']);
-$r->get('/payment/success', [Book::class, 'success']);
-$r->get('/payment/cancel', [Book::class, 'cancelled']);
-$r->post('/memberships/{id}/join', [Book::class, 'joinMembership']);
 $r->post('/events/{id}/register', [Book::class, 'registerEvent']);
-$r->post('/stripe/webhook', [Book::class, 'webhook']);
 
 // --- Tableaux de bord
 $r->get('/dashboard', [Dash::class, 'index']);

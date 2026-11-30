@@ -6,9 +6,9 @@ $unread = $role === 'admin' ? (int)\App\Core\DB::val('SELECT COUNT(*) FROM conta
 $links = match ($role) {
     'admin' => [
         'Overview' => [['admin', 'chart', 'Dashboard'], ['admin/settings', 'settings', 'Settings']],
-        'Café' => [['admin/sessions', 'calendar', 'Sessions'], ['admin/bookings', 'ticket', 'Bookings'], ['admin/programs', 'layers', 'Programs'], ['admin/teachers', 'mic', 'Teachers'], ['admin/events', 'sparkles', 'Events'], ['admin/registrations', 'users', 'Event guests']],
-        'Business' => [['admin/users', 'users', 'Users'], ['admin/companies', 'building', 'Companies'], ['admin/plans', 'star', 'Plans'], ['admin/memberships', 'card', 'Memberships'], ['admin/payments', 'euro', 'Payments']],
-        'Content' => [['admin/books', 'book', 'Library'], ['admin/messages', 'mail', 'Messages' . ($unread ? '|' . $unread : '')]],
+        'Café' => [['admin/sessions', 'calendar', 'Availability'], ['admin/bookings', 'ticket', 'Bookings'], ['admin/requests', 'mail', 'Lesson requests'], ['admin/programs', 'layers', 'Programs'], ['admin/teachers', 'mic', 'Teachers'], ['admin/events', 'sparkles', 'Events'], ['admin/registrations', 'users', 'Event guests']],
+        'Business' => [['admin/users', 'users', 'Users'], ['admin/payments', 'euro', 'Payments']],
+        'Content' => [['admin/books', 'book', 'Library'], ['admin/messages', 'mail', 'Messages' . ($unread ? '|' . $unread : '')], ['admin/settings', 'settings', 'Settings']],
     ],
     'teacher' => ['Studio' => [['dashboard', 'calendar', 'My schedule'], ['dashboard#students', 'users', 'My students'], ['library', 'book', 'Library']]],
     'parent' => ['Family' => [['dashboard', 'home', 'Overview'], ['book', 'calendar', 'Book a session'], ['events', 'sparkles', 'Events'], ['library', 'book', 'Library'], ['memberships', 'star', 'Memberships']]],

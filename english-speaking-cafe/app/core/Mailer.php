@@ -25,6 +25,84 @@ final class Mailer
         return $ok;
     }
 
+    /** Bloc de détails commun aux e-mails de cours */
+    private static function lessonBlock(array $b): string
+    {
+        $venue = $b['mode'] === 'online'
+            ? ($b['meeting_link'] ?? '') ?: __('Online — the link is sent with your confirmation')
+            : (($b['venue'] ?? '') ?: __('Venue in Istanbul — confirmed with you before the lesson'));
+        $rows = [
+            __('Programme') => tf($b, 'program_name'),
+            __('Date') => fmt_date($b['starts_at'], 'l j F Y'),
+            __('Time (Istanbul)') => fmt_time($b['starts_at']) . (!empty($b['ends_at']) ? ' – ' . fmt_time($b['ends_at']) : ''),
+            __('Duration') => __(':n min', ['n' => (int)($b['duration_min'] ?? 60)]),
+            __('Format') => $b['mode'] === 'online' ? __('Online') : __('Face-to-face'),
+            __('Place / link') => $venue,
+            __('Price') => money_range($b['price'] ?? 0, $b['price_to'] ?? null),
+        ];
+        if (!empty($b['teacher_name'])) $rows[__('Trainer')] = $b['teacher_name'];
+        $html = '<table style="border-collapse:collapse;margin:16px 0;font-size:14px">';
+        foreach ($rows as $k => $v) {
+            $html .= '<tr><td style="padding:4px 16px 4px 0;color:#5E6E80">' . e($k) . '</td><td style="padding:4px 0"><b>' . e((string)$v) . '</b></td></tr>';
+        }
+        return $html . '</table><p style="font-size:13px;color:#5E6E80">'
+            . e(__('Free cancellation up to :hours hours before the lesson. Payment is arranged directly with us — there is no online payment.', ['hours' => (int)setting('cancellation_hours', 24)]))
+            . '</p>';
+    }
+
+    private static function bookingRow(int $id): ?array
+    {
+        return DB::one('SELECT b.*, s.starts_at, s.ends_at, s.mode, s.venue, s.meeting_link, p.name AS program_name, p.name_tr AS program_name_tr,
+                               p.duration_min, p.price, p.price_to, t.display_name AS teacher_name, u.email AS learner_email
+                        FROM bookings b JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id
+                        LEFT JOIN teachers t ON t.id = s.teacher_id JOIN users u ON u.id = b.user_id WHERE b.id = ?', [$id]);
+    }
+
+    /** Accusé de réception d'une demande sur un créneau publié */
+    public static function bookingRequested(int $bookingId, string $status): void
+    {
+        $b = self::bookingRow($bookingId);
+        if (!$b) return;
+        $intro = $status === 'waitlist'
+            ? __('This time is fully booked, so you are on the waiting list. We will write to you as soon as a place opens.')
+            : __('We have received your request. It is pending confirmation — we will reply by email shortly.');
+        self::send((string)$b['learner_email'], __('Your lesson request — XY Academy'),
+            '<p>' . e(__('Hello :name,', ['name' => $b['guest_name'] ?: ''])) . '</p><p>' . e($intro) . '</p>'
+            . self::lessonBlock($b)
+            . '<p style="font-size:13px;color:#5E6E80">' . e(__('This email is a receipt, not a confirmation.')) . '</p>');
+        self::notifyAdmin(__('New lesson request'), '<p>' . e($b['guest_name'] . ' — ' . $b['learner_email'] . ' — ' . $b['guest_phone']) . '</p>' . self::lessonBlock($b));
+    }
+
+    /** Confirmation écrite envoyée par l'académie */
+    public static function bookingConfirmed(int $bookingId): void
+    {
+        $b = self::bookingRow($bookingId);
+        if (!$b || !$b['learner_email']) return;
+        self::send((string)$b['learner_email'], __('Your lesson is confirmed — XY Academy'),
+            '<p>' . e(__('Hello :name,', ['name' => $b['guest_name'] ?: ''])) . '</p>'
+            . '<p>' . e(__('Your lesson is confirmed. Here are the details:')) . '</p>' . self::lessonBlock($b));
+    }
+
+    /** Demande sans créneau publié */
+    public static function lessonRequested(int $id): void
+    {
+        $r = DB::one('SELECT lr.*, p.name AS program_name, p.name_tr AS program_name_tr FROM lesson_requests lr LEFT JOIN programs p ON p.id = lr.program_id WHERE lr.id = ?', [$id]);
+        if (!$r) return;
+        $detail = '<p>' . e(__('Programme')) . ': <b>' . e(tf($r, 'program_name') ?: '—') . '</b><br>'
+            . e(__('Format')) . ': <b>' . e($r['format'] === 'online' ? __('Online') : __('Face-to-face')) . '</b>'
+            . ($r['preferred'] ? '<br>' . e(__('Preferred times')) . ': <b>' . e($r['preferred']) . '</b>' : '') . '</p>';
+        self::send((string)$r['email'], __('Your lesson request — XY Academy'),
+            '<p>' . e(__('Hello :name,', ['name' => $r['name']])) . '</p>'
+            . '<p>' . e(__('We have received your request. It is pending confirmation — we will reply by email with the times we can offer you.')) . '</p>' . $detail);
+        self::notifyAdmin(__('New lesson request'), '<p>' . e($r['name'] . ' — ' . $r['email'] . ' — ' . $r['phone']) . '</p>' . $detail . '<p>' . nl2br(e((string)$r['message'])) . '</p>');
+    }
+
+    private static function notifyAdmin(string $subject, string $html): void
+    {
+        $to = (string)setting('contact_email', (string)config('mail.from', ''));
+        if ($to) self::send($to, $subject, $html);
+    }
+
     public static function notifyPromotion(int $bookingId): void
     {
         $b = DB::one('SELECT b.status, u.email, u.first_name, p.name, s.starts_at, payer.email AS payer_email FROM bookings b JOIN users u ON u.id = b.user_id JOIN users payer ON payer.id = b.booked_by JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id WHERE b.id = ?', [$bookingId]);
@@ -33,10 +111,4 @@ final class Mailer
         self::send($b['payer_email'] ?: (string)$b['email'], __('Good news: a seat just opened up'), '<p>' . e(__('Hi :name,', ['name' => $b['first_name']])) . '</p><p>' . e(__('A place opened up in :program on :date.', ['program' => $b['name'], 'date' => fmt_date($b['starts_at'], 'l j F, H:i')])) . ' ' . $msg . '</p><p><a href="' . e(full_url('dashboard')) . '">' . e(__('Open my dashboard')) . '</a></p>');
     }
 
-    public static function bookingConfirmed(int $bookingId): void
-    {
-        $b = DB::one('SELECT u.first_name, payer.email, p.name, s.starts_at, t.display_name FROM bookings b JOIN users u ON u.id = b.user_id JOIN users payer ON payer.id = b.booked_by JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id LEFT JOIN teachers t ON t.id = s.teacher_id WHERE b.id = ?', [$bookingId]);
-        if (!$b || !$b['email']) return;
-        self::send($b['email'], __('Your seat is booked ☕'), '<p>' . e(__('See you at the café!')) . '</p><p><b>' . e($b['name']) . '</b><br>' . e(fmt_date($b['starts_at'], 'l j F · H:i')) . ($b['display_name'] ? '<br>' . e(__('with :name', ['name' => $b['display_name']])) : '') . '<br>' . e(__('Learner: :name', ['name' => $b['first_name']])) . '</p>');
-    }
 }

@@ -414,3 +414,19 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* ---- Bandeau cookies : affiché une seule fois, choix mémorisé localement ---- */
+(function () {
+  var bar = document.querySelector('[data-cookie-bar]');
+  if (!bar) return;
+  var KEY = 'xy-cookie-ok';
+  var seen = false;
+  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (seen) return;
+  bar.hidden = false;
+  bar.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-cookie-ok]')) return;
+    try { localStorage.setItem(KEY, '1'); } catch (err) {}
+    bar.hidden = true;
+  });
+})();
