@@ -523,7 +523,8 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 
 /* Footer */
 .footer_component { position: relative; background: var(--espresso-ink); color: var(--cream); overflow: hidden; --logo-primary: var(--cream); --logo-accent: var(--amber-2); --logo-dots: var(--espresso-ink); }
-:root[data-theme="dark"] .footer_component { background: #091320; }
+:root[data-theme="dark"] .footer_component { background: #0b0a09; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer_component { background: #0b0a09; } }
 .footer_top { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 3rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(247,243,234,.12); }
 .footer_logo .logo_svg { height: 4rem; width: auto; }
 .footer_title { font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(247,243,234,.5); margin-bottom: 1.2rem; }
@@ -829,8 +830,8 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 
 /* Section sombre (identique en mode clair et sombre) */
 .section_dark { background: var(--espresso-ink); color: var(--cream); }
-:root[data-theme="dark"] .section_dark { background: #091320; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .section_dark { background: #091320; } }
+:root[data-theme="dark"] .section_dark { background: #0b0a09; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .section_dark { background: #0b0a09; } }
 
 /* Photos des professeurs dans la réservation */
 .teacher-choice_photo { width: 3.6rem; height: 3.6rem; border-radius: 50%; object-fit: cover; object-position: center 20%; margin-bottom: .4rem; display: grid; place-items: center; font-size: .85rem; font-weight: 800; color: var(--cream); }
@@ -848,8 +849,8 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .program-card_index { font-family: var(--font-display); font-size: 1.1rem; opacity: .55; }
 
 /* Signature de la fondatrice dans le hero */
-.hero_founder { display: inline-flex; align-items: center; gap: .9rem; padding: .6rem 1.1rem .6rem .6rem; border-radius: var(--radius-round); background: rgba(247,243,234,.1); border: 1px solid rgba(247,243,234,.26); backdrop-filter: blur(10px); color: var(--ivory); transition: background-color .35s, transform .5s var(--ease-out); }
-.hero_founder:hover { background: rgba(247,243,234,.18); transform: translateY(-2px); }
+.hero_founder { display: inline-flex; align-items: center; gap: .9rem; padding: .6rem 1.1rem .6rem .6rem; border-radius: var(--radius-round); background: rgba(247,243,234,.1); border: 1px solid rgba(247,243,234,.26); backdrop-filter: blur(10px); color: var(--ivory); transition: background-color .35s, translate .5s var(--ease-out); }
+.hero_founder:hover { background: rgba(247,243,234,.18); translate: 0 -2px; }
 .hero_founder img { width: 3.2rem; height: 3.2rem; border-radius: 50%; object-fit: cover; object-position: center 20%; }
 
 /* --- Pages « How it works » et tarifs --- */
@@ -926,3 +927,18 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 }
 .tool_card .tool_icon .icon { width: 1.35rem; height: 1.35rem; }
 .tool_card p { color: rgba(243,234,216,.72); }
+
+/* ---- Rappel du test de niveau en tête de la demande de cours ---- */
+.booking_test-note {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+  padding: 1rem 1.25rem; border-radius: var(--radius-medium);
+  background: var(--amber-soft); border: 1px solid rgba(192,146,58,.3);
+  max-width: 46rem;
+}
+.booking_test-note p { flex: 1 1 16rem; margin: 0; }
+.booking_test-icon {
+  display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: 0 0 auto;
+  border-radius: var(--radius-round); background: var(--amber); color: var(--espresso-ink);
+}
+.booking_test-icon .icon { width: 1.1rem; height: 1.1rem; }
+:root[data-theme="dark"] .booking_test-note { background: rgba(217,166,80,.12); }

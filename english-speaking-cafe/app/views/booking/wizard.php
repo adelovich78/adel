@@ -31,6 +31,11 @@ $data = [
     <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Book a Lesson') ?></div>
     <h1 class="heading-style-h1" data-split><?= t('Request your') ?> <span class="serif-italic"><?= t('lesson.') ?></span></h1>
     <p class="text-size-large text-color-muted margin-top margin-small max-width-large" data-reveal><?= t('Two minutes, no payment. Your request stays pending until we confirm the date, time and place with you by email.') ?></p>
+    <div class="booking_test-note margin-top margin-small" data-reveal>
+      <span class="booking_test-icon"><?= icon('chart') ?></span>
+      <p><b><?= t('New here? Start with the free level test.') ?></b><br><span class="text-size-small text-color-muted"><?= t('A few questions and you will know which programme to request. Two minutes, no sign-up.') ?></span></p>
+      <a class="button is-secondary is-small" href="<?= url('level-test') ?>"><?= t('Take the level test') ?></a>
+    </div>
   </div></div>
 </section>
 
