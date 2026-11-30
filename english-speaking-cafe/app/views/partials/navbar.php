@@ -8,9 +8,11 @@
           <a href="<?= url('/') ?>" class="navbar_link<?= active_nav('/') ?>"><?= t('Home') ?></a>
           <a href="<?= url('about') ?>" class="navbar_link<?= active_nav('about') ?>"><?= t('About') ?></a>
           <a href="<?= url('programs') ?>" class="navbar_link<?= active_nav('programs') ?>"><?= t('Programmes') ?></a>
+          <a href="<?= url('teachers') ?>" class="navbar_link<?= active_nav('teachers') ?>"><?= t('Teachers') ?></a>
           <a href="<?= url('how-it-works') ?>" class="navbar_link<?= active_nav('how-it-works') ?>"><?= t('How It Works') ?></a>
           <a href="<?= url('book') ?>" class="navbar_link<?= active_nav('book') ?>"><?= t('Book a Lesson') ?></a>
           <a href="<?= url('events') ?>" class="navbar_link<?= active_nav('events') ?>"><?= t('Speaking Events') ?></a>
+          <a href="<?= url('library') ?>" class="navbar_link<?= active_nav('library') ?>"><?= t('Library') ?></a>
           <a href="<?= url('contact') ?>" class="navbar_link<?= active_nav('contact') ?>"><?= t('Contact') ?></a>
         </div>
         <div class="navbar_button-wrapper">
@@ -19,6 +21,7 @@
           </div>
           <button class="navbar_icon-button" type="button" data-theme-toggle aria-label="<?= t('Toggle dark mode') ?>"><?= icon('moon', 'theme-icon-moon') . icon('sun', 'theme-icon-sun') ?></button>
           <?php if ($me): ?><a href="<?= url('dashboard') ?>" class="button is-secondary is-small hide-tablet-nav"><?= e($me['first_name']) ?></a><?php endif; ?>
+          <a href="<?= url('level-test') ?>" class="button is-secondary is-small hide-tablet-nav"><?= t('Level test') ?></a>
           <a href="<?= url('book') ?>" class="button is-small" data-magnetic><?= t('Book a Lesson') ?> <?= icon('arrow', 'button_arrow') ?></a>
           <button class="navbar_icon-button navbar_menu-button" type="button" data-menu-toggle aria-label="<?= t('Open menu') ?>" aria-expanded="false"><?= icon('menu') ?></button>
         </div>

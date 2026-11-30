@@ -29,15 +29,15 @@ require APP . '/views/partials/page-hero.php';
             $dur = (int)$p['duration_min'] . ((int)($p['duration_to'] ?? 0) > (int)$p['duration_min'] ? '–' . (int)$p['duration_to'] : '');
             $fmts = array_map(fn($f) => $f === 'online' ? __('Online') : __('Face-to-face'), array_filter(explode(',', (string)$p['formats']))); ?>
             <tr>
-              <td><a class="text-link" href="<?= url('programs/' . $p['slug']) ?>"><?= e(tf($p, 'name')) ?></a><?php if ((int)$p['capacity'] > 1): ?><br><span class="text-size-tiny text-color-muted"><?= t('price per learner') ?></span><?php endif; ?></td>
-              <td><?= t(':n min', ['n' => $dur]) ?></td>
-              <td><?= e(implode(' · ', $fmts)) ?></td>
-              <td class="is-num"><b><?= money_range($p['price'], $p['price_to'] ?? null) ?></b></td>
+              <td data-label="<?= t('Programme') ?>"><a class="price_table_name" href="<?= url('programs/' . $p['slug']) ?>"><?= e(tf($p, 'name')) ?></a><?php if ((int)$p['capacity'] > 1): ?><br><span class="text-size-tiny text-color-muted"><?= t('price per learner') ?></span><?php endif; ?></td>
+              <td data-label="<?= t('Duration') ?>"><?= t(':n min', ['n' => $dur]) ?></td>
+              <td data-label="<?= t('Format') ?>"><?= e(implode(' · ', $fmts)) ?></td>
+              <td class="is-num" data-label="<?= t('Price') ?>"><b><?= money_range($p['price'], $p['price_to'] ?? null) ?></b></td>
             </tr>
           <?php endforeach; ?>
           <?php if (setting('pack_4_price') || setting('pack_8_price')): ?>
             <?php foreach ([['pack_4_price', 'Online pack — 4 one-to-one lessons'], ['pack_8_price', 'Online pack — 8 one-to-one lessons']] as [$k, $label]): if (!setting($k)) continue; ?>
-            <tr><td><b><?= t($label) ?></b><br><span class="text-size-tiny text-color-muted"><?= t('Arranged with us before the first lesson') ?></span></td><td>60 <?= t('min') ?></td><td><?= t('Online') ?></td><td class="is-num"><b><?= money(setting($k)) ?></b></td></tr>
+            <tr class="is-pack"><td data-label="<?= t('Programme') ?>"><b><?= t($label) ?></b><br><span class="text-size-tiny text-color-muted"><?= t('Arranged with us before the first lesson') ?></span></td><td data-label="<?= t('Duration') ?>">60 <?= t('min') ?></td><td data-label="<?= t('Format') ?>"><?= t('Online') ?></td><td class="is-num" data-label="<?= t('Price') ?>"><b><?= money(setting($k)) ?></b></td></tr>
             <?php endforeach; ?>
           <?php endif; ?>
           </tbody>

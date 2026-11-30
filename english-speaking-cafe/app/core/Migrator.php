@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 7;
+    public const VERSION = 8;
 
     public static function run(): void
     {
@@ -21,6 +21,7 @@ final class Migrator
         if ($v < 5) self::v5();
         if ($v < 6) self::v6();
         if ($v < 7) self::v7();
+        if ($v < 8) self::v8();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -335,5 +336,57 @@ final class Migrator
         DB::q("UPDATE settings SET `value` = '' WHERE `key` = 'phone' AND `value` LIKE '+33%'");
         // Adresse e-mail de démonstration : remplacée par le domaine réel du site.
         DB::q("UPDATE settings SET `value` = 'info@xy-academy.net' WHERE `key` = 'contact_email' AND `value` LIKE '%@xyacademy.cafe'");
+    }
+
+    /**
+     * v8 — Remise en place de l'équipe complète et de la bibliothèque,
+     * retirées par la v5. Hatice garde le profil issu de son CV officiel.
+     */
+    private static function v8(): void
+    {
+        $team = [
+            ['Julia Whitmore', 'julia', 'Julia', 'Whitmore', 'Istanbul, Türkiye', 'American', 85, 1, 'assets/img/teachers/julia-whitmore.jpg', 'Business,Negotiation,Presentations,Networking',
+                'International business expert · Business English coach',
+                'Julia grew up in Salt Lake City and studied languages and linguistics at the University of Utah before building a career in international business — sales, negotiations and partnerships between the US, Europe and Türkiye. Now living in Istanbul, she coaches professionals and teams on meetings, presentations, negotiations and networking in English, with the real-world reflexes only a business insider can teach.',
+                'Uluslararası iş uzmanı · İş İngilizcesi koçu',
+                'Salt Lake City’de büyüyen Julia, University of Utah’ta diller ve dilbilim okuduktan sonra uluslararası iş dünyasında kariyer yaptı: ABD, Avrupa ve Türkiye arasında satış, müzakere ve ortaklıklar. Şimdi İstanbul’da yaşayan Julia, profesyonellere ve ekiplere İngilizce toplantı, sunum, müzakere ve networking koçluğu yapıyor — ancak iş dünyasının içinden biri olarak öğretilebilecek gerçek reflekslerle.'],
+            ['Nikolas Xynidis', 'nikolas', 'Nikolas', 'Xynidis', 'Istanbul, Türkiye', 'Canadian', 45, 2, 'assets/img/teachers/nikolas-xynidis.jpg', 'Conversation,Teens,University life,Business basics',
+                'Co-founder · Conversation host · English & Business student',
+                'Raised bilingual by a Canadian father, Nikolas speaks English as a native with a relaxed North-American accent. He is in the final year of his degree in English Language & International Business, which makes him the perfect host for university students, young professionals and teens: real-life topics, today’s vocabulary, zero pressure. He co-founded XY Academy with Hatice, runs our conversation tables and evening groups, and looks after the community, events and partnerships.',
+                'Kurucu ortak · Sohbet sunucusu · İngilizce ve İşletme öğrencisi',
+                'Kanadalı babası sayesinde iki dilli büyüyen Nikolas, rahat bir Kuzey Amerika aksanıyla İngilizceyi anadili olarak konuşuyor. İngiliz Dili ve Uluslararası İşletme bölümünün son sınıfında; bu da onu üniversite öğrencileri, genç profesyoneller ve gençler için ideal bir sunucu yapıyor: gerçek hayat konuları, güncel kelimeler, sıfır baskı. XY Academy’yi Hatice ile birlikte kurdu; sohbet masalarını ve akşam gruplarını yönetiyor, topluluk, etkinlikler ve iş birliklerinden sorumlu.'],
+            ['Ethan Clarke', 'ethan', 'Ethan', 'Clarke', 'Melbourne, Australia', 'Australian', 65, 3, 'assets/img/teachers/ethan-clarke.jpg', 'Pronunciation,Public speaking,Everyday English,Travel',
+                'Pronunciation & public-speaking coach',
+                'A Melbourne native, Ethan trained as an actor before moving into teaching with the Cambridge CELTA and a specialism in phonetics. After five years teaching in Sydney, London and Barcelona, he settled in Istanbul, where he runs our Pronunciation Workshop: sounds, stress, rhythm and intonation — and the confidence to use them. Learners love his energy and his very practical drills.',
+                'Telaffuz ve topluluk önünde konuşma koçu',
+                'Melbourne doğumlu Ethan, öğretmenliğe geçmeden önce oyunculuk eğitimi aldı; Cambridge CELTA sertifikası ve fonetik uzmanlığıyla Sidney, Londra ve Barselona’da beş yıl ders verdi. Şimdi İstanbul’da yaşıyor ve Telaffuz Atölyemizi yönetiyor: sesler, vurgu, ritim ve tonlama — ve bunları kullanma özgüveni. Öğrenciler enerjisini ve son derece pratik alıştırmalarını çok seviyor.'],
+        ];
+        foreach ($team as [$name, $slug, $first, $last, $origin, $accent, $rate, $order, $photo, $spec, $head, $bio, $headTr, $bioTr]) {
+            $data = ['display_name' => $name, 'origin' => $origin, 'accent' => $accent, 'hourly_rate' => $rate, 'sort_order' => $order,
+                     'photo' => $photo, 'specialties' => $spec, 'headline' => $head, 'bio' => $bio,
+                     'headline_tr' => $headTr, 'bio_tr' => $bioTr, 'is_active' => 1];
+            $row = DB::one('SELECT id, user_id FROM teachers WHERE display_name = ?', [$name]);
+            if ($row) { DB::update('teachers', $data, 'id = ?', [$row['id']]); continue; }
+            $email = $slug . '@xyacademy.cafe';
+            $uid = DB::val('SELECT id FROM users WHERE email = ?', [$email]);
+            if (!$uid) $uid = DB::insert('users', ['role' => 'teacher', 'first_name' => $first, 'last_name' => $last, 'email' => $email,
+                'password_hash' => password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT), 'cefr_level' => 'C2']);
+            DB::insert('teachers', $data + ['user_id' => $uid]);
+        }
+        // Hatice reste première dans la liste
+        DB::q("UPDATE teachers SET sort_order = 0 WHERE display_name = 'Hatice Söz Xynidis'");
+
+        // Bibliothèque : réinsertion depuis database/books.json
+        if (!DB::val('SELECT COUNT(*) FROM books')) {
+            $file = ROOT . '/database/books.json';
+            $books = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
+            foreach ($books as $b) {
+                DB::insert('books', [
+                    'title' => $b['title'], 'author' => 'XY Academy Editorial', 'level' => $b['level'], 'category' => $b['category'],
+                    'description' => 'Units: ' . implode(' · ', $b['units']) . '. Key phrases, dialogues and speaking prompts for your lessons.',
+                    'file_path' => $b['file'], 'cover_color' => $b['color'], 'pages' => $b['pages'], 'is_published' => 1,
+                ]);
+            }
+        }
     }
 }

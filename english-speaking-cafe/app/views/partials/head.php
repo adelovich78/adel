@@ -25,7 +25,7 @@ $metaDesc = $description ?? __('Founder-led English education with Hatice Söz X
 <link rel="icon" type="image/svg+xml" href="<?= asset('logo/favicon.svg') ?>">
 <link rel="apple-touch-icon" href="<?= asset('logo/apple-touch-icon.png') ?>">
 <link rel="preload" href="<?= url('assets/fonts/playfair.woff2') ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?= url('assets/fonts/dmsans.woff2') ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= url('assets/fonts/worksans.woff2') ?>" as="font" type="font/woff2" crossorigin>
 <script>
   // Thème mémorisé + détection JS (avant peinture)
   (function () {

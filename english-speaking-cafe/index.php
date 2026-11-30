@@ -22,7 +22,7 @@ $r->get('/about', [Site::class, 'about']);
 // Anciennes adresses conservées pour le référencement
 $r->get('/one-to-one', fn() => redirect('/programs/one-to-one'));
 $r->get('/business', fn() => redirect('/programs/business-english'));
-$r->get('/teachers', fn() => redirect('/about'));
+$r->get('/teachers', [Site::class, 'teachers']);
 $r->get('/memberships', fn() => redirect('/programs'));
 $r->get('/programs/pronunciation-lab', fn() => redirect('/programs/pronunciation-workshop'));
 $r->get('/programs/teens-english', fn() => redirect('/programs/teen-english'));

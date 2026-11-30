@@ -62,6 +62,14 @@ final class SiteController
         ]);
     }
 
+    public function teachers(): void
+    {
+        View::render('pages/teachers', [
+            'title' => __('Teachers'),
+            'teachers' => self::teachersAll(),
+        ]);
+    }
+
     public function howItWorks(): void
     {
         View::render('pages/how-it-works', [

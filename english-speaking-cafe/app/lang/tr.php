@@ -587,4 +587,12 @@ return [
     'This website only uses the cookies it needs to work: your session, your language and your theme. No advertising or tracking.' => 'Bu site yalnızca çalışması için gereken çerezleri kullanır: oturumunuz, diliniz ve temanız. Reklam veya takip yoktur.',
     'Learn more' => 'Daha fazla bilgi',
     'Got it' => 'Tamam',
+    'Not sure about your level?' => 'Seviyenizden emin değil misiniz?',
+    'Take the free test: a few questions, an estimate of your CEFR level and the programme that fits you. Two minutes, no sign-up.' => 'Ücretsiz testi çözün: birkaç soru, CEFR seviyeniz için bir tahmin ve size uygun program. İki dakika, kayıt yok.',
+    'Learning library' => 'Öğrenme kütüphanesi',
+    'Downloadable books by level, from A1 to C2: key phrases, dialogues and speaking prompts to go with your lessons.' => 'A1’den C2’ye seviyelere göre indirilebilir kitaplar: derslerinize eşlik eden kalıplar, diyaloglar ve konuşma soruları.',
+    'Browse the library' => 'Kütüphaneye göz at',
+    'Level test' => 'Seviye testi',
+    'Teachers' => 'Eğitmenler',
+    'Library' => 'Kütüphane',
 ];

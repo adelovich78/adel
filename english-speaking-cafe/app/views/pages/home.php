@@ -114,6 +114,26 @@ $subtitle = (string)setting_t('hero_subtitle', '');
   </div></div></div>
 </section>
 
+<!-- Test de niveau + bibliothèque -->
+<section class="section_dark">
+  <div class="padding-global"><div class="container-large"><div class="padding-section-medium">
+    <div class="tools_row">
+      <article class="tool_card" data-reveal>
+        <span class="tool_icon"><?= icon('chart') ?></span>
+        <h3 class="heading-style-h4"><?= t('Not sure about your level?') ?></h3>
+        <p class="text-color-muted" style="margin:.6rem 0 1.4rem"><?= t('Take the free test: a few questions, an estimate of your CEFR level and the programme that fits you. Two minutes, no sign-up.') ?></p>
+        <a class="button is-cream" href="<?= url('level-test') ?>"><?= t('Take the level test') ?> <?= icon('arrow', 'button_arrow') ?></a>
+      </article>
+      <article class="tool_card" data-reveal>
+        <span class="tool_icon"><?= icon('book') ?></span>
+        <h3 class="heading-style-h4"><?= t('Learning library') ?></h3>
+        <p class="text-color-muted" style="margin:.6rem 0 1.4rem"><?= t('Downloadable books by level, from A1 to C2: key phrases, dialogues and speaking prompts to go with your lessons.') ?></p>
+        <a class="button is-ghost-light" href="<?= url('library') ?>"><?= t('Browse the library') ?> <?= icon('arrow', 'button_arrow') ?></a>
+      </article>
+    </div>
+  </div></div></div>
+</section>
+
 <!-- Événements de conversation (uniquement si confirmés) -->
 <section>
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
