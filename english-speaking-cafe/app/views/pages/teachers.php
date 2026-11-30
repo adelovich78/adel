@@ -1,7 +1,7 @@
 <?php
-$heading = t('Native teachers.') . ' <span class="serif-italic">' . t('Real people.') . '</span>';
-$eyebrow = __('The team');
-$aside = t('Trained conversation coaches from the UK, the US, Canada and Australia — chosen for their warmth as much as their expertise.');
+$heading = t('The') . ' <span class="serif-italic">' . t('team.') . '</span>';
+$eyebrow = __('XY Academy');
+$aside = t('A founder-led academy: Hatice teaches, Nikolaos supports the materials, the events and the community.');
 require APP . '/views/partials/page-hero.php';
 ?>
 <section>

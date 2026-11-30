@@ -15,7 +15,7 @@ final class BookingController
     public function wizard(): void
     {
         $programs = SiteController::programsAll();
-        $teachers = SiteController::teachersAll();
+        $teachers = SiteController::teachersBookable();
         $me = Auth::user();
         View::render('booking/wizard', [
             'title' => 'Book a Lesson',

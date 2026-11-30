@@ -595,4 +595,12 @@ return [
     'Level test' => 'Seviye testi',
     'Teachers' => 'Eğitmenler',
     'Library' => 'Kütüphane',
+    'Founder' => 'Kurucu',
+    'The' => '',
+    'team.' => 'Ekip.',
+    'A founder-led academy: Hatice teaches, Nikolaos supports the materials, the events and the community.' => 'Kurucusunun yönettiği bir akademi: Hatice ders veriyor, Nikolaos materyaller, etkinlikler ve topluluk konusunda destek oluyor.',
+    'Academic support' => 'Akademik destek',
+    'Materials' => 'Materyaller',
+    'Events' => 'Etkinlikler',
+    'Community' => 'Topluluk',
 ];

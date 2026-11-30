@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 8;
+    public const VERSION = 9;
 
     public static function run(): void
     {
@@ -22,6 +22,7 @@ final class Migrator
         if ($v < 6) self::v6();
         if ($v < 7) self::v7();
         if ($v < 8) self::v8();
+        if ($v < 9) self::v9();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -388,5 +389,58 @@ final class Migrator
                 ]);
             }
         }
+    }
+
+    /**
+     * v9 — L'équipe se limite à Hatice (eğitmen) et à Nikolaos Can Xynidis,
+     * présenté comme contributeur étudiant / soutien académique, non réservable.
+     */
+    private static function v9(): void
+    {
+        if (!DB::val("SELECT COUNT(*) FROM information_schema.columns
+                      WHERE table_schema = DATABASE() AND table_name = 'teachers' AND column_name = 'is_bookable'")) {
+            DB::q("ALTER TABLE teachers ADD COLUMN is_bookable TINYINT(1) NOT NULL DEFAULT 1 AFTER is_active");
+        }
+
+        $hatice = DB::val("SELECT id FROM teachers WHERE display_name = 'Hatice Söz Xynidis'");
+
+        // Profils retirés : séances et rapports réattribués à Hatice, puis désactivation
+        foreach (['Julia Whitmore', 'Julia Rombert', 'Ethan Clarke'] as $gone) {
+            $g = DB::one('SELECT id, user_id FROM teachers WHERE display_name = ?', [$gone]);
+            if (!$g) continue;
+            if ($hatice) {
+                DB::q('UPDATE sessions SET teacher_id = ? WHERE teacher_id = ?', [$hatice, $g['id']]);
+                DB::q('UPDATE progress SET teacher_id = ? WHERE teacher_id = ?', [$hatice, $g['id']]);
+            }
+            DB::update('teachers', ['is_active' => 0, 'is_bookable' => 0], 'id = ?', [$g['id']]);
+            if ($g['user_id']) DB::update('users', ['is_active' => 0], 'id = ?', [$g['user_id']]);
+        }
+
+        // Nikolaos : nom complet et rôle réels, aucune mention d'enseignement
+        $n = DB::one("SELECT id, user_id FROM teachers WHERE display_name IN ('Nikolas Xynidis', 'Nikolaos Can Xynidis')");
+        $data = [
+            'display_name' => 'Nikolaos Can Xynidis',
+            'origin' => 'Istanbul, Türkiye',
+            'accent' => '',
+            'is_active' => 1,
+            'is_bookable' => 0,
+            'sort_order' => 1,
+            'hourly_rate' => 0,
+            'photo' => 'assets/img/teachers/nikolas-xynidis.jpg',
+            'specialties' => 'Academic support,Materials,Events,Community',
+            'headline' => 'Student Contributor / Academic Support',
+            'headline_tr' => 'Öğrenci Katkı Sağlayıcı / Akademik Destek',
+            'bio' => 'Nikolaos Can Xynidis supports XY Academy as a student contributor. He helps prepare and organise learning materials, assists with the academy’s speaking events and looks after community and communication. He does not teach lessons.',
+            'bio_tr' => 'Nikolaos Can Xynidis, XY Academy’ye öğrenci katkı sağlayıcı olarak destek veriyor. Öğrenme materyallerinin hazırlanmasına ve düzenlenmesine yardımcı oluyor, akademinin konuşma etkinliklerinde görev alıyor, topluluk ve iletişim işleriyle ilgileniyor. Ders vermemektedir.',
+        ];
+        if ($n) {
+            DB::update('teachers', $data, 'id = ?', [$n['id']]);
+            if ($n['user_id']) DB::update('users', ['first_name' => 'Nikolaos', 'last_name' => 'Can Xynidis'], 'id = ?', [$n['user_id']]);
+        } else {
+            $uid = DB::insert('users', ['role' => 'teacher', 'first_name' => 'Nikolaos', 'last_name' => 'Can Xynidis',
+                'email' => 'nikolaos@xyacademy.cafe', 'password_hash' => password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT), 'cefr_level' => 'C2']);
+            DB::insert('teachers', $data + ['user_id' => $uid]);
+        }
+        if ($hatice) DB::update('teachers', ['sort_order' => 0, 'is_bookable' => 1], 'id = ?', [$hatice]);
     }
 }

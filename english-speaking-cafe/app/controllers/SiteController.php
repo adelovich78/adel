@@ -18,6 +18,12 @@ final class SiteController
         return DB::all('SELECT * FROM teachers WHERE is_active = 1 ORDER BY sort_order, id');
     }
 
+    /** Seuls les profils réellement réservables apparaissent dans la demande de cours. */
+    public static function teachersBookable(): array
+    {
+        return DB::all('SELECT * FROM teachers WHERE is_active = 1 AND is_bookable = 1 ORDER BY sort_order, id');
+    }
+
     /** Événements publiés et confirmés uniquement (date, lieu et capacité renseignés) */
     public static function eventsUpcoming(int $limit = 12): array
     {
