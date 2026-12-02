@@ -1,5 +1,5 @@
 <?php
-$heading = t('The') . ' <span class="serif-italic">' . t('team.') . '</span>';
+$heading = '<span class="serif-italic">' . t('The team') . '</span>';
 $eyebrow = __('XY Academy');
 $aside = t('Two trainers, one approach: real conversation, personal feedback and lessons built around your goal.');
 require APP . '/views/partials/page-hero.php';

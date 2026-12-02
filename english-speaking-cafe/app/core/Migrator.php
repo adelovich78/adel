@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 10;
+    public const VERSION = 11;
 
     public static function run(): void
     {
@@ -24,6 +24,7 @@ final class Migrator
         if ($v < 8) self::v8();
         if ($v < 9) self::v9();
         if ($v < 10) self::v10();
+        if ($v < 11) self::v11();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -465,5 +466,37 @@ final class Migrator
         ];
         $n = DB::one("SELECT id FROM teachers WHERE display_name = 'Nikolaos Can Xynidis'");
         if ($n) DB::update('teachers', $data, 'id = ?', [$n['id']]);
+    }
+
+    /**
+     * v11 — Cours en ligne : durée plafonnée, rappel avant la fin
+     * et demande de prolongation (confirmée par l'académie, réglée hors ligne).
+     */
+    private static function v11(): void
+    {
+        $cols = array_column(DB::all("SELECT column_name AS c FROM information_schema.columns
+            WHERE table_schema = DATABASE() AND table_name = 'bookings'"), 'c');
+        if (!in_array('access_token', $cols, true)) {
+            DB::q("ALTER TABLE bookings ADD COLUMN access_token CHAR(32) NULL AFTER admin_note");
+            DB::q("ALTER TABLE bookings ADD UNIQUE KEY uniq_access_token (access_token)");
+        }
+        if (!in_array('extension_status', $cols, true)) {
+            DB::q("ALTER TABLE bookings
+                   ADD COLUMN extension_status ENUM('none','requested','confirmed','declined') NOT NULL DEFAULT 'none' AFTER access_token,
+                   ADD COLUMN extension_requested_at DATETIME NULL AFTER extension_status,
+                   ADD COLUMN reminder_sent_at DATETIME NULL AFTER extension_requested_at");
+        }
+        // Jeton d'accès pour les demandes déjà enregistrées (lien envoyé par e-mail)
+        foreach (DB::all('SELECT id FROM bookings WHERE access_token IS NULL') as $b) {
+            DB::update('bookings', ['access_token' => bin2hex(random_bytes(16))], 'id = ?', [$b['id']]);
+        }
+
+        foreach ([
+            'online_duration_min' => '45',
+            'online_duration_to' => '50',
+            'extension_notice_min' => '10',
+        ] as $k => $v) {
+            DB::q('INSERT IGNORE INTO settings (`key`, `value`, label) VALUES (?, ?, ?)', [$k, $v, $k]);
+        }
     }
 }

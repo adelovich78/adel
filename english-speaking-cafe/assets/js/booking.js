@@ -18,6 +18,11 @@
   var STEP_DETAILS = STEP_TIME + 1;
   var state = { step: 0, program: null, format: null, teacher: 0, session: null, own: false, day: null, sessions: [] };
 
+  // Durée selon le format retenu : les cours en ligne sont plafonnés
+  function dur(p) {
+    return state.format === 'online' && p.durationOnline ? p.durationOnline : p.duration;
+  }
+
   function card(attrs, inner, selected, dim) {
     return '<button type="button" class="choice_card' + (selected ? ' is-selected' : '') + (dim ? ' is-dim' : '') + '" ' + attrs + '>' + inner + '</button>';
   }
@@ -27,7 +32,7 @@
     $('[data-programs]').innerHTML = D.programs.map(function (p) {
       return card('data-program="' + esc(p.slug) + '"',
         '<span class="choice_title">' + esc(p.name) + '</span><span class="choice_desc">' + esc(p.tagline) + '</span>' +
-        '<span class="choice_desc" style="margin-top:.45rem"><b>' + esc(p.price) + '</b>' + (p.perLearner ? ' · ' + esc(L.perLearner) : '') + ' · ' + esc(p.duration) + ' ' + esc(L.min) + '</span>',
+        '<span class="choice_desc" style="margin-top:.45rem"><b>' + esc(p.price) + '</b>' + (p.perLearner ? ' · ' + esc(L.perLearner) : '') + ' · ' + esc(dur(p)) + ' ' + esc(L.min) + '</span>',
         state.program === p.slug);
     }).join('');
   }
@@ -152,7 +157,7 @@
   root.addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-program]'))) { state.program = b.dataset.program; state.session = null; renderPrograms(); update(); setTimeout(function () { go(1); }, 240); }
-    else if ((b = e.target.closest('[data-format]'))) { state.format = b.dataset.format; state.session = null; renderFormats(); update(); setTimeout(function () { go(2); }, 240); }
+    else if ((b = e.target.closest('[data-format]'))) { state.format = b.dataset.format; state.session = null; renderFormats(); renderPrograms(); update(); setTimeout(function () { go(2); }, 240); }
     else if ((b = e.target.closest('[data-teacher]'))) { state.teacher = +b.dataset.teacher; state.session = null; renderTeachers(); update(); setTimeout(function () { go(STEP_TIME); }, 240); }
     else if ((b = e.target.closest('[data-day]'))) { state.day = b.dataset.day; root.querySelectorAll('[data-day]').forEach(function (d) { d.classList.toggle('is-active', d === b); }); renderSlots(); }
     else if ((b = e.target.closest('[data-session]'))) {

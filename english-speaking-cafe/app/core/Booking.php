@@ -173,6 +173,7 @@ final class Booking
                 'guest_name' => mb_substr($d['name'], 0, 160), 'guest_phone' => $d['phone'] ? mb_substr($d['phone'], 0, 40) : null,
                 'format' => $d['format'] ?? $s['mode'] ?? 'online', 'created_at' => date('Y-m-d H:i:s'),
                 'teacher_note' => $d['message'] ? mb_substr($d['message'], 0, 2000) : null,
+                'access_token' => bin2hex(random_bytes(16)),
             ];
             if ($full) {
                 $pos = (int)DB::val("SELECT COALESCE(MAX(waitlist_position),0) FROM bookings WHERE session_id = ? AND status = 'waitlist'", [$sessionId]) + 1;

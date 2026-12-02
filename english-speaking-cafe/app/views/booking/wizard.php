@@ -9,6 +9,7 @@ $data = [
         'slug' => $p['slug'], 'name' => tf($p, 'name'), 'tagline' => tf($p, 'tagline'),
         'id' => (int)$p['id'], 'capacity' => (int)$p['capacity'],
         'duration' => (int)$p['duration_min'] . ((int)($p['duration_to'] ?? 0) > (int)$p['duration_min'] ? '–' . (int)$p['duration_to'] : ''),
+        'durationOnline' => lesson_duration('online', $p['duration_min'], $p['duration_to'] ?? null),
         'price' => money_range($p['price'], $p['price_to'] ?? null),
         'perLearner' => (int)$p['capacity'] > 1,
         'formats' => array_values(array_filter(explode(',', (string)$p['formats']))),

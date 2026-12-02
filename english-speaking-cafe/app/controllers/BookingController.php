@@ -90,6 +90,37 @@ final class BookingController
         View::render('booking/sent', ['title' => 'Request sent', 'r' => $r, 'b' => $booking]);
     }
 
+    /** Page personnelle d'un cours, accessible par le lien envoyé par e-mail. */
+    public function lesson(string $token): void
+    {
+        $b = self::lessonByToken($token);
+        if (!$b) abort(404, __('Lesson not found.'));
+        View::render('booking/lesson', ['title' => __('Your lesson'), 'b' => $b]);
+    }
+
+    /** Demande de prolongation : enregistrée puis confirmée par l'académie. */
+    public function extend(string $token): void
+    {
+        $b = self::lessonByToken($token);
+        if (!$b) abort(404, __('Lesson not found.'));
+        if ($b['extension_status'] === 'none') {
+            DB::update('bookings', ['extension_status' => 'requested', 'extension_requested_at' => date('Y-m-d H:i:s')], 'id = ?', [$b['id']]);
+            Mailer::extensionRequested((int)$b['id']);
+            flash('success', __('Extension requested. We will confirm the new session with you by email.'));
+        }
+        redirect('/lesson/' . $token);
+    }
+
+    private static function lessonByToken(string $token): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/', $token)) return null;
+        return DB::one('SELECT b.*, s.starts_at, s.ends_at, s.mode, s.venue, s.meeting_link,
+                               p.name AS program_name, p.name_tr AS program_name_tr, p.duration_min, p.duration_to,
+                               p.price, p.price_to, t.display_name AS teacher_name, t.photo AS teacher_photo
+                        FROM bookings b JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id
+                        LEFT JOIN teachers t ON t.id = s.teacher_id WHERE b.access_token = ?', [$token]);
+    }
+
     public function cancel(string $id): void
     {
         $u = Auth::require();

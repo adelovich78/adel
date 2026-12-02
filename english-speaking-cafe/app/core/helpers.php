@@ -425,3 +425,19 @@ function t(string $text, array $repl = []): string
 {
     return e(__($text, $repl));
 }
+
+/**
+ * Durée affichée d'un cours : les séances en ligne sont plafonnées
+ * (réglages online_duration_min / online_duration_to).
+ */
+function lesson_duration(string $mode, $durationMin, $durationTo = null): string
+{
+    $from = (int)$durationMin;
+    $to = (int)$durationTo;
+    if ($mode === 'online') {
+        $oFrom = (int)setting('online_duration_min', 45);
+        $oTo = (int)setting('online_duration_to', 50);
+        if ($oFrom > 0) { $from = $oFrom; $to = $oTo > $oFrom ? $oTo : 0; }
+    }
+    return $from . ($to > $from ? '–' . $to : '');
+}

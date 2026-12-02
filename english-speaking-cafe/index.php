@@ -56,6 +56,8 @@ $r->post('/reset/{token}', [AuthC::class, 'reset']);
 $r->get('/book', [Book::class, 'wizard']);
 $r->post('/book', [Book::class, 'store']);
 $r->get('/book/sent', [Book::class, 'sent']);
+$r->get('/lesson/{token}', [Book::class, 'lesson']);
+$r->post('/lesson/{token}/extend', [Book::class, 'extend']);
 $r->post('/bookings/{id}/cancel', [Book::class, 'cancel']);
 $r->post('/events/{id}/register', [Book::class, 'registerEvent']);
 

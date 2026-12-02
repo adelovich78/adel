@@ -35,7 +35,7 @@ final class Mailer
             __('Programme') => tf($b, 'program_name'),
             __('Date') => fmt_date($b['starts_at'], 'l j F Y'),
             __('Time (Istanbul)') => fmt_time($b['starts_at']) . (!empty($b['ends_at']) ? ' – ' . fmt_time($b['ends_at']) : ''),
-            __('Duration') => __(':n min', ['n' => (int)($b['duration_min'] ?? 60)]),
+            __('Duration') => __(':n min', ['n' => lesson_duration($b['mode'] ?? 'online', $b['duration_min'] ?? 60, $b['duration_to'] ?? null)]),
             __('Format') => $b['mode'] === 'online' ? __('Online') : __('Face-to-face'),
             __('Place / link') => $venue,
             __('Price') => money_range($b['price'] ?? 0, $b['price_to'] ?? null),
@@ -45,7 +45,13 @@ final class Mailer
         foreach ($rows as $k => $v) {
             $html .= '<tr><td style="padding:4px 16px 4px 0;color:#5E6E80">' . e($k) . '</td><td style="padding:4px 0"><b>' . e((string)$v) . '</b></td></tr>';
         }
-        return $html . '</table><p style="font-size:13px;color:#5E6E80">'
+        $html .= '</table>';
+        if (!empty($b['access_token'])) {
+            $link = url('lesson/' . $b['access_token']);
+            $html .= '<p style="font-size:14px"><a href="' . e($link) . '" style="color:#0f4a37"><b>'
+                . e(__('View your lesson or ask for an extension')) . '</b></a></p>';
+        }
+        return $html . '<p style="font-size:13px;color:#5E6E80">'
             . e(__('Free cancellation up to :hours hours before the lesson. Payment is arranged directly with us — there is no online payment.', ['hours' => (int)setting('cancellation_hours', 24)]))
             . '</p>';
     }
@@ -53,7 +59,7 @@ final class Mailer
     private static function bookingRow(int $id): ?array
     {
         return DB::one('SELECT b.*, s.starts_at, s.ends_at, s.mode, s.venue, s.meeting_link, p.name AS program_name, p.name_tr AS program_name_tr,
-                               p.duration_min, p.price, p.price_to, t.display_name AS teacher_name, u.email AS learner_email
+                               p.duration_min, p.duration_to, p.price, p.price_to, t.display_name AS teacher_name, u.email AS learner_email
                         FROM bookings b JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id
                         LEFT JOIN teachers t ON t.id = s.teacher_id JOIN users u ON u.id = b.user_id WHERE b.id = ?', [$id]);
     }
@@ -111,4 +117,28 @@ final class Mailer
         self::send($b['payer_email'] ?: (string)$b['email'], __('Good news: a seat just opened up'), '<p>' . e(__('Hi :name,', ['name' => $b['first_name']])) . '</p><p>' . e(__('A place opened up in :program on :date.', ['program' => $b['name'], 'date' => fmt_date($b['starts_at'], 'l j F, H:i')])) . ' ' . $msg . '</p><p><a href="' . e(full_url('dashboard')) . '">' . e(__('Open my dashboard')) . '</a></p>');
     }
 
+    /** Rappel envoyé peu avant la fin d'une séance en ligne (tâche cron). */
+    public static function lessonEnding(int $bookingId): void
+    {
+        $b = self::bookingRow($bookingId);
+        if (!$b) return;
+        $min = (int)setting('extension_notice_min', 10);
+        $link = url('lesson/' . $b['access_token']);
+        $html = '<p>' . e(__('Hello :name,', ['name' => $b['guest_name'] ?: ''])) . '</p>'
+            . '<p>' . e(__('Your lesson ends in about :n minutes. Would you like to carry on for another session?', ['n' => $min])) . '</p>'
+            . '<p><a href="' . e($link) . '" style="color:#0f4a37"><b>' . e(__('Ask for an extension')) . '</b></a></p>'
+            . '<p style="font-size:13px;color:#5E6E80">' . e(__('An extension is a new session at the same price. We confirm it with you and it is paid directly with us.')) . '</p>';
+        self::send((string)$b['learner_email'], __('Your lesson ends soon — XY Academy'), $html);
+    }
+
+    /** Demande de prolongation transmise à l'académie. */
+    public static function extensionRequested(int $bookingId): void
+    {
+        $b = self::bookingRow($bookingId);
+        if (!$b) return;
+        self::send((string)$b['learner_email'], __('Extension requested — XY Academy'),
+            '<p>' . e(__('We have received your extension request. We will confirm the new session with you by email.')) . '</p>' . self::lessonBlock($b));
+        self::notifyAdmin(__('Extension requested'),
+            '<p><b>' . e((string)$b['guest_name']) . '</b> — ' . e((string)$b['learner_email']) . '</p>' . self::lessonBlock($b));
+    }
 }
