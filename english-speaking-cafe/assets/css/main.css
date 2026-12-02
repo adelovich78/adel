@@ -137,7 +137,7 @@ button { font: inherit; color: inherit; }
 .text-size-small { font-size: .875rem; }
 .text-size-tiny { font-size: .75rem; }
 .text-weight-light { font-weight: 300; } .text-weight-medium { font-weight: 500; } .text-weight-semibold { font-weight: 600; } .text-weight-bold { font-weight: 700; }
-.text-style-allcaps { text-transform: uppercase; letter-spacing: .16em; }
+.text-style-allcaps { letter-spacing: .08em; }
 .text-style-italic { font-style: italic; }
 .text-style-serif { font-family: var(--font-display); }
 .text-style-muted, .text-color-muted { color: var(--color-text-muted); }
@@ -145,7 +145,7 @@ button { font: inherit; color: inherit; }
 .text-color-amber { color: var(--color-highlight); }
 .text-color-cream { color: var(--cream); }
 .text-align-center { text-align: center; } .text-align-right { text-align: right; }
-.eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--color-text-muted); }
+.eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-size: .82rem; font-weight: 700; letter-spacing: .06em; color: var(--color-text-muted); }
 .eyebrow::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-highlight); box-shadow: 0 0 0 4px var(--amber-soft); }
 .serif-italic { font-family: var(--font-display); font-style: italic; font-weight: 400; color: var(--color-highlight); }
 
@@ -233,7 +233,7 @@ select.form_input { appearance: none; background-image: linear-gradient(45deg, t
 .preloader_logo { width: 8rem; --logo-primary: var(--cream); --logo-accent: var(--amber-2); --logo-dots: var(--espresso-ink); }
 .preloader_logo .logo_steam { stroke-dasharray: 120; stroke-dashoffset: 120; }
 .preloader_count { position: absolute; right: 2.5rem; bottom: 2rem; font-family: var(--font-display); font-size: clamp(4rem, 12vw, 9rem); line-height: 1; font-weight: 300; opacity: .9; }
-.preloader_caption { position: absolute; left: 2.5rem; bottom: 2.6rem; font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; opacity: .6; }
+.preloader_caption { position: absolute; left: 2.5rem; bottom: 2.6rem; font-size: .8rem; letter-spacing: .1em; opacity: .6; }
 html:not(.js) .preloader_component, html.is-loaded .preloader_component { display: none; }
 
 /* Transition entre pages */
@@ -322,7 +322,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .hero_rotator { display: inline-grid; vertical-align: bottom; overflow: hidden; height: 1.3em; }
 .hero_rotator span { grid-area: 1/1; transform: translateY(110%); color: var(--amber-2); font-family: var(--font-display); font-style: italic; }
 .hero_rotator span.is-active { transform: translateY(0); }
-.hero_scroll { display: flex; align-items: center; gap: .8rem; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(247,243,234,.7); }
+.hero_scroll { display: flex; align-items: center; gap: .8rem; font-size: .78rem; letter-spacing: .08em; color: rgba(247,243,234,.7); }
 .hero_scroll-line { width: 1px; height: 3.2rem; background: rgba(247,243,234,.25); position: relative; overflow: hidden; }
 .hero_scroll-line::after { content: ""; position: absolute; inset: 0; background: var(--amber-2); animation: scrollLine 2.2s var(--ease-in-out) infinite; }
 @keyframes scrollLine { 0% { transform: translateY(-100%); } 60%,100% { transform: translateY(100%); } }
@@ -403,7 +403,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .program-card_icon svg { width: 1.8rem; height: 1.8rem; }
 .program-card_title { font-family: var(--font-display); font-size: clamp(1.9rem, 2.6vw, 2.4rem); line-height: 1.02; letter-spacing: -.02em; margin: 1.5rem 0 .8rem; }
 .program-card_meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
-.program-card_meta span { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .65rem; border-radius: var(--radius-round); border: 1px solid currentColor; opacity: .75; }
+.program-card_meta span { font-size: .75rem; font-weight: 600; letter-spacing: .02em; padding: .3rem .65rem; border-radius: var(--radius-round); border: 1px solid currentColor; opacity: .75; }
 .program-card_footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 22%, transparent); padding-top: 1.1rem; margin-top: 1.25rem; }
 .program-card_price { font-family: var(--font-display); font-size: 1.6rem; }
 .program-card_price small { font-family: var(--font-body); font-size: .75rem; opacity: .7; margin-left: .25rem; }
@@ -459,7 +459,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .teacher-card_component:hover .teacher-card_visual img { transform: scale(1.06); }
 .teacher-card_monogram { font-family: var(--font-display); font-size: 7rem; line-height: 1; font-weight: 300; font-style: italic; color: var(--cream); position: relative; z-index: 1; transition: transform 1s var(--ease-out); }
 .teacher-card_component:hover .teacher-card_monogram { transform: scale(1.08) rotate(-3deg); }
-.teacher-card_flag { position: absolute; left: 1rem; top: 1rem; z-index: 2; background: rgba(18,16,14,.55); color: var(--cream); backdrop-filter: blur(8px); padding: .35rem .75rem; border-radius: var(--radius-round); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.teacher-card_flag { position: absolute; left: 1rem; top: 1rem; z-index: 2; background: rgba(18,16,14,.55); color: var(--cream); backdrop-filter: blur(8px); padding: .35rem .75rem; border-radius: var(--radius-round); font-size: .75rem; font-weight: 600; letter-spacing: .02em; }
 .teacher-card_content { padding: 1.5rem; }
 .teacher-card_tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1rem; }
 .teacher-card_tags span { font-size: .72rem; padding: .25rem .6rem; border-radius: var(--radius-round); background: var(--color-surface-2); font-weight: 600; }
@@ -478,7 +478,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .event-row_component:hover::before { transform: scaleY(1); }
 .event-row_date { font-family: var(--font-display); line-height: 1; }
 .event-row_date strong { display: block; font-size: 3rem; font-weight: 400; }
-.event-row_date span { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.event-row_date span { font-size: .84rem; letter-spacing: .04em; opacity: .7; }
 .event-row_title { font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: -.01em; }
 .event-row_component:hover .badge { background: rgba(247,243,234,.15); color: inherit; }
 .event-row_component:hover .button.is-secondary { --btn-text: var(--cream); border-color: rgba(247,243,234,.4); }
@@ -491,7 +491,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .pricing-card_component:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
 .pricing-card_component.is-featured { background: var(--color-accent); color: var(--color-accent-contrast); border-color: transparent; }
 .pricing-card_component.is-featured .pricing-card_list li::before { background: var(--amber-2); }
-.pricing-card_ribbon { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--amber-2); color: var(--espresso-ink); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .35rem .75rem; border-radius: var(--radius-round); }
+.pricing-card_ribbon { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--amber-2); color: var(--espresso-ink); font-size: .74rem; font-weight: 700; letter-spacing: .02em; padding: .35rem .75rem; border-radius: var(--radius-round); }
 .pricing-card_price { font-family: var(--font-display); font-size: 4rem; line-height: 1; letter-spacing: -.03em; margin: 1.5rem 0 .25rem; font-weight: 400; }
 .pricing-card_price small { font-family: var(--font-body); font-size: .9rem; letter-spacing: 0; opacity: .7; }
 .pricing-card_list { list-style: none; padding: 0; margin: 1.75rem 0 2rem; display: grid; gap: .8rem; flex: 1; }
@@ -536,7 +536,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer_component { background: #0b0a09; } }
 .footer_top { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 3rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(247,243,234,.12); }
 .footer_logo .logo_svg { height: 4rem; width: auto; }
-.footer_title { font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(247,243,234,.5); margin-bottom: 1.2rem; }
+.footer_title { font-size: .82rem; font-weight: 700; letter-spacing: .05em; color: rgba(247,243,234,.55); margin-bottom: 1.2rem; }
 .footer_link { display: block; padding: .3rem 0; color: rgba(247,243,234,.85); transition: color .3s, transform .4s var(--ease-out); }
 .footer_link:hover { color: var(--amber-2); transform: translateX(4px); }
 .footer_newsletter { display: flex; gap: .5rem; margin-top: 1.5rem; }
@@ -591,7 +591,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .book_component:hover .book_cover { transform: rotateY(-18deg) translateX(4px); box-shadow: inset 6px 0 0 rgba(0,0,0,.18), 20px 30px 50px -20px rgba(0,0,0,.6); }
 .book_level { align-self: flex-start; background: #d9a650; color: #1f1a17; font-weight: 800; font-size: .75rem; padding: .2rem .55rem; border-radius: .4rem; }
 .book_title { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.08; font-weight: 500; }
-.book_brand { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+.book_brand { font-size: .68rem; letter-spacing: .06em; opacity: .75; }
 .book_info { padding-top: 1rem; }
 .book_actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .75rem; }
 .book_component.is-locked .book_cover { filter: grayscale(.6) brightness(.8); }
@@ -642,7 +642,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .slot_days { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; margin-bottom: 1.25rem; scrollbar-width: thin; }
 .slot_day { flex-shrink: 0; min-width: 4.6rem; padding: .7rem .5rem; border-radius: var(--radius-small); border: 1px solid var(--color-border); background: var(--color-surface); text-align: center; cursor: pointer; transition: background-color .3s, color .3s; }
 .slot_day b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.1; }
-.slot_day small { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--color-text-muted); }
+.slot_day small { font-size: .74rem; letter-spacing: .02em; color: var(--color-text-muted); }
 .slot_day.is-active { background: var(--color-accent); color: var(--color-accent-contrast); border-color: transparent; }
 .slot_day.is-active small { color: inherit; opacity: .75; }
 .slot_list { display: grid; gap: .75rem; }
@@ -752,7 +752,7 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 /* Équipe : 2 colonnes (cofondateurs en haut, professeurs en bas) */
 .teachers_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; max-width: 66rem; margin-left: auto; margin-right: auto; }
 .teachers_grid .teacher-card_visual { aspect-ratio: 4 / 3.4; }
-.teacher-card_founder { position: absolute; right: 1rem; top: 1rem; z-index: 2; background: var(--amber-2); color: var(--espresso-ink); padding: .35rem .75rem; border-radius: var(--radius-round); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.teacher-card_founder { position: absolute; right: 1rem; top: 1rem; z-index: 2; background: var(--amber-2); color: var(--espresso-ink); padding: .35rem .75rem; border-radius: var(--radius-round); font-size: .75rem; font-weight: 700; letter-spacing: .02em; }
 @media (max-width: 700px) { .teachers_grid { grid-template-columns: 1fr; } .teachers_grid .teacher-card_visual { aspect-ratio: 4 / 4.2; } }
 
 /* Page Contact : logo animé (suit le thème clair / sombre) */
@@ -871,7 +871,7 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .price_table { width: 100%; border-collapse: collapse; }
 .price_table th {
   padding: .9rem 1.25rem; text-align: left; font-size: .72rem; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted);
+  letter-spacing: .04em; color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-border); white-space: nowrap;
 }
 .price_table td { padding: .95rem 1.25rem; vertical-align: middle; border-bottom: 1px solid var(--color-border); }

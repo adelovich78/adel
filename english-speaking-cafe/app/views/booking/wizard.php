@@ -30,7 +30,7 @@ $data = [
   <div class="page-hero_deco" aria-hidden="true"></div>
   <div class="padding-global"><div class="container-large">
     <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Book a Lesson') ?></div>
-    <h1 class="heading-style-h1" data-split><?= t('Request your') ?> <span class="serif-italic"><?= t('lesson.') ?></span></h1>
+    <h1 class="heading-style-h1" data-split><span class="serif-italic"><?= t('Request your lesson.') ?></span></h1>
     <p class="text-size-large text-color-muted margin-top margin-small max-width-large" data-reveal><?= t('Two minutes, no payment. Your request stays pending until we confirm the date, time and place with you by email.') ?></p>
     <div class="booking_test-note margin-top margin-small" data-reveal>
       <span class="booking_test-icon"><?= icon('chart') ?></span>

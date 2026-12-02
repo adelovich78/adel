@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 12;
+    public const VERSION = 13;
 
     public static function run(): void
     {
@@ -26,6 +26,7 @@ final class Migrator
         if ($v < 10) self::v10();
         if ($v < 11) self::v11();
         if ($v < 12) self::v12();
+        if ($v < 13) self::v13();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -505,5 +506,24 @@ final class Migrator
     private static function v12(): void
     {
         DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES ('logo_subtitle', 'SPEAKING CAFÉ', 'logo_subtitle')");
+    }
+
+    /** v13 — Révision linguistique turque des contenus stockés en base. */
+    private static function v13(): void
+    {
+        $names = [
+            'conversation-groups' => 'Küçük Grup Konuşma Dersi',
+            'kids-english' => 'Çocuk İngilizcesi Kulübü',
+            'teen-english' => 'Gençler İçin İngilizce Atölyesi',
+        ];
+        foreach ($names as $slug => $tr) {
+            DB::update('programs', ['name_tr' => $tr], 'slug = ?', [$slug]);
+        }
+        // « seans » remplacé par « ders » pour rester cohérent avec l'interface
+        foreach (['description_tr', 'tagline_tr'] as $col) {
+            DB::q("UPDATE programs SET `$col` = REPLACE(`$col`, 'konuşma seansı', 'konuşma dersi')");
+            DB::q("UPDATE programs SET `$col` = REPLACE(`$col`, 'seanslar arasında', 'dersler arasında')");
+            DB::q("UPDATE programs SET `$col` = REPLACE(`$col`, ' seansı', ' dersi')");
+        }
     }
 }
