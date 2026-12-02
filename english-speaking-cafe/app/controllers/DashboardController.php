@@ -55,7 +55,7 @@ final class DashboardController
     private function student(array $u): void
     {
         View::render('dashboard/student', $this->common($u) + [
-            'title' => 'My café',
+            'title' => 'My account',
             'upcoming' => self::bookingsFor("b.user_id = ? AND s.starts_at > NOW() AND b.status IN ('pending','confirmed','waitlist')", [$u['id']]),
             'past' => self::bookingsFor("b.user_id = ? AND s.starts_at <= NOW() AND b.status <> 'cancelled'", [$u['id']], 'DESC', 20),
             'progress' => self::progressFor((int)$u['id']),

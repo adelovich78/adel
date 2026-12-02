@@ -19,7 +19,7 @@ final class Mailer
         ];
         $body = '<div style="font-family:Arial,sans-serif;background:#f7f3ea;padding:32px"><div style="max-width:560px;margin:auto;background:#fff;border-radius:16px;padding:32px;color:#1f1a17">'
             . '<p style="font-family:Georgia,serif;font-size:22px;color:#0f4a37;margin:0 0 16px"><b>XY Academy</b> · Speaking Café</p>'
-            . $html . '<p style="color:#8a7f72;font-size:12px;margin-top:32px">Speak English. For real.</p></div></div>';
+            . $html . '<p style="color:#8a7f72;font-size:12px;margin-top:32px">XY Academy</p></div></div>';
         $ok = @mail($to, mb_encode_mimeheader($subject), $body, implode("\r\n", $headers));
         log_line('mail.log', ($ok ? 'SENT ' : 'FAIL ') . "$to — $subject");
         return $ok;

@@ -2,7 +2,7 @@
 /** Test de niveau : une question à la fois (JS), toutes les questions visibles sans JS */
 $heading = t('What’s your') . ' <span class="serif-italic">' . t('English level?') . '</span>';
 $eyebrow = __('Free level test');
-$aside = t(':n quick questions, about 8 minutes. Get your CEFR level (A1 → C2), the right table to book and the books for your level.', ['n' => count($questions)]);
+$aside = t(':n quick questions, about 5 minutes. Get an estimate of your CEFR level (A1 → C2) and the programme that fits you.', ['n' => count($questions)]);
 require APP . '/views/partials/page-hero.php';
 ?>
 <section>
@@ -12,7 +12,7 @@ require APP . '/views/partials/page-hero.php';
       <div class="test_intro" data-test-intro>
         <div class="test_intro-icons">
           <span><b><?= count($questions) ?></b><?= t('questions') ?></span>
-          <span><b>~8</b><?= t('minutes') ?></span>
+          <span><b>~5</b><?= t('minutes') ?></span>
           <span><b>A1→C2</b><?= t('CEFR') ?></span>
         </div>
         <p class="text-color-muted"><?= t('Answer without a dictionary. If you don’t know, choose “I don’t know” — it gives a more accurate result than guessing.') ?></p>

@@ -1,9 +1,9 @@
 <div class="panel_head" style="margin-bottom:2rem">
-  <div><div class="eyebrow margin-bottom margin-xsmall">Admin</div><h1 class="dash_title">The café <span class="serif-italic">at a glance.</span></h1></div>
+  <div><div class="eyebrow margin-bottom margin-xsmall">Admin</div><h1 class="dash_title">XY Academy <span class="serif-italic">at a glance.</span></h1></div>
   <div class="button-group"><a class="button is-small" href="<?= url('admin/sessions/new') ?>"><?= icon('plus') ?> Session</a><a class="button is-small is-secondary" href="<?= url('admin/events/new') ?>"><?= icon('plus') ?> Event</a></div>
 </div>
 <div class="dash_grid">
-  <div class="panel kpi is-accent span-3"><span class="kpi_icon"><?= icon('euro') ?></span><div class="kpi_label">Revenue this month</div><div class="kpi_value"><?= money($kpi['revenue_month']) ?></div><div class="text-size-small" style="opacity:.75"><?= money($kpi['pending_onsite']) ?> to collect at café</div></div>
+  <div class="panel kpi is-accent span-3"><span class="kpi_icon"><?= icon('euro') ?></span><div class="kpi_label">Revenue this month</div><div class="kpi_value"><?= money($kpi['revenue_month']) ?></div><div class="text-size-small" style="opacity:.75"><?= money($kpi['pending_onsite']) ?> to collect</div></div>
   <div class="panel kpi span-3"><span class="kpi_icon"><?= icon('ticket') ?></span><div class="kpi_label">Bookings · 7 days</div><div class="kpi_value"><?= (int)$kpi['bookings_week'] ?></div><div class="text-size-small text-color-muted"><?= (int)$kpi['waitlist'] ?> on waitlists</div></div>
   <div class="panel kpi span-3"><span class="kpi_icon"><?= icon('chart') ?></span><div class="kpi_label">Fill rate · 7 days</div><div class="kpi_value"><?= (int)$kpi['fill'] ?>%</div><div class="skill_track" style="margin-top:.5rem"><div class="skill_fill" style="width:<?= (int)$kpi['fill'] ?>%"></div></div></div>
   <div class="panel kpi span-3"><span class="kpi_icon"><?= icon('star') ?></span><div class="kpi_label">Active members</div><div class="kpi_value"><?= (int)$kpi['members'] ?></div><div class="text-size-small text-color-muted"><?= (int)$kpi['learners'] ?> learners · <?= (int)$kpi['unread'] ?> unread msg</div></div>

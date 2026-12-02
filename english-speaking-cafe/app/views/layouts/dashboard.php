@@ -11,9 +11,9 @@ $links = match ($role) {
         'Content' => [['admin/books', 'book', 'Library'], ['admin/messages', 'mail', 'Messages' . ($unread ? '|' . $unread : '')], ['admin/settings', 'settings', 'Settings']],
     ],
     'teacher' => ['Studio' => [['dashboard', 'calendar', 'My schedule'], ['dashboard#students', 'users', 'My students'], ['library', 'book', 'Library']]],
-    'parent' => ['Family' => [['dashboard', 'home', 'Overview'], ['book', 'calendar', 'Book a session'], ['events', 'sparkles', 'Events'], ['library', 'book', 'Library'], ['memberships', 'star', 'Memberships']]],
+    'parent' => ['Family' => [['dashboard', 'home', 'Overview'], ['book', 'calendar', 'Book a session'], ['events', 'sparkles', 'Events'], ['library', 'book', 'Library'], ['library', 'book', 'Library']]],
     'corporate' => ['Company' => [['dashboard', 'building', 'Overview'], ['book', 'calendar', 'Book for a team member'], ['business', 'briefcase', 'Programs'], ['library', 'book', 'Library']]],
-    default => ['My café' => [['dashboard', 'home', 'Overview'], ['book', 'calendar', 'Book a seat'], ['events', 'sparkles', 'Events'], ['library', 'book', 'Library'], ['memberships', 'star', 'Memberships']]],
+    default => ['My account' => [['dashboard', 'home', 'Overview'], ['book', 'calendar', 'Book a lesson'], ['events', 'sparkles', 'Events'], ['library', 'book', 'Library'], ['library', 'book', 'Library']]],
 };
 $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
 ?>
@@ -53,7 +53,7 @@ $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
       <div style="display:flex;gap:.5rem;align-items:center">
         <div class="lang-switch"><?php foreach (LANGS as $code => $name): ?><a href="<?= e(lang_url($code)) ?>" class="lang-switch_link<?= lang() === $code ? ' is-active' : '' ?>"><?= strtoupper($code) ?></a><?php endforeach; ?></div>
         <button class="navbar_icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode"><?= icon('moon', 'theme-icon-moon') . icon('sun', 'theme-icon-sun') ?></button>
-        <?php if ($role !== 'admin' && $role !== 'teacher'): ?><a class="button is-small" href="<?= url('book') ?>"><?= t('Book a seat') ?> <?= icon('arrow', 'button_arrow') ?></a><?php endif; ?>
+        <?php if ($role !== 'admin' && $role !== 'teacher'): ?><a class="button is-small" href="<?= url('book') ?>"><?= t('Book a lesson') ?> <?= icon('arrow', 'button_arrow') ?></a><?php endif; ?>
       </div>
     </header>
     <main class="dash_content" id="main"><?= $content ?></main>

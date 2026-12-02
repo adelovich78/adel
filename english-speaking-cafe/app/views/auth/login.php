@@ -1,5 +1,5 @@
 <div class="eyebrow margin-bottom margin-small"><?= t('Welcome back') ?></div>
-<h1 class="heading-style-h2 margin-bottom margin-medium"><?= t('Sign in to') ?> <span class="serif-italic"><?= t('the café.') ?></span></h1>
+<h1 class="heading-style-h2 margin-bottom margin-medium"><span class="serif-italic"><?= t('Sign in') ?></span></h1>
 <form method="post" action="<?= url('login') ?>">
   <?= csrf_field() ?>
   <div class="form_field"><label class="form_label" for="email"><?= t('Email') ?></label><input class="form_input" id="email" type="email" name="email" value="<?= e(old('email')) ?>" autocomplete="email" required autofocus></div>

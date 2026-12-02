@@ -3,14 +3,14 @@
 use App\Core\Auth;
 $me = Auth::user();
 $lvl = $r['level'];
-$canDo = ['A1' => 'I can introduce myself and order a coffee.', 'A2' => 'I can talk about my day and my plans.', 'B1' => 'I can share opinions and tell stories.', 'B2' => 'I can debate and work in English.', 'C1' => 'I can express nuance and lead discussions.', 'C2' => 'I speak with precision and ease.'];
+$canDo = ['A1' => 'I can introduce myself and handle simple everyday exchanges.', 'A2' => 'I can talk about my day and my plans.', 'B1' => 'I can share opinions and tell stories.', 'B2' => 'I can debate and work in English.', 'C1' => 'I can express nuance and lead discussions.', 'C2' => 'I speak with precision and ease.'];
 $advice = [
-    'A1' => 'Start with our Conversation Tables and the Kids or Teens clubs: simple topics, lots of support, real confidence from the first session.',
-    'A2' => 'Small Group Conversation at A2 is perfect for you: everyday topics, five learners, one native teacher.',
-    'B1' => 'Join Small Group Conversation at B1 and the Pronunciation Lab — this is where speaking really takes off.',
-    'B2' => 'Try B2 groups, Business English and our debate evenings to sound natural and precise.',
-    'C1' => 'C1 groups, Business English and 1-to-1 coaching will polish nuance, idioms and leadership language.',
-    'C2' => 'You speak at mastery level. 1-to-1 coaching, debates and the book club will keep your English sharp.',
+    'A1' => 'Start with the Conversation Tables or, for younger learners, the Kids and Teens workshops: simple topics, close guidance, confidence from the first lesson.',
+    'A2' => 'Small Group Conversation at A2 fits you well: everyday topics, a small group and guidance from your trainer.',
+    'B1' => 'Join Small Group Conversation at B1 and the Pronunciation Workshop — this is where speaking really takes off.',
+    'B2' => 'Try the B2 groups and Business English to sound natural and precise.',
+    'C1' => 'C1 groups, Business English and one-to-one coaching will polish nuance, idioms and professional language.',
+    'C2' => 'You speak at mastery level. One-to-one coaching and the speaking events will keep your English sharp.',
 ];
 ?>
 <section class="section_page-hero">
@@ -40,7 +40,7 @@ $advice = [
         <a class="button is-secondary" href="<?= url('book?level=' . $lvl) ?>"><?= t('Book a table at :level', ['level' => $lvl]) ?></a>
         <a class="button is-secondary" href="<?= url('library?level=' . $lvl) ?>"><?= t('Books for :level', ['level' => $lvl]) ?></a>
       </div>
-      <p class="text-size-tiny text-color-muted margin-top margin-small"><?= t('This test is an estimate. Your native teacher confirms your level at your first table.') ?> <a class="text-link" href="<?= url('level-test') ?>"><?= t('Take the test again') ?></a></p>
+      <p class="text-size-tiny text-color-muted margin-top margin-small"><?= t('This test only gives an estimate. Your trainer confirms your level during your first lesson.') ?> <a class="text-link" href="<?= url('level-test') ?>"><?= t('Take the test again') ?></a></p>
     </div>
   </div></div>
 </section>

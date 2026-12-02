@@ -15,27 +15,18 @@ final class PlacementController
     public const QUESTIONS = [
         ['A1', 'Hello, my name ___ Anna.', ['is', 'are', 'am', 'be'], 0],
         ['A1', 'They ___ from Spain.', ['is', 'am', 'are', 'be'], 2],
-        ['A1', 'I ___ coffee every morning.', ['drinks', 'drink', 'drinking', 'am drink'], 1],
-        ['A1', 'There ___ two cats in the garden.', ['is', 'are', 'be', 'has'], 1],
         ['A2', 'Yesterday we ___ to the cinema.', ['go', 'goes', 'went', 'gone'], 2],
         ['A2', 'She is ___ than her brother.', ['tall', 'taller', 'tallest', 'more tall'], 1],
-        ['A2', 'I’m going ___ visit my grandmother tomorrow.', ['for', 'to', 'at', 'of'], 1],
         ['A2', 'How ___ sugar do you want in your tea?', ['many', 'much', 'lot', 'few'], 1],
         ['B1', 'I’ve lived in Istanbul ___ 2019.', ['for', 'since', 'from', 'during'], 1],
         ['B1', 'If it rains tomorrow, we ___ stay at home.', ['would', 'will', 'are', 'had'], 1],
         ['B1', 'This book ___ by millions of people.', ['has read', 'has been read', 'is reading', 'reads'], 1],
-        ['B1', 'She asked me where I ___.', ['live', 'lived', 'am living', 'will live'], 1],
         ['B2', 'If I ___ known about the meeting, I would have come.', ['have', 'had', 'would have', 'did'], 1],
         ['B2', 'By the time we arrived, the film ___.', ['already started', 'has already started', 'had already started', 'was already starting'], 2],
-        ['B2', 'I’m not used to ___ up so early.', ['get', 'getting', 'got', 'have got'], 1],
         ['B2', 'Choose the closest meaning: “to put off a meeting”.', ['to cancel it', 'to postpone it', 'to organise it', 'to attend it'], 1],
         ['C1', '___ had I left the house than it started to pour.', ['No sooner', 'Hardly', 'Barely', 'Scarcely'], 0],
         ['C1', 'The report, ___ findings were surprising, was published today.', ['which', 'whose', 'that', 'who’s'], 1],
-        ['C1', 'She’s very ___ — she always notices the smallest details.', ['observant', 'observable', 'observing', 'observation'], 0],
-        ['C1', 'It’s high time we ___ a decision.', ['make', 'made', 'will make', 'have made'], 1],
         ['C2', 'His argument doesn’t hold ___ under close scrutiny.', ['water', 'ground', 'fire', 'air'], 0],
-        ['C2', 'Had it not been for her help, the project ___.', ['would fail', 'would have failed', 'failed', 'will have failed'], 1],
-        ['C2', 'The speech was so ___ that nobody could tell what he actually meant.', ['lucid', 'equivocal', 'candid', 'terse'], 1],
         ['C2', 'I’d rather you ___ mention this to anyone.', ['don’t', 'didn’t', 'won’t', 'not'], 1],
     ];
 
@@ -43,8 +34,8 @@ final class PlacementController
     public static function levelFor(int $score): string
     {
         return match (true) {
-            $score >= 22 => 'C2', $score >= 18 => 'C1', $score >= 14 => 'B2',
-            $score >= 10 => 'B1', $score >= 6 => 'A2', default => 'A1',
+            $score >= 14 => 'C2', $score >= 12 => 'C1', $score >= 9 => 'B2',
+            $score >= 6 => 'B1', $score >= 4 => 'A2', default => 'A1',
         };
     }
 

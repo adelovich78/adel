@@ -6,7 +6,7 @@
 <?php if (($bodyClass ?? '') === 'is-home'): ?>
 <div class="preloader_component" data-preloader aria-hidden="true">
   <?= logo('mark', 'preloader_logo') ?>
-  <div class="preloader_caption">Brewing your café</div>
+  <div class="preloader_caption">XY Academy</div>
   <div class="preloader_count" data-preloader-count>0</div>
 </div>
 <?php endif; ?>

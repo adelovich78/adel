@@ -74,8 +74,8 @@ final class AuthController
         DB::insert('progress', ['user_id' => $id, 'cefr_level' => $d['cefr_level'], 'speaking' => 20 + cefr_index($d['cefr_level']) * 14, 'listening' => 22 + cefr_index($d['cefr_level']) * 14, 'pronunciation' => 18 + cefr_index($d['cefr_level']) * 13, 'vocabulary' => 20 + cefr_index($d['cefr_level']) * 14, 'confidence' => 15 + cefr_index($d['cefr_level']) * 12, 'source' => 'self', 'notes' => 'Self-assessed at sign-up']);
         Auth::login($id);
         clear_old();
-        Mailer::send($d['email'], __('Welcome to the café ☕'), '<p>' . e(__('Hi :name, welcome to XY Academy Speaking Café!', ['name' => $d['first_name']])) . '</p><p>' . e(__('Your seat at the table is waiting.')) . ' <a href="' . e(full_url('book')) . '">' . e(__('Book your first session')) . '</a>.</p>');
-        flash('success', __('Welcome to the café, :name!', ['name' => $d['first_name']]));
+        Mailer::send($d['email'], __('Welcome to XY Academy'), '<p>' . e(__('Hi :name, welcome to XY Academy!', ['name' => $d['first_name']])) . '</p><p>' . e(__('Your account is ready.')) . ' <a href="' . e(full_url('book')) . '">' . e(__('Book your first lesson')) . '</a>.</p>');
+        flash('success', __('Welcome, :name!', ['name' => $d['first_name']]));
         $to = $_SESSION['_intended'] ?? null;
         unset($_SESSION['_intended']);
         if ($to && str_starts_with($to, '/') && !str_starts_with($to, '//')) { header('Location: ' . $to); exit; }

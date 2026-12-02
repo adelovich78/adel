@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 11;
+    public const VERSION = 12;
 
     public static function run(): void
     {
@@ -25,6 +25,7 @@ final class Migrator
         if ($v < 9) self::v9();
         if ($v < 10) self::v10();
         if ($v < 11) self::v11();
+        if ($v < 12) self::v12();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -498,5 +499,11 @@ final class Migrator
         ] as $k => $v) {
             DB::q('INSERT IGNORE INTO settings (`key`, `value`, label) VALUES (?, ?, ?)', [$k, $v, $k]);
         }
+    }
+
+    /** v12 — Sous-titre du logo réglable (le « café » n'est plus une activité). */
+    private static function v12(): void
+    {
+        DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES ('logo_subtitle', 'SPEAKING CAFÉ', 'logo_subtitle')");
     }
 }

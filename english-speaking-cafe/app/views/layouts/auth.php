@@ -8,15 +8,15 @@
     <div class="auth_media-content">
       <a href="<?= url('/') ?>" aria-label="Home" style="width:15rem;display:block"><?= logo('horizontal') ?></a>
       <div>
-        <p class="heading-style-h2" style="max-width:30rem">Speak English. <span class="serif-italic">For real.</span></p>
-        <p style="opacity:.75;max-width:26rem;margin-top:1rem"><?= t('Tables of five. Native teachers. Great coffee. Your English, finally out loud.') ?></p>
+        <p class="heading-style-h2" style="max-width:30rem"><?= t('Speak English') ?> <span class="serif-italic"><?= t('with confidence.') ?></span></p>
+        <p style="opacity:.75;max-width:26rem;margin-top:1rem"><?= t('Small groups and one-to-one lessons, online or face-to-face. Your English, finally out loud.') ?></p>
       </div>
     </div>
   </aside>
   <div class="auth_form-wrap">
     <div class="auth_form">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2.5rem">
-        <a href="<?= url('/') ?>" class="text-link"><?= icon('arrow', '') ?> <?= t('Back to the café') ?></a>
+        <a href="<?= url('/') ?>" class="text-link"><?= icon('arrow', '') ?> <?= t('Back to home') ?></a>
         <div style="display:flex;gap:.5rem;align-items:center"><div class="lang-switch"><?php foreach (LANGS as $code => $name): ?><a href="<?= e(lang_url($code)) ?>" class="lang-switch_link<?= lang() === $code ? ' is-active' : '' ?>"><?= strtoupper($code) ?></a><?php endforeach; ?></div><button class="navbar_icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode"><?= icon('moon', 'theme-icon-moon') . icon('sun', 'theme-icon-sun') ?></button></div>
       </div>
       <?= $content ?>
