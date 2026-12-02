@@ -265,7 +265,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .navbar_container { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; }
 .navbar_logo-link { display: flex; align-items: center; gap: .7rem; flex-shrink: 0; }
 .navbar_logo-link .logo_svg { height: 2.9rem; width: auto; }
-.navbar_menu { display: flex; align-items: center; gap: .3rem; min-width: 0; }
+.navbar_menu { display: flex; align-items: center; gap: .3rem; }
 /* Doublons du bouton principal : visibles seulement dans le menu plein écran */
 .navbar_link.is-menu-only { display: none; }
 /* Entre 1180 et 1440 px, le turc allonge les libellés : on resserre le menu */
