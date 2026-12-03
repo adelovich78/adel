@@ -50,21 +50,6 @@
           <div class="footer_wordmark-track" data-marquee><?= $grp . $grp . $grp ?></div>
         </div>
       </div>
-      <?php if (setting('trust_badge')): ?>
-      <!--
-        Sertifika rozeti (Turkticaret). Leur script attend un élément d'id
-        « belgecontainer » (l'extrait du panneau indique « documentcontainer »,
-        qui ne correspond à rien) et il se charge après #oatb, sinon il ne
-        trouve pas son conteneur. Style « tl » : le rozet se place en haut à
-        gauche du bloc, qui est positionné relativement.
-      -->
-      <div class="footer_badge">
-        <div id="belgecontainer">
-          <div id="oatb" onmouseover="gst()" onmouseout="gz()" token="<?= e(setting('trust_badge')) ?>" styleType="tl" imgsize="small" position="absolute"></div>
-        </div>
-        <script src="https://www.turkticaret.net/siberhosting/js/tescilbelge.js"></script>
-      </div>
-      <?php endif; ?>
       <div class="footer_bottom">
         <span>© <?= date('Y') ?> XY Academy. <?= t('All rights reserved.') ?> · <a class="footer_admin-link" href="<?= url('login') ?>"><?= t('Admin') ?></a></span>
         <a class="footer_credit" href="https://webina.com.tr" target="_blank" rel="noopener">

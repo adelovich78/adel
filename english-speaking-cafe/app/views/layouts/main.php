@@ -24,5 +24,14 @@
 <?php require APP . '/views/partials/scripts.php'; ?>
 <?php foreach ($scripts ?? [] as $s): ?><script src="<?= asset($s) ?>" defer></script><?php endforeach; ?>
 
+<?php if (setting('trust_badge')): ?>
+<!--
+  Sertifika rozeti (Turkticaret), placé avant </body> comme leur panneau
+  l'indique. Seule différence avec leur extrait : le conteneur porte l'id
+  « belgecontainer », celui que leur script lit réellement (« documentcontainer »
+  ne correspond à rien dans tescilbelge.js et faisait échouer le script).
+-->
+<div id="belgecontainer"><div id="oatb" onmouseover="gst()" onmouseout="gz()" token="<?= e(setting('trust_badge')) ?>" styleType="bl" imgsize="medium" position="absolute"></div><script type="text/javascript" src="https://www.turkticaret.net/siberhosting/js/tescilbelge.js"></script></div>
+<?php endif; ?>
 </body>
 </html>
