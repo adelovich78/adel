@@ -781,4 +781,6 @@ return [
     'Lessons take place at your address or online, and you receive an attendance and progress report.' => 'Dersler adresinizde ya da online yapılır; katılım ve gelişim raporu tarafınıza iletilir.',
     'Prices for organisations depend on the number of learners, the place and the number of lessons. Ask us for a quote — invoicing is handled directly with XY Academy.' => 'Kurumsal fiyatlar katılımcı sayısına, derslerin yapılacağı yere ve ders sayısına göre belirlenir. Bizden teklif isteyin — faturalandırma doğrudan XY Academy ile yapılır.',
     'Ask for a quote' => 'Teklif isteyin',
+    'Write on WhatsApp' => 'WhatsApp’tan yazın',
+    'Call us' => 'Bizi arayın',
 ];

@@ -33,8 +33,15 @@
             <div class="footer_title"><?= t('Contact') ?></div>
             <?php if (setting('contact_email')): ?><a class="footer_link" href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a><?php endif; ?>
             <?php if (setting('phone')): ?><a class="footer_link" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone'))) ?>"><?= e(setting('phone')) ?></a><?php endif; ?>
-            <?php if (setting('instagram')): ?><a class="footer_link" href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener">Instagram ↗</a><?php endif; ?>
-            <?php if (setting('linkedin')): ?><a class="footer_link" href="<?= e(setting('linkedin')) ?>" target="_blank" rel="noopener">LinkedIn ↗</a><?php endif; ?>
+            <?php $wa = preg_replace('/\D+/', '', (string)setting('whatsapp')); ?>
+            <?php $social = array_filter(['whatsapp' => $wa ? 'https://wa.me/' . $wa : '', 'instagram' => setting('instagram'), 'facebook' => setting('facebook'), 'linkedin' => setting('linkedin')]); ?>
+            <?php if ($social): ?>
+            <div class="social_row is-footer">
+              <?php foreach ($social as $net => $href): ?>
+              <a class="social_link" href="<?= e($href) ?>" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($net)) ?>" title="<?= e(ucfirst($net)) ?>"><?= icon($net === 'linkedin' ? 'globe' : $net) ?></a>
+              <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
             <p class="text-size-small" style="color:rgba(245,240,231,.6);margin-top:.75rem"><?= t('Lessons take place online or at a venue confirmed with you before the lesson.') ?></p>
           </div>
         </div>

@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 13;
+    public const VERSION = 14;
 
     public static function run(): void
     {
@@ -27,6 +27,7 @@ final class Migrator
         if ($v < 11) self::v11();
         if ($v < 12) self::v12();
         if ($v < 13) self::v13();
+        if ($v < 14) self::v14();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -525,5 +526,12 @@ final class Migrator
             DB::q("UPDATE programs SET `$col` = REPLACE(`$col`, 'seanslar arasında', 'dersler arasında')");
             DB::q("UPDATE programs SET `$col` = REPLACE(`$col`, ' seansı', ' dersi')");
         }
+    }
+
+    /** v14 — Page Facebook de l'académie. */
+    private static function v14(): void
+    {
+        DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES
+              ('facebook', 'https://www.facebook.com/profile.php?id=61596739498915', 'facebook')");
     }
 }

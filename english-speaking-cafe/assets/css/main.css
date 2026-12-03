@@ -979,3 +979,22 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .footer_admin-link { opacity: .55; border-bottom: 1px solid transparent; transition: opacity .25s, border-color .25s; }
 .footer_admin-link:hover { opacity: 1; border-bottom-color: currentColor; }
 @media (max-width: 1180px) { .footer_top { grid-template-columns: 1fr 1fr 1fr; } }
+
+/* ---- Contact : actions rapides et réseaux sociaux ---- */
+.contact_actions { display: grid; gap: .75rem; margin-bottom: 2rem; }
+.contact_actions .button { width: 100%; justify-content: center; gap: .6rem; }
+.button.is-whatsapp { background: #25D366; color: #0b2b16; border-color: #25D366; }
+.button.is-whatsapp::before { background: #1fb457; }
+.button.is-whatsapp:hover { color: #fff; }
+.contact_actions .icon { width: 1.2em; height: 1.2em; }
+.social_row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.social_link {
+  display: grid; place-items: center; width: 2.6rem; height: 2.6rem;
+  border-radius: var(--radius-round); border: 1px solid var(--color-border);
+  color: var(--color-text); transition: background-color .3s, color .3s, border-color .3s;
+}
+.social_link:hover { background: var(--color-accent); color: var(--color-accent-contrast); border-color: transparent; }
+.social_link .icon { width: 1.15rem; height: 1.15rem; }
+.social_row.is-footer { margin-top: .4rem; }
+.social_row.is-footer .social_link { border-color: rgba(247,243,234,.25); color: rgba(247,243,234,.85); }
+.social_row.is-footer .social_link:hover { background: var(--amber); color: var(--espresso-ink); border-color: transparent; }

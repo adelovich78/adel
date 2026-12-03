@@ -22,6 +22,16 @@ $topic = old('topic', input('topic', 'General'));
         <button class="button" type="submit" data-magnetic><?= t('Send message') ?> <?= icon('arrow', 'button_arrow') ?></button>
       </form>
       <div>
+        <?php $wa = preg_replace('/\D+/', '', (string)setting('whatsapp')); ?>
+        <div class="contact_actions">
+          <?php if ($wa): ?>
+          <a class="button is-whatsapp" href="https://wa.me/<?= e($wa) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= t('Write on WhatsApp') ?></a>
+          <?php endif; ?>
+          <?php if (setting('phone')): ?>
+          <a class="button is-secondary" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone'))) ?>"><?= icon('phone') ?> <?= t('Call us') ?></a>
+          <?php endif; ?>
+          <a class="button" href="<?= url('contact?topic=' . rawurlencode('Companies & schools')) ?>#c-topic"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
+        </div>
         <div class="feature_list" style="margin-top:0">
           <?php if (setting('contact_email')): ?>
           <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('mail') ?></span><div><b><?= t('Email') ?></b><p style="margin:.25rem 0 0"><a class="text-link" href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a></p></div></div>
@@ -32,6 +42,14 @@ $topic = old('topic', input('topic', 'General'));
           <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('pin') ?></span><div><b><?= t('Where lessons take place') ?></b><p class="text-color-muted" style="margin:.25rem 0 0"><?= t('Online, or at a venue in Istanbul confirmed with you before the lesson.') ?></p></div></div>
           <div class="feature_item" data-reveal><span class="feature_icon"><?= icon('clock') ?></span><div><b><?= t('Reply time') ?></b><p class="text-color-muted" style="margin:.25rem 0 0"><?= t('We answer messages and booking requests by email, usually within one working day.') ?></p></div></div>
         </div>
+        <?php $social = array_filter(['instagram' => setting('instagram'), 'facebook' => setting('facebook'), 'linkedin' => setting('linkedin')]); ?>
+        <?php if ($social): ?>
+        <div class="social_row margin-top margin-small" data-reveal>
+          <?php foreach ($social as $net => $href): ?>
+          <a class="social_link" href="<?= e($href) ?>" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($net)) ?>" title="<?= e(ucfirst($net)) ?>"><?= icon($net === 'linkedin' ? 'globe' : $net) ?></a>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
         <div class="contact-logo_component margin-top margin-medium" data-reveal="scale" aria-hidden="true"><?= logo('full', 'contact-logo_svg') ?></div>
       </div>
     </div>
