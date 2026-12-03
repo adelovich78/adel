@@ -1,58 +1,59 @@
-# Tâches cron (cPanel)
+# Admin guide — scheduled task, discount codes, New Year event
 
-## Rappel de fin de séance + proposition de prolongation
+## 1. Scheduled task (cPanel cron)
 
-cPanel → **Tâches cron** → ajouter une tâche **toutes les 5 minutes** :
+### End-of-lesson reminder and extension offer
+
+cPanel → **Cron Jobs** → add a job that runs **every 5 minutes**:
 
     */5 * * * * /usr/local/bin/php /home/xya1e2emynet/public_html/cron/reminders.php >/dev/null 2>&1
 
-Le script envoie un e-mail aux élèves dont la séance **en ligne confirmée** se termine
-dans les minutes qui viennent (réglage « Extension reminder » dans l'admin, 10 min par
-défaut). L'e-mail contient le lien personnel du cours, depuis lequel l'élève peut
-demander une prolongation.
+The script emails learners whose **confirmed online lesson** is about to end
+(setting *Extension reminder*, 10 minutes by default). The email contains the
+learner's personal lesson link, from which they can ask for an extension.
 
-Réglages dans l'admin (Contenu → Réglages) :
+Settings (Admin → Settings):
 
-| Réglage | Rôle |
+| Setting | What it does |
 |---|---|
-| `online_duration_min` / `online_duration_to` | durée affichée des cours en ligne (45–50 min) |
-| `extension_notice_min` | minutes avant la fin pour le rappel ; `0` désactive l'envoi |
+| `online_duration_min` / `online_duration_to` | duration shown for online lessons (45–50 min) |
+| `extension_notice_min` | minutes before the end for the reminder; `0` turns it off |
 
-Les demandes de prolongation apparaissent dans **Réservations**, colonne « Extension ».
-Filtrer sur `requested` pour voir celles à traiter, puis passer le champ
-« Extension request » à **Confirmed** ou **Not possible**. Le supplément est facturé
-directement par l'académie : il n'y a aucun paiement en ligne sur le site.
+Extension requests appear in **Bookings**, column *Extension*. Filter on
+`requested` to see the ones waiting, then set the *Extension request* field to
+**Confirmed** or **Not possible**. The extra lesson is invoiced directly by the
+academy: there is no online payment on the website.
 
-## Opération de fin d'année : code de réduction + fenêtre d'accueil
+## 2. End-of-year campaign: discount code + welcome popup
 
-Tout est en place, **désactivé**, en attendant la validation du taux et de la date.
+Everything is ready but **switched off**, waiting for you to confirm the
+discount rate and the end date.
 
-1. **Le code** — Admin → *Discount codes* → `YENIYIL2027` : ajuster la valeur
-   (20 %), la date de fin (31/01/2027) et le nombre maximum d'utilisations
-   (`0` = illimité), puis passer **Active** à *Yes*.
-2. **La fenêtre d'accueil** — Admin → *Settings* : les textes TR/EN sont déjà
-   remplis (*Welcome popup: …*). Mettre **Welcome popup: show it** à `1`.
-   Elle s'affiche uniquement sur la page d'accueil, une fois par visiteur,
-   et réapparaît si le texte ou le code change.
-3. **Côté élève** — un champ *İndirim kodu* apparaît dans la dernière étape de
-   la demande de cours. Un code expiré ou inconnu est refusé avec un message ;
-   un code valide est enregistré avec la demande, affiché dans l'e-mail et dans
-   la fiche de la réservation (Admin → *Bookings* → *Discount code used*).
-   La remise est appliquée à la facturation : il n'y a pas de paiement en ligne.
+1. **The code** — Admin → *Discount codes* → `YENIYIL2027`: adjust the value
+   (20%), the end date (31/01/2027) and the maximum number of uses
+   (`0` = unlimited), then set **Active** to *Yes*.
+2. **The welcome popup** — Admin → *Settings*: the Turkish and English texts are
+   already filled in (*Welcome popup: …*). Set **Welcome popup: show it** to `1`.
+   It appears on the home page only, once per visitor, and shows again if you
+   change the text or the code.
+3. **What the learner sees** — an *İndirim kodu* (discount code) field appears at
+   the last step of the lesson request. An expired or unknown code is refused
+   with a message; a valid code is saved with the request, shown in the email and
+   on the booking record (Admin → *Bookings* → *Discount code used*).
+   The discount is applied when you invoice: there is no online payment.
 
-## Soirée nouvel an à Bahçeşehir (RSVP)
+## 3. New Year event in Bahçeşehir (RSVP)
 
-Admin → *Events* → **New event** :
+Admin → *Events* → **New event**:
 
-- **Type** : networking (ou other), **Title** : p. ex. « Yeni Yıl Konuşma Buluşması »
-- **Starts** : la date retenue
-- **Location** : `Bahçeşehir — mekân katılım sayısına göre duyurulacak`
-  (le lieu peut rester à confirmer, mais le champ ne doit pas être vide,
-  sinon l'événement n'apparaît pas sur le site)
-- **Capacity** : la jauge maximale envisagée
-- **Price** : `0` pour une soirée offerte
-- **Published** : coché
+- **Type**: networking (or other); **Title**: e.g. "Yeni Yıl Konuşma Buluşması"
+- **Starts**: the date you choose
+- **Location**: `Bahçeşehir — mekân katılım sayısına göre duyurulacak`
+  (the venue can stay undecided, but the field must not be empty, otherwise the
+  event does not appear on the website)
+- **Capacity**: the maximum number of guests you are prepared to host
+- **Price**: `0` for a free evening
+- **Published**: ticked
 
-Les inscriptions arrivent dans Admin → *Event guests*, avec nom, e-mail et
-téléphone : c'est le RSVP qui permet de choisir le lieu. Les invités n'ont pas
-besoin de compte.
+Sign-ups arrive in Admin → *Event guests*, with name, email and phone number:
+that is the RSVP list you use to choose the venue. Guests do not need an account.
