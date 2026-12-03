@@ -44,10 +44,10 @@ $qs = function (array $extra) { return '?' . http_build_query(array_merge($_GET,
         </div></td>
       </tr>
     <?php endforeach; ?>
-    <?php if (!$rows): ?><tr><td colspan="<?= count($e['list']) + 1 ?>"><div class="empty_mini">Nothing found.</div></td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="<?= count($e['list']) + 1 ?>"><div class="empty_mini"><?= t('Nothing found.') ?></div></td></tr><?php endif; ?>
     </tbody>
   </table></div>
   <?php if ($pages > 1): ?>
-  <nav class="pagination" aria-label="Pages"><?php for ($i = 1; $i <= $pages; $i++): ?><?php if ($i === $page): ?><span class="is-active"><?= $i ?></span><?php else: ?><a href="<?= e($qs(['page' => $i])) ?>"><?= $i ?></a><?php endif; ?><?php endfor; ?></nav>
+  <nav class="pagination" aria-label="<?= t('Pages') ?>"><?php for ($i = 1; $i <= $pages; $i++): ?><?php if ($i === $page): ?><span class="is-active"><?= $i ?></span><?php else: ?><a href="<?= e($qs(['page' => $i])) ?>"><?= $i ?></a><?php endif; ?><?php endfor; ?></nav>
   <?php endif; ?>
 </div>

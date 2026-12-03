@@ -256,8 +256,8 @@ final class AdminController
             'title' => 'Admin', 'kpi' => $kpi, 'weeks' => $weeks,
             'upcoming' => Booking::availableSessions(['limit' => 10]),
             'recentPayments' => DB::all("SELECT pa.*, CONCAT(u.first_name,' ',u.last_name) payer FROM payments pa JOIN users u ON u.id=pa.user_id ORDER BY pa.created_at DESC LIMIT 8"),
-            'popular' => DB::all("SELECT p.name, COUNT(b.id) c FROM programs p LEFT JOIN sessions s ON s.program_id=p.id LEFT JOIN bookings b ON b.session_id=s.id AND b.status IN ('confirmed','attended') GROUP BY p.id ORDER BY c DESC LIMIT 7"),
-            'programs' => DB::all('SELECT id, name, duration_min, capacity FROM programs ORDER BY sort_order'),
+            'popular' => DB::all("SELECT p.name, p.name_tr, COUNT(b.id) c FROM programs p LEFT JOIN sessions s ON s.program_id=p.id LEFT JOIN bookings b ON b.session_id=s.id AND b.status IN ('confirmed','attended') GROUP BY p.id ORDER BY c DESC LIMIT 7"),
+            'programs' => DB::all('SELECT id, name, name_tr, duration_min, capacity FROM programs ORDER BY sort_order'),
             'teachers' => DB::all('SELECT id, display_name FROM teachers WHERE is_active=1 ORDER BY sort_order'),
         ], 'dashboard');
     }

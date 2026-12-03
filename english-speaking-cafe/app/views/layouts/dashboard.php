@@ -27,8 +27,8 @@ $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
 <body class="is-dashboard">
 <div class="dash_layout">
   <aside class="dash_sidebar" data-dash-sidebar>
-    <a class="dash_logo" href="<?= url('/') ?>" aria-label="Back to website"><?= logo('horizontal') ?></a>
-    <nav class="dash_nav" aria-label="Dashboard">
+    <a class="dash_logo" href="<?= url('/') ?>" aria-label="<?= t('Website') ?>"><?= logo('horizontal') ?></a>
+    <nav class="dash_nav" aria-label="<?= t('Dashboard') ?>">
       <?php foreach ($links as $group => $items): ?>
         <div class="dash_nav-title"><?= t($group) ?></div>
         <?php foreach ($items as [$href, $ic, $label]):
@@ -47,12 +47,12 @@ $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
   <div class="dash_main">
     <header class="dash_topbar">
       <div style="display:flex;align-items:center;gap:.75rem">
-        <button class="navbar_icon-button dash_menu-btn" type="button" data-dash-toggle aria-label="Menu"><?= icon('menu') ?></button>
+        <button class="navbar_icon-button dash_menu-btn" type="button" data-dash-toggle aria-label="<?= t('Open menu') ?>"><?= icon('menu') ?></button>
         <span class="eyebrow"><?= t($title ?? '') ?></span>
       </div>
       <div style="display:flex;gap:.5rem;align-items:center">
         <div class="lang-switch"><?php foreach (LANGS as $code => $name): ?><a href="<?= e(lang_url($code)) ?>" class="lang-switch_link<?= lang() === $code ? ' is-active' : '' ?>"><?= strtoupper($code) ?></a><?php endforeach; ?></div>
-        <button class="navbar_icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode"><?= icon('moon', 'theme-icon-moon') . icon('sun', 'theme-icon-sun') ?></button>
+        <button class="navbar_icon-button" type="button" data-theme-toggle aria-label="<?= t('Toggle dark mode') ?>"><?= icon('moon', 'theme-icon-moon') . icon('sun', 'theme-icon-sun') ?></button>
         <?php if ($role !== 'admin' && $role !== 'teacher'): ?><a class="button is-small" href="<?= url('book') ?>"><?= t('Book a lesson') ?> <?= icon('arrow', 'button_arrow') ?></a><?php endif; ?>
       </div>
     </header>
