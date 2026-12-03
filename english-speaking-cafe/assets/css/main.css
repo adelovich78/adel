@@ -1030,9 +1030,11 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 @media (prefers-reduced-motion: reduce) { .promo_card, .promo_backdrop { animation: none; } }
 
 /* ---- Rozet de certification ---- */
-.footer_badge { position: relative; min-height: 4.5rem; margin-top: 2rem; }
-.footer_badge img { max-width: 8rem; height: auto; }
-.footer_badge #oatb { position: relative !important; display: inline-block; }
+/* Le rozet est dessiné par le script du fournisseur dans un conteneur positionné */
+.footer_badge { position: relative; min-height: 3.6rem; margin-top: 2rem; }
+.footer_badge iframe { border: 0; }
+/* Sur mobile, leur script n'affiche rien : pas de place réservée pour rien */
+@media (max-width: 767px) { .footer_badge { display: none; } }
 
 /* ---- Réservation : hauteurs réservées pour éviter les sauts de mise en page ---- */
 .choice_grid[data-programs] { min-height: 22rem; }
