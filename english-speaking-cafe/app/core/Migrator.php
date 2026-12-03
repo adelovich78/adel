@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 16;
+    public const VERSION = 17;
 
     public static function run(): void
     {
@@ -30,6 +30,7 @@ final class Migrator
         if ($v < 14) self::v14();
         if ($v < 15) self::v15();
         if ($v < 16) self::v16();
+        if ($v < 17) self::v17();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -595,5 +596,35 @@ final class Migrator
         ] as $k => $v) {
             DB::q("UPDATE settings SET `value` = ? WHERE `key` = ? AND (`value` = '' OR `value` IS NULL)", [$v, $k]);
         }
+    }
+
+    /**
+     * v17 — Tarifs alignés sur le marché d'Istanbul (décembre 2026 : cours
+     * particulier 690–1 620 ₺/h chez un enseignant indépendant, 950–2 300 ₺
+     * en école de langues). Chaque prix n'est repris que s'il est encore à la
+     * valeur de lancement : un prix déjà ajusté par l'académie est conservé.
+     */
+    private static function v17(): void
+    {
+        //  slug => [ancien from, ancien to, nouveau from, nouveau to]
+        $grid = [
+            'one-to-one'             => [1100, 1200, 1300, 1600],
+            'business-english'       => [1250, null, 1600, 1900],
+            'conversation-groups'    => [450, 500, 500, 650],
+            'conversation-tables'    => [350, 400, 400, 500],
+            'pronunciation-workshop' => [450, 500, 550, 700],
+            'kids-english'           => [500, 650, 550, 700],
+            'teen-english'           => [500, 650, 600, 750],
+        ];
+        foreach ($grid as $slug => [$oldFrom, $oldTo, $newFrom, $newTo]) {
+            $p = DB::one('SELECT id, price, price_to FROM programs WHERE slug = ?', [$slug]);
+            if (!$p) continue;
+            if ((int)$p['price'] !== $oldFrom) continue;                       // prix déjà revu
+            if ($oldTo !== null && (int)$p['price_to'] !== $oldTo) continue;
+            DB::update('programs', ['price' => $newFrom, 'price_to' => $newTo], 'id = ?', [$p['id']]);
+        }
+        // Forfaits en ligne : tarif birebir moins une remise de volume
+        DB::q("UPDATE settings SET `value` = '4800' WHERE `key` = 'pack_4_price' AND `value` = '4200'");
+        DB::q("UPDATE settings SET `value` = '9200' WHERE `key` = 'pack_8_price' AND `value` = '8000'");
     }
 }
