@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 22;
+    public const VERSION = 23;
 
     public static function run(): void
     {
@@ -36,6 +36,7 @@ final class Migrator
         if ($v < 20) self::v20();
         if ($v < 21) self::v21();
         if ($v < 22) self::v22();
+        if ($v < 23) self::v23();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -676,5 +677,12 @@ final class Migrator
         DB::q("UPDATE books SET title = 'Essays and Opinions' WHERE title = 'Essays from the Café Table'");
         DB::q("UPDATE books SET description = REPLACE(description, 'café dialogues', 'dialogues')");
         DB::q("UPDATE books SET description = REPLACE(description, 'to bring to your table', 'to use in your lessons')");
+    }
+
+    /** v23 — Jeton du rozet posé même si la ligne existait déjà, vide. */
+    private static function v23(): void
+    {
+        DB::q("UPDATE settings SET `value` = 'cd8e3c149adf7f8a8576b8510fc757bd'
+               WHERE `key` = 'trust_badge' AND (`value` = '' OR `value` IS NULL)");
     }
 }

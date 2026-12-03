@@ -51,9 +51,10 @@
         </div>
       </div>
       <?php if (setting('trust_badge')): ?>
-      <!-- Sertifika rozeti (Turkticaret) -->
+      <!-- Sertifika rozeti (Turkticaret) : code fourni par l'hébergeur, inséré tel quel -->
       <div class="footer_badge" id="documentcontainer">
         <div id="oatb" onmouseover="gst()" onmouseout="gz()" token="<?= e(setting('trust_badge')) ?>" styleType="bl" imgsize="small" position="absolute"></div>
+        <script type="text/javascript">(function(){var ga=document.createElement("script"); ga.type = "text/javascript"; ga.src = ("https:"==document.location.protocol?"https://":"http://")+"www.turkticaret.net/siberhosting/js/tescilbelge.js";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(ga,s);})();</script>
       </div>
       <?php endif; ?>
       <div class="footer_bottom">

@@ -23,18 +23,6 @@
 <?php require APP . '/views/partials/flash.php'; ?>
 <?php require APP . '/views/partials/scripts.php'; ?>
 <?php foreach ($scripts ?? [] as $s): ?><script src="<?= asset($s) ?>" defer></script><?php endforeach; ?>
-<?php if (setting('trust_badge')): ?>
-<script>
-  // Rozet betiği sayfa yüklendikten sonra eklenir (ilk yükleme hızını etkilemez)
-  window.addEventListener('load', function () {
-    var ga = document.createElement('script');
-    ga.type = 'text/javascript';
-    ga.async = true;
-    ga.onerror = function () {};
-    ga.src = 'https://www.turkticaret.net/siberhosting/js/tescilbelge.js';
-    document.body.appendChild(ga);
-  });
-</script>
-<?php endif; ?>
+
 </body>
 </html>
