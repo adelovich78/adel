@@ -998,3 +998,30 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .social_row.is-footer { margin-top: .4rem; }
 .social_row.is-footer .social_link { border-color: rgba(247,243,234,.25); color: rgba(247,243,234,.85); }
 .social_row.is-footer .social_link:hover { background: var(--amber); color: var(--espresso-ink); border-color: transparent; }
+
+/* ---- Fenêtre promotionnelle d'accueil ---- */
+.promo_overlay { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 1.25rem; }
+.promo_backdrop { position: absolute; inset: 0; background: rgba(11,10,9,.72); backdrop-filter: blur(6px); animation: promoFade .35s ease both; }
+.promo_card {
+  position: relative; width: min(30rem, 100%); padding: 2.5rem 2rem 2rem; text-align: center;
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-large);
+  box-shadow: var(--shadow-lift); animation: promoIn .5s var(--ease-out) both;
+}
+.promo_card p { margin: .75rem 0 1.5rem; }
+.promo_close { position: absolute; top: .9rem; right: .9rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-muted); cursor: pointer; transition: background-color .25s, color .25s; }
+.promo_close:hover { background: var(--color-surface-2); color: var(--color-text); }
+.promo_close .icon { width: 1.1rem; height: 1.1rem; }
+.promo_spark { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: 0 auto 1.1rem; border-radius: 50%; background: var(--amber-soft); color: var(--amber); }
+.promo_spark .icon { width: 1.5rem; height: 1.5rem; }
+.promo_code {
+  display: inline-flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem; padding: .7rem 1.1rem;
+  border: 1px dashed var(--color-highlight); border-radius: var(--radius-small);
+  background: var(--amber-soft); color: var(--espresso-ink); cursor: pointer;
+  font-family: var(--font-display); font-size: 1.3rem; letter-spacing: .08em;
+}
+.promo_code small { font-family: var(--font-body); font-size: .72rem; letter-spacing: .04em; opacity: .7; }
+.promo_code:hover { border-style: solid; }
+@keyframes promoFade { from { opacity: 0; } }
+@keyframes promoIn { from { opacity: 0; transform: translateY(1.5rem) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .promo_card, .promo_backdrop { animation: none; } }

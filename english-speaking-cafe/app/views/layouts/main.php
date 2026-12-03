@@ -18,6 +18,7 @@
     <?= $content ?>
   </main>
   <?php require APP . '/views/partials/footer.php'; ?>
+  <?php require APP . '/views/partials/promo.php'; ?>
 </div>
 <?php require APP . '/views/partials/flash.php'; ?>
 <?php require APP . '/views/partials/scripts.php'; ?>

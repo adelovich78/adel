@@ -783,4 +783,10 @@ return [
     'Ask for a quote' => 'Teklif isteyin',
     'Write on WhatsApp' => 'WhatsApp’tan yazın',
     'Call us' => 'Bizi arayın',
+    'This discount code is not valid or has expired.' => 'Bu indirim kodu geçerli değil veya süresi dolmuş.',
+    'Copy the code' => 'Kodu kopyalayın',
+    'Copy' => 'Kopyala',
+    'Close' => 'Kapat',
+    'Discount code (optional)' => 'İndirim kodu (isteğe bağlı)',
+    'Discount code' => 'İndirim kodu',
 ];

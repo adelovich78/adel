@@ -41,6 +41,7 @@ final class Mailer
             __('Price') => money_range($b['price'] ?? 0, $b['price_to'] ?? null),
         ];
         if (!empty($b['teacher_name'])) $rows[__('Trainer')] = $b['teacher_name'];
+        if (!empty($b['coupon_code'])) $rows[__('Discount code')] = $b['coupon_code'];
         $html = '<table style="border-collapse:collapse;margin:16px 0;font-size:14px">';
         foreach ($rows as $k => $v) {
             $html .= '<tr><td style="padding:4px 16px 4px 0;color:#5E6E80">' . e($k) . '</td><td style="padding:4px 0"><b>' . e((string)$v) . '</b></td></tr>';

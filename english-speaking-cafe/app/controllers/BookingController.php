@@ -42,10 +42,18 @@ final class BookingController
             'phone' => trim((string)input('phone')),
             'preferred' => trim((string)input('preferred')),
             'message' => trim((string)input('message')),
+            'coupon' => '',
         ];
         $sessionId = (int)input('session_id');
-
         $errors = [];
+
+        // Code de réduction : accepté seulement s'il est encore valide
+        $typed = strtoupper(trim((string)input('coupon')));
+        if ($typed !== '') {
+            if (Booking::coupon($typed)) $d['coupon'] = $typed;
+            else $errors[] = __('This discount code is not valid or has expired.');
+        }
+
         if ($d['name'] === '') $errors[] = __('Please enter your name.');
         if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) $errors[] = __('Please enter a valid email address.');
         if (strlen(preg_replace('/\D+/', '', $d['phone'])) < 7) $errors[] = __('Please enter a phone number we can reach you on.');
@@ -60,10 +68,12 @@ final class BookingController
         try {
             if ($sessionId) {
                 $r = Booking::requestSeat($sessionId, $d);
+                Booking::useCoupon($d['coupon']);
                 Mailer::bookingRequested((int)$r['booking_id'], $r['status']);
                 $_SESSION['booking_done'] = ['type' => $r['status'] === 'waitlist' ? 'waitlist' : 'session', 'id' => (int)$r['booking_id'], 'email' => $d['email']];
             } else {
                 $id = Booking::requestOpen($d);
+                Booking::useCoupon($d['coupon']);
                 Mailer::lessonRequested($id);
                 $_SESSION['booking_done'] = ['type' => 'open', 'id' => $id, 'email' => $d['email']];
             }

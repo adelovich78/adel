@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 14;
+    public const VERSION = 16;
 
     public static function run(): void
     {
@@ -28,6 +28,8 @@ final class Migrator
         if ($v < 12) self::v12();
         if ($v < 13) self::v13();
         if ($v < 14) self::v14();
+        if ($v < 15) self::v15();
+        if ($v < 16) self::v16();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -533,5 +535,65 @@ final class Migrator
     {
         DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES
               ('facebook', 'https://www.facebook.com/profile.php?id=61596739498915', 'facebook')");
+    }
+
+    /** v15 — Codes de réduction et fenêtre promotionnelle d'accueil. */
+    private static function v15(): void
+    {
+        DB::q("CREATE TABLE IF NOT EXISTS coupons (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            code VARCHAR(32) NOT NULL,
+            label VARCHAR(160) NULL,
+            kind ENUM('percent','amount') NOT NULL DEFAULT 'percent',
+            value DECIMAL(10,2) NOT NULL DEFAULT 0,
+            valid_until DATE NULL,
+            max_uses SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            used SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            note TEXT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_code (code)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        if (!DB::val("SELECT COUNT(*) FROM information_schema.columns
+                      WHERE table_schema = DATABASE() AND table_name = 'bookings' AND column_name = 'coupon_code'")) {
+            DB::q("ALTER TABLE bookings ADD COLUMN coupon_code VARCHAR(32) NULL AFTER admin_note");
+        }
+        if (!DB::val("SELECT COUNT(*) FROM information_schema.columns
+                      WHERE table_schema = DATABASE() AND table_name = 'lesson_requests' AND column_name = 'coupon_code'")) {
+            DB::q("ALTER TABLE lesson_requests ADD COLUMN coupon_code VARCHAR(32) NULL AFTER message");
+        }
+
+        foreach ([
+            'promo_enabled' => '0',
+            'promo_title' => '', 'promo_title_tr' => '',
+            'promo_text' => '', 'promo_text_tr' => '',
+            'promo_code' => '', 'promo_cta' => '', 'promo_cta_url' => '',
+        ] as $k => $v) {
+            DB::q('INSERT IGNORE INTO settings (`key`, `value`, label) VALUES (?, ?, ?)', [$k, $v, $k]);
+        }
+    }
+
+    /**
+     * v16 — Opération de fin d'année prête à activer : code de réduction et
+     * fenêtre d'accueil. Le code reste inactif et la fenêtre masquée tant que
+     * l'académie n'a pas validé le taux et la date (admin > Réglages).
+     */
+    private static function v16(): void
+    {
+        DB::q("INSERT IGNORE INTO coupons (code, label, kind, value, valid_until, max_uses, is_active, note)
+               VALUES ('YENIYIL2027', 'Yeni yıl hediyesi', 'percent', 20, '2027-01-31', 0, 0,
+                       'Taux et date à valider, puis passer Active à Yes.')");
+
+        foreach ([
+            'promo_title' => 'Happy New Year!',
+            'promo_title_tr' => 'Yeni yılınız kutlu olsun!',
+            'promo_text' => 'Start the year speaking. Use this code when you request your lesson and we apply the discount.',
+            'promo_text_tr' => 'Yeni yıla konuşarak başlayın. Ders talebinizde bu kodu kullanın, indirimi uygulayalım.',
+            'promo_code' => 'YENIYIL2027',
+            'promo_cta' => '',
+        ] as $k => $v) {
+            DB::q("UPDATE settings SET `value` = ? WHERE `key` = ? AND (`value` = '' OR `value` IS NULL)", [$v, $k]);
+        }
     }
 }

@@ -103,6 +103,7 @@ $data = [
             </div>
             <div class="form_field"><label class="form_label" for="b-phone"><?= t('Phone') ?></label><input class="form_input" id="b-phone" type="tel" name="phone" required value="<?= e(old('phone', $me['phone'] ?? '')) ?>" autocomplete="tel" placeholder="+90 ..."></div>
             <div class="form_field"><label class="form_label" for="b-msg"><?= t('Anything we should know? (optional)') ?></label><textarea class="form_input" id="b-msg" name="message" style="min-height:5rem"><?= e(old('message')) ?></textarea></div>
+            <div class="form_field"><label class="form_label" for="b-coupon"><?= t('Discount code (optional)') ?></label><input class="form_input" id="b-coupon" name="coupon" value="<?= e(old('coupon', input('coupon', ''))) ?>" autocapitalize="characters" style="text-transform:uppercase"></div>
             <label class="form_checkbox form_field"><input type="checkbox" name="terms" value="1" required> <span><?= t('I accept the') ?> <a class="text-link" href="<?= url('legal') ?>" target="_blank"><?= t('terms and the privacy notice') ?></a>.</span></label>
             <button class="button is-full" type="submit" data-submit data-magnetic><?= t('Send my request') ?> <?= icon('arrow', 'button_arrow') ?></button>
             <p class="text-size-tiny text-color-muted margin-top margin-xsmall"><?= t('No payment is taken on this website. Your request is confirmed by email before anything is final.') ?></p>

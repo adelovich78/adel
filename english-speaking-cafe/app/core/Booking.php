@@ -174,6 +174,7 @@ final class Booking
                 'format' => $d['format'] ?? $s['mode'] ?? 'online', 'created_at' => date('Y-m-d H:i:s'),
                 'teacher_note' => $d['message'] ? mb_substr($d['message'], 0, 2000) : null,
                 'access_token' => bin2hex(random_bytes(16)),
+                'coupon_code' => $d['coupon'] ?: null,
             ];
             if ($full) {
                 $pos = (int)DB::val("SELECT COALESCE(MAX(waitlist_position),0) FROM bookings WHERE session_id = ? AND status = 'waitlist'", [$sessionId]) + 1;
@@ -183,6 +184,22 @@ final class Booking
             $id = DB::insert('bookings', $row + ['status' => 'pending']);
             return ['booking_id' => $id, 'status' => 'pending', 'position' => null];
         });
+    }
+
+    /** Code de réduction valide, ou null. Ne consomme rien. */
+    public static function coupon(?string $code): ?array
+    {
+        $code = strtoupper(trim((string)$code));
+        if ($code === '') return null;
+        return DB::one("SELECT * FROM coupons WHERE code = ? AND is_active = 1
+                        AND (valid_until IS NULL OR valid_until >= CURDATE())
+                        AND (max_uses = 0 OR used < max_uses)", [$code]);
+    }
+
+    /** Marque une utilisation du code (après enregistrement de la demande). */
+    public static function useCoupon(?string $code): void
+    {
+        if ($c = self::coupon($code)) DB::q('UPDATE coupons SET used = used + 1 WHERE id = ?', [$c['id']]);
     }
 
     /** Demande sans créneau publié (l'apprenant propose ses disponibilités) */
@@ -196,6 +213,7 @@ final class Booking
             'format' => in_array($d['format'] ?? '', ['online', 'in_person'], true) ? $d['format'] : 'online',
             'preferred' => $d['preferred'] ? mb_substr($d['preferred'], 0, 190) : null,
             'message' => $d['message'] ? mb_substr($d['message'], 0, 2000) : null,
+            'coupon_code' => $d['coupon'] ?: null,
         ]);
     }
 

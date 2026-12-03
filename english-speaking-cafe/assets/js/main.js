@@ -448,3 +448,37 @@
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();
+
+/* ---- Fenêtre promotionnelle : une fois par visiteur, par contenu ---- */
+(function () {
+  var box = document.querySelector('[data-promo]');
+  if (!box) return;
+  var key = box.dataset.promoKey;
+  var seen = false;
+  try { seen = localStorage.getItem(key) === '1'; } catch (e) {}
+  if (seen) return;
+
+  function close() {
+    box.hidden = true;
+    document.documentElement.style.overflow = '';
+    try { localStorage.setItem(key, '1'); } catch (e) {}
+  }
+
+  setTimeout(function () {
+    box.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }, 1200);
+
+  box.addEventListener('click', function (e) {
+    var code = e.target.closest('[data-promo-code]');
+    if (code) {
+      var label = code.querySelector('[data-promo-copy]');
+      if (navigator.clipboard) navigator.clipboard.writeText(code.dataset.promoCode).then(function () {
+        if (label) { var old = label.textContent; label.textContent = '✓'; setTimeout(function () { label.textContent = old; }, 1600); }
+      }).catch(function () {});
+      return;
+    }
+    if (e.target.closest('[data-promo-close]') || e.target.closest('a')) close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
+})();
