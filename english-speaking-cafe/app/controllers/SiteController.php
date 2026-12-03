@@ -78,7 +78,7 @@ final class SiteController
 
     public function organisations(): void
     {
-        View::render('pages/organisations', ['title' => __('Companies & schools')]);
+        View::render('pages/organisations', ['title' => __('Companies & Schools')]);
     }
 
     public function howItWorks(): void

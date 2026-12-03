@@ -13,7 +13,7 @@
             <a class="footer_link" href="<?= url('programs') ?>"><?= t('Programmes') ?></a>
             <a class="footer_link" href="<?= url('how-it-works') ?>"><?= t('How It Works') ?></a>
             <a class="footer_link" href="<?= url('book') ?>"><?= t('Book a Lesson') ?></a>
-            <a class="footer_link" href="<?= url('level-test') ?>"><?= t('Level test') ?></a>
+            <a class="footer_link" href="<?= url('level-test') ?>"><?= t('Level Test') ?></a>
           </div>
           <div>
             <div class="footer_title"><?= t('XY Academy') ?></div>
@@ -27,7 +27,7 @@
             <a class="footer_link" href="<?= url('login') ?>"><?= t('Student & parent sign in') ?></a>
             <a class="footer_link" href="<?= url('login') ?>"><?= t('Corporate sign in') ?></a>
             <a class="footer_link" href="<?= url('register') ?>"><?= t('Create your account') ?></a>
-            <a class="footer_link" href="<?= url('organisations') ?>"><?= t('Companies & schools') ?></a>
+            <a class="footer_link" href="<?= url('organisations') ?>"><?= t('Companies & Schools') ?></a>
           </div>
           <div>
             <div class="footer_title"><?= t('Contact') ?></div>

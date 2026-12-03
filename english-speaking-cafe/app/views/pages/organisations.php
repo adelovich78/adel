@@ -1,7 +1,7 @@
 <?php
 /** Entreprises, écoles et crèches : cours sur site, sous convention écrite */
 $heading = t('English for') . ' <span class="serif-italic">' . t('your organisation.') . '</span>';
-$eyebrow = __('Companies & schools');
+$eyebrow = __('Companies & Schools');
 $aside = t('Lessons for your teams at your offices, or for your pupils at your school or nursery. We agree a programme, a schedule and a written agreement with you.');
 require APP . '/views/partials/page-hero.php';
 ?>
@@ -23,7 +23,7 @@ require APP . '/views/partials/page-hero.php';
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
     <div class="section-header_component"><div class="max-width-large">
       <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('How an agreement works') ?></div>
-      <h2 class="heading-style-h2" data-split><?= t('A written agreement,') ?> <span class="serif-italic"><?= t('before anything starts.') ?></span></h2>
+      <h2 class="heading-style-h2" data-split><?= t('A written agreement') ?> <span class="serif-italic"><?= t('before anything starts.') ?></span></h2>
     </div></div>
     <div class="how_grid margin-top margin-large">
       <?php foreach ([
@@ -37,7 +37,7 @@ require APP . '/views/partials/page-hero.php';
     </div>
     <p class="text-size-small text-color-muted margin-top margin-medium" data-reveal><?= t('Prices for organisations depend on the number of learners, the place and the number of lessons. Ask us for a quote — invoicing is handled directly with XY Academy.') ?></p>
     <div class="button-group margin-top margin-small" data-reveal>
-      <a class="button" href="<?= url('contact?topic=' . rawurlencode('Companies & schools')) ?>"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
+      <a class="button" href="<?= url('contact?topic=' . rawurlencode('Companies & Schools')) ?>"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
       <a class="button is-secondary" href="<?= url('login') ?>"><?= t('Corporate sign in') ?></a>
     </div>
   </div></div></div>

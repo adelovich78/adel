@@ -140,7 +140,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
     <div class="section-header_component">
       <div class="max-width-large">
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Speaking events') ?></div>
-        <h2 class="heading-style-h2" data-split><?= t('Occasional meetups,') ?> <span class="serif-italic"><?= t('announced in advance.') ?></span></h2>
+        <h2 class="heading-style-h2" data-split><?= t('Occasional meetups') ?> <span class="serif-italic"><?= t('announced in advance.') ?></span></h2>
         <p class="text-size-large text-color-muted margin-top margin-small" data-reveal><?= t('Speaking meetups, conversation tables, quiz and film evenings. Each event is published here only once the date, venue and number of places are confirmed.') ?></p>
       </div>
       <a href="<?= url('events') ?>" class="button is-secondary" data-reveal><?= t('All events') ?> <?= icon('arrow', 'button_arrow') ?></a>

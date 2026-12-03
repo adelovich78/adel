@@ -89,7 +89,7 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
     <div class="section-header_component"><div class="max-width-large">
       <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('How we work') ?></div>
-      <h2 class="heading-style-h2" data-split><?= t('Simple, honest and') ?> <span class="serif-italic"><?= t('personal.') ?></span></h2>
+      <h2 class="heading-style-h2" data-split><?= t('Simple and') ?> <span class="serif-italic"><?= t('personal.') ?></span></h2>
     </div></div>
     <div class="grid-3">
       <?php foreach ([

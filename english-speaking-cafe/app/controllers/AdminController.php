@@ -62,7 +62,7 @@ final class AdminController
             ],
             'programs' => [
                 'table' => 'programs', 'label' => 'Programs', 'singular' => 'program', 'icon' => 'layers',
-                'list' => ['name' => 'Name', 'category' => 'Category', 'min_level' => 'From', 'max_level' => 'To', 'capacity' => 'Seats', 'price' => 'From', 'price_to' => 'To', 'is_active' => 'Active'],
+                'list' => ['name' => 'Programme', 'category' => 'Category', 'min_level' => 'Level from', 'max_level' => 'Level to', 'capacity' => 'Seats', 'price' => 'Price from', 'price_to' => 'Price to', 'is_active' => 'Active'],
                 'search' => ['name', 'slug'],
                 'fields' => fn() => [
                     ['name', 'text', 'Name (English)', 'required' => true], ['name_tr', 'text', 'Name (Turkish)'], ['slug', 'text', 'URL slug', 'required' => true],

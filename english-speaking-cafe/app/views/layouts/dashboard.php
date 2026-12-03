@@ -30,12 +30,12 @@ $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
     <a class="dash_logo" href="<?= url('/') ?>" aria-label="Back to website"><?= logo('horizontal') ?></a>
     <nav class="dash_nav" aria-label="Dashboard">
       <?php foreach ($links as $group => $items): ?>
-        <div class="dash_nav-title"><?= e($role === 'admin' ? $group : __($group)) ?></div>
+        <div class="dash_nav-title"><?= t($group) ?></div>
         <?php foreach ($items as [$href, $ic, $label]):
           [$label, $count] = array_pad(explode('|', $label), 2, null);
           $path = '/' . trim(strtok($href, '#'), '/');
           $active = $cur === $path || ($path !== '/admin' && $path !== '/dashboard' && str_starts_with($cur, $path . '/')); ?>
-          <a class="dash_link<?= $active && !str_contains($href, '#') ? ' w--current' : '' ?>" href="<?= url($href) ?>"><?= icon($ic) ?><?= e($role === 'admin' ? $label : __($label)) ?><?php if ($count): ?><span class="badge"><?= (int)$count ?></span><?php endif; ?></a>
+          <a class="dash_link<?= $active && !str_contains($href, '#') ? ' w--current' : '' ?>" href="<?= url($href) ?>"><?= icon($ic) ?><?= t($label) ?><?php if ($count): ?><span class="badge"><?= (int)$count ?></span><?php endif; ?></a>
         <?php endforeach; ?>
       <?php endforeach; ?>
       <div class="dash_nav-title"><?= t('Account') ?></div>
@@ -48,7 +48,7 @@ $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
     <header class="dash_topbar">
       <div style="display:flex;align-items:center;gap:.75rem">
         <button class="navbar_icon-button dash_menu-btn" type="button" data-dash-toggle aria-label="Menu"><?= icon('menu') ?></button>
-        <span class="eyebrow"><?= e(($role ?? '') === 'admin' ? ($title ?? '') : __($title ?? '')) ?></span>
+        <span class="eyebrow"><?= t($title ?? '') ?></span>
       </div>
       <div style="display:flex;gap:.5rem;align-items:center">
         <div class="lang-switch"><?php foreach (LANGS as $code => $name): ?><a href="<?= e(lang_url($code)) ?>" class="lang-switch_link<?= lang() === $code ? ' is-active' : '' ?>"><?= strtoupper($code) ?></a><?php endforeach; ?></div>

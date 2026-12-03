@@ -1,7 +1,7 @@
 <?php
 /** Test de niveau : une question à la fois (JS), toutes les questions visibles sans JS */
 $heading = t('What’s your') . ' <span class="serif-italic">' . t('English level?') . '</span>';
-$eyebrow = __('Free level test');
+$eyebrow = __('Free Level Test');
 $aside = t(':n quick questions, about 5 minutes. Get an estimate of your CEFR level (A1 → C2) and the programme that fits you.', ['n' => count($questions)]);
 require APP . '/views/partials/page-hero.php';
 ?>
