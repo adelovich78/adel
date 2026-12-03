@@ -15,7 +15,9 @@ $root = dirname(__DIR__);
 function minify_css(string $c): string
 {
     $c = preg_replace('~/\*(?!!)[\s\S]*?\*/~', '', $c);          // commentaires
-    $c = preg_replace('~\s*([{}:;,>+])\s*~', '$1', $c);           // espaces autour des séparateurs
+    // Attention : ne jamais toucher aux espaces autour de « + » ni de « - »,
+    // ils sont obligatoires dans calc(). Seuls ces séparateurs sont sûrs.
+    $c = preg_replace('~\s*([{}:;,>])\s*~', '$1', $c);
     $c = preg_replace('~;}~', '}', $c);                           // dernier point-virgule
     $c = preg_replace('~\s+~', ' ', $c);
     return trim($c);
@@ -27,7 +29,12 @@ foreach ([['assets/css', 'css', 'minify_css']] as [$dir, $ext, $fn]) {
         if (str_ends_with($f, ".min.$ext")) continue;
         $min = substr($f, 0, -strlen($ext) - 1) . ".min.$ext";
         $src = file_get_contents($f);
-        file_put_contents($min, $fn($src));
+        $out = $fn($src);
+        if ($ext === 'css' && preg_match('~calc\([^)]*[a-z%)][+-][\d.]~i', $out)) {
+            fwrite(STDERR, "ERREUR : calc() sans espaces dans $min — fichier non écrit\n");
+            exit(1);
+        }
+        file_put_contents($min, $out);
         $done[] = sprintf('%-28s %6.1f ko → %5.1f ko', basename($min), strlen($src) / 1024, filesize($min) / 1024);
     }
 }
