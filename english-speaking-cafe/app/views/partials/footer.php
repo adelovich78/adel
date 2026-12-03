@@ -45,7 +45,7 @@
             <p class="text-size-small" style="color:rgba(245,240,231,.6);margin-top:.75rem"><?= t('Lessons take place online or at a venue confirmed with you before the lesson.') ?></p>
           </div>
         </div>
-        <?php $grp = '<div class="footer_wordmark-group"><span>Speak English</span><i>✦</i><em>with confidence.</em><i>✦</i></div>'; ?>
+        <?php $grp = '<div class="footer_wordmark-group"><span>Speak English</span><i>✦</i><em>with confidence</em><i>✦</i></div>'; ?>
         <div class="footer_wordmark" aria-hidden="true" data-footer-wordmark>
           <div class="footer_wordmark-track" data-marquee><?= $grp . $grp . $grp ?></div>
         </div>

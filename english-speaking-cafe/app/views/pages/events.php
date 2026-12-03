@@ -11,7 +11,7 @@ require APP . '/views/partials/page-hero.php';
       <p class="text-size-small text-color-muted margin-top margin-medium"><?= t('Requesting a place does not confirm it: we reply by email with the details and the number of places left.') ?></p>
     <?php else: ?>
       <div class="empty_state" style="padding:4rem 1.5rem">
-        <h2 class="heading-style-h3" style="margin:0 0 .75rem"><?= t('No event is scheduled at the moment.') ?></h2>
+        <h2 class="heading-style-h3" style="margin:0 0 .75rem"><?= t('No event is scheduled at the moment') ?></h2>
         <p class="max-width-medium align-center"><?= t('Speaking events are occasional. The next date, venue and number of places will be published here as soon as they are confirmed.') ?></p>
         <div class="button-group is-center margin-top margin-medium">
           <a class="button" href="<?= url('contact?topic=Speaking events') ?>"><?= t('Keep me informed') ?></a>

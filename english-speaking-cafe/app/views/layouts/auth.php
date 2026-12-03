@@ -8,7 +8,7 @@
     <div class="auth_media-content">
       <a href="<?= url('/') ?>" aria-label="Home" style="width:15rem;display:block"><?= logo('horizontal') ?></a>
       <div>
-        <p class="heading-style-h2" style="max-width:30rem"><?= t('Speak English') ?> <span class="serif-italic"><?= t('with confidence.') ?></span></p>
+        <p class="heading-style-h2" style="max-width:30rem"><?= t('Speak English') ?> <span class="serif-italic"><?= t('with confidence') ?></span></p>
         <p style="opacity:.75;max-width:26rem;margin-top:1rem"><?= t('Small groups and one-to-one lessons, online or face-to-face. Your English, finally out loud.') ?></p>
       </div>
     </div>

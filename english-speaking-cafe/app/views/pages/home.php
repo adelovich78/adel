@@ -20,7 +20,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
         </div>
         <h1 class="hero_heading">
           <span class="line"><span class="split-inner" data-hero-line><?= t('Speak English') ?></span></span>
-          <span class="line"><span class="split-inner" data-hero-line><span class="serif-italic"><?= t('with confidence.') ?></span></span></span>
+          <span class="line"><span class="split-inner" data-hero-line><span class="serif-italic"><?= t('with confidence') ?></span></span></span>
         </h1>
         <div class="hero_bottom" style="margin-top:2.5rem">
           <p class="text-size-large" style="max-width:34rem;color:rgba(245,240,231,.88);margin:0" data-hero-fade><?= e($subtitle) ?></p>
@@ -149,7 +149,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
       <?php foreach ($events as $ev) include APP . '/views/partials/event-row.php'; ?>
       <?php if (!$events): ?>
       <div class="empty_state">
-        <p style="margin:0 0 .5rem"><b><?= t('No event is scheduled at the moment.') ?></b></p>
+        <p style="margin:0 0 .5rem"><b><?= t('No event is scheduled at the moment') ?></b></p>
         <p class="text-size-small" style="margin:0"><?= t('New dates are announced here and by email. Contact us to be informed of the next meetup.') ?></p>
         <a class="button is-small is-secondary margin-top margin-small" href="<?= url('contact?topic=Speaking events') ?>"><?= t('Keep me informed') ?></a>
       </div>
