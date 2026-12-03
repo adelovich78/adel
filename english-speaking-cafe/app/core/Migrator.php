@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 19;
+    public const VERSION = 22;
 
     public static function run(): void
     {
@@ -33,6 +33,9 @@ final class Migrator
         if ($v < 17) self::v17();
         if ($v < 18) self::v18();
         if ($v < 19) self::v19();
+        if ($v < 20) self::v20();
+        if ($v < 21) self::v21();
+        if ($v < 22) self::v22();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -643,5 +646,35 @@ final class Migrator
         foreach (['google_verification', 'bing_verification'] as $k) {
             DB::q('INSERT IGNORE INTO settings (`key`, `value`, label) VALUES (?, ?, ?)', [$k, '', $k]);
         }
+    }
+
+    /** v20 — Nikolaos : certificats TOEFL et IELTS ajoutés à son profil. */
+    private static function v20(): void
+    {
+        $n = DB::one("SELECT id FROM teachers WHERE display_name = 'Nikolaos Can Xynidis'");
+        if (!$n) return;
+        DB::update('teachers', [
+            'specialties' => 'Conversation,Teens,University life,Academic English,TOEFL,IELTS',
+            'headline' => 'Conversation host · TOEFL and IELTS certified · Chemical Engineering student (English-medium), Boğaziçi University',
+            'headline_tr' => 'Sohbet sunucusu · TOEFL ve IELTS sertifikalı · Boğaziçi Üniversitesi, Kimya Mühendisliği (İngilizce) öğrencisi',
+            'bio' => 'Nikolaos Can Xynidis studies Chemical Engineering at Boğaziçi University, in the English-medium programme of the Faculty of Engineering, and holds TOEFL and IELTS certificates. He grew up bilingual — his father is a foreign national — and speaks English at a near-native level. At XY Academy he hosts the conversation tables and evening groups: real-life topics, today’s vocabulary and no pressure, which makes him a natural fit for university students, young professionals and teenagers.',
+            'bio_tr' => 'Nikolaos Can Xynidis, Boğaziçi Üniversitesi Mühendislik Fakültesi’nin İngilizce Kimya Mühendisliği programında okuyor; TOEFL ve IELTS sertifikalarına sahip. Yabancı uyruklu babası sayesinde iki dilli büyüdü ve İngilizceyi anadiline yakın bir düzeyde konuşuyor. XY Academy’de sohbet masalarını ve akşam gruplarını yönetiyor: gerçek hayat konuları, güncel kelimeler ve sıfır baskı — üniversite öğrencileri, genç profesyoneller ve gençler için ideal.',
+        ], 'id = ?', [$n['id']]);
+    }
+
+    /** v21 — Baseline du logo réglable (vide = masquée). */
+    private static function v21(): void
+    {
+        DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES
+              ('logo_baseline', 'ENGAGE  |  LEARN  |  CONNECT', 'logo_baseline')");
+    }
+
+    /** v22 — Titres de la bibliothèque : plus de référence au café. */
+    private static function v22(): void
+    {
+        DB::q("UPDATE books SET title = 'First Words in English' WHERE title = 'First Words at the Café'");
+        DB::q("UPDATE books SET title = 'Essays and Opinions' WHERE title = 'Essays from the Café Table'");
+        DB::q("UPDATE books SET description = REPLACE(description, 'café dialogues', 'dialogues')");
+        DB::q("UPDATE books SET description = REPLACE(description, 'to bring to your table', 'to use in your lessons')");
     }
 }

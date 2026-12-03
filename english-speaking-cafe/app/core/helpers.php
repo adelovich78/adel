@@ -280,6 +280,7 @@ function logo(string $variant = 'horizontal', string $class = ''): string
 {
     // Sous-titre du logo : réglable dans l'admin, vide = aucun sous-titre
     $sub = trim((string)setting('logo_subtitle'));
+    $base = trim((string)setting('logo_baseline'));
     $mark = '<g class="logo_mark">'
         . '<path class="logo_steam logo_accent-stroke" d="M74 86c-14-12 4-22-6-36s4-24 12-30" stroke-width="7" stroke-linecap="round"/>'
         . '<path class="logo_steam logo_accent-stroke" d="M90 88c-10-12 6-20-2-32s6-20 10-24" stroke-width="5" stroke-linecap="round" opacity=".85"/>'
@@ -295,7 +296,7 @@ function logo(string $variant = 'horizontal', string $class = ''): string
     return match ($variant) {
         'mark' => '<svg class="' . e($cls) . '" viewBox="0 0 200 200" role="img" aria-label="XY Academy">' . $mark . '</svg>',
         'mark-xy' => '<svg class="' . e($cls) . '" viewBox="0 0 400 400" role="img" aria-label="XY Academy"><g transform="translate(85 20) scale(1.15)">' . $mark . '</g><text class="logo_word" x="200" y="350" text-anchor="middle" font-size="92">XY</text></svg>',
-        'full' => '<svg class="' . e($cls) . '" viewBox="0 0 600 560" role="img" aria-label="XY Academy"><g transform="translate(175 20) scale(1.25)">' . $mark . '</g><text class="logo_word" x="300" y="380" text-anchor="middle" font-size="64" letter-spacing="2">XY ACADEMY</text>' . ($sub ? '<text class="logo_sub" x="300" y="430" text-anchor="middle" font-size="27" letter-spacing="9">' . e($sub) . '</text>' : '') . '<rect class="logo_accent" x="276" y="462" width="48" height="2"/><text class="logo_word" style="font-family:var(--font-body);font-weight:600" x="300" y="505" text-anchor="middle" font-size="17" letter-spacing="5">ENGAGE  |  LEARN  |  CONNECT</text></svg>',
+        'full' => '<svg class="' . e($cls) . '" viewBox="0 0 600 560" role="img" aria-label="XY Academy"><g transform="translate(175 20) scale(1.25)">' . $mark . '</g><text class="logo_word" x="300" y="380" text-anchor="middle" font-size="64" letter-spacing="2">XY ACADEMY</text>' . ($sub ? '<text class="logo_sub" x="300" y="430" text-anchor="middle" font-size="27" letter-spacing="9">' . e($sub) . '</text>' : '') . '<rect class="logo_accent" x="276" y="462" width="48" height="2"/>' . ($base ? '<text class="logo_word" style="font-family:var(--font-body);font-weight:600" x="300" y="505" text-anchor="middle" font-size="17" letter-spacing="5">' . e($base) . '</text>' : '') . '</svg>',
         default => '<svg class="' . e($cls) . '" viewBox="0 0 520 120" role="img" aria-label="XY Academy"><g transform="translate(0 4) scale(.56)">' . $mark . '</g><text class="logo_word" x="128" y="66" font-size="44" letter-spacing="1">XY ACADEMY</text>' . ($sub ? '<text class="logo_sub" x="130" y="96" font-size="17" letter-spacing="6.4">' . e($sub) . '</text>' : '') . '</svg>',
     };
 }

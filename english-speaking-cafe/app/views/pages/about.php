@@ -37,12 +37,12 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
       <div>
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Founder & Lead English Trainer') ?></div>
         <h2 class="heading-style-h2" data-split><?= e($teacher['display_name']) ?></h2>
-        <p class="text-size-medium text-color-muted" style="margin-top:.5rem" data-reveal>Corporate English Trainer | Business &amp; General English Instructor</p>
+        <p class="text-size-medium text-color-muted" style="margin-top:.5rem" data-reveal><?= t('Corporate English Trainer | Business & General English Instructor') ?></p>
         <p class="text-size-large margin-top margin-small" data-reveal><?= e(tf($teacher, 'bio')) ?></p>
 
         <h3 class="heading-style-h5 margin-top margin-medium" data-reveal><?= t('Areas of focus') ?></h3>
         <div class="teacher-card_tags" style="margin-top:.75rem">
-          <?php foreach ($focus as $f): ?><span><?= e($f) ?></span><?php endforeach; ?>
+          <?php foreach ($focus as $f): ?><span><?= t($f) ?></span><?php endforeach; ?>
         </div>
 
         <div class="button-group margin-top margin-medium" data-reveal>
@@ -62,7 +62,7 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
         <h2 class="heading-style-h3 margin-bottom margin-medium" data-split><?= t('Over 10 years in the classroom') ?></h2>
         <dl class="info_list" style="margin:0">
           <?php foreach ($experience as $x): ?>
-          <div data-reveal><dt style="color:var(--color-text);font-weight:700"><?= e($x[0]) ?><br><span class="text-size-small text-color-muted" style="font-weight:400"><?= e($x[1]) ?></span></dt><dd class="text-size-small"><?= e($x[2]) ?></dd></div>
+          <div data-reveal><dt style="color:var(--color-text);font-weight:700"><?= t($x[0]) ?><br><span class="text-size-small text-color-muted" style="font-weight:400"><?= t($x[1]) ?></span></dt><dd class="text-size-small"><?= e($x[2]) ?></dd></div>
           <?php endforeach; ?>
         </dl>
       </div>
@@ -71,7 +71,7 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
         <h2 class="heading-style-h3 margin-bottom margin-medium" data-split><?= t('Qualifications') ?></h2>
         <dl class="info_list" style="margin:0">
           <?php foreach ($education as $x): ?>
-          <div data-reveal><dt style="color:var(--color-text);font-weight:700"><?= e($x[0]) ?><?php if ($x[1]): ?><br><span class="text-size-small text-color-muted" style="font-weight:400"><?= e($x[1]) ?></span><?php endif; ?></dt><dd class="text-size-small"><?= e($x[2]) ?></dd></div>
+          <div data-reveal><dt style="color:var(--color-text);font-weight:700"><?= t($x[0]) ?><?php if ($x[1]): ?><br><span class="text-size-small text-color-muted" style="font-weight:400"><?= t($x[1]) ?></span><?php endif; ?></dt><dd class="text-size-small"><?= e($x[2]) ?></dd></div>
           <?php endforeach; ?>
         </dl>
         <h3 class="heading-style-h5 margin-top margin-medium" data-reveal><?= t('Languages') ?></h3>

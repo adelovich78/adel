@@ -1043,3 +1043,28 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
   .slot_list[data-slots] { min-height: 18rem; }
   .booking_summary { min-height: 0; }
 }
+
+/* ---- Barre de navigation sur mobile : tout doit tenir dans la largeur ---- */
+@media (max-width: 767px) {
+  .navbar_container { gap: .5rem; }
+  .navbar_logo-link { min-width: 0; }
+  .navbar_logo-link .logo_svg { height: 2.1rem; }
+  .navbar_button-wrapper { gap: .35rem; flex: 0 0 auto; }
+  .navbar_icon-button { width: 2.4rem; height: 2.4rem; }
+  .lang-switch_link { padding: .3rem .5rem; font-size: .72rem; }
+}
+@media (max-width: 560px) {
+  /* Le compte reste accessible depuis le menu plein écran */
+  .navbar_button-wrapper > a.navbar_icon-button { display: none; }
+}
+@media (max-width: 400px) {
+  .navbar_logo-link .logo_svg { height: 1.9rem; }
+  .navbar_container { gap: .35rem; }
+  .navbar_button-wrapper { gap: .25rem; }
+  .navbar_icon-button { width: 2.25rem; height: 2.25rem; }
+}
+
+@media (max-width: 600px) {
+  /* Le bouton principal reste accessible depuis le menu plein écran */
+  .navbar_button-wrapper > a.button:not(.hide-tablet-nav) { display: none; }
+}

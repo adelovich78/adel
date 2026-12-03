@@ -480,6 +480,7 @@ final class AdminController
         'promo_cta' => ['Welcome popup: button label', ''],
         'promo_cta_url' => ['Welcome popup: button link', ''],
         'logo_subtitle' => ['Logo subtitle (leave empty to remove it)', 'SPEAKING CAFÉ'],
+        'logo_baseline' => ['Logo baseline (leave empty to remove it)', 'ENGAGE  |  LEARN  |  CONNECT'],
         'legal_company' => ['Legal: service provider (name, address)', ''],
         'legal_tax' => ['Legal: tax office and number', ''],
         'default_venue' => ['Default venue for face-to-face lessons', ''],
