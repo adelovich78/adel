@@ -57,3 +57,54 @@ Admin → *Events* → **New event**:
 
 Sign-ups arrive in Admin → *Event guests*, with name, email and phone number:
 that is the RSVP list you use to choose the venue. Guests do not need an account.
+
+## 4. Getting found on Google and in AI answers
+
+The site is technically ready (Lighthouse SEO 100/100 on every page). Two
+things still have to be done once, from your own accounts.
+
+### Google Search Console (15 minutes, once)
+
+1. Go to https://search.google.com/search-console and sign in with the
+   academy's Google account.
+2. Add a property → **URL prefix** → `https://xy-academy.net`
+3. Choose the verification method **HTML tag**. Copy the value inside
+   `content="..."` (a long string of letters and numbers).
+4. Paste it in Admin → *Settings* → **Google Search Console verification code**,
+   save, then click **Verify** in Search Console.
+5. Once verified: menu **Sitemaps** → type `sitemap.xml` → **Submit**.
+6. Menu **URL inspection** → paste `https://xy-academy.net/` → **Request indexing**.
+   Repeat for the pages that matter most: `/programs`, `/organisations`,
+   `/book`, `/about`.
+
+Indexing usually starts within a few days.
+
+### Bing (and therefore Copilot and ChatGPT search)
+
+1. Go to https://www.bing.com/webmasters, sign in, add `https://xy-academy.net`.
+2. Bing can import everything from Search Console in one click, or give you a
+   code to paste in Admin → *Settings* → **Bing Webmaster verification code**.
+3. Submit `sitemap.xml` the same way.
+
+### What is already in place
+
+- `sitemap.xml`: 19 pages, both languages, with last-modified dates
+- `robots.txt`: search engines and AI crawlers (GPTBot, ClaudeBot,
+  PerplexityBot, Google-Extended, Applebot-Extended…) are allowed on the
+  public pages and kept out of the private ones
+- `llms.txt`: a plain-text summary of the academy, its programmes and prices,
+  the format AI search engines read first
+- Structured data on every page: EducationalOrganization, breadcrumbs,
+  Course with price and duration on each programme, FAQPage on How It Works,
+  Person for the trainers, Event for published speaking events
+- A unique title and description per page, in Turkish and in English,
+  with `hreflang` so Google serves the right language
+
+### What helps most, after that
+
+1. **Google Business Profile** (google.com/business): free, and the single
+   biggest lever for "İngilizce kursu Bahçeşehir" type searches. Needs a real
+   address or a service area, opening hours and photos.
+2. Ask the first learners for Google reviews.
+3. Keep the Speaking Events page alive: each published event is a new
+   indexable page with its own structured data.

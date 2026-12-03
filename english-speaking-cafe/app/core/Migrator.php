@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 18;
+    public const VERSION = 19;
 
     public static function run(): void
     {
@@ -32,6 +32,7 @@ final class Migrator
         if ($v < 16) self::v16();
         if ($v < 17) self::v17();
         if ($v < 18) self::v18();
+        if ($v < 19) self::v19();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -634,5 +635,13 @@ final class Migrator
     {
         DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES
               ('trust_badge', 'cd8e3c149adf7f8a8576b8510fc757bd', 'trust_badge')");
+    }
+
+    /** v19 — Codes de vérification des moteurs de recherche. */
+    private static function v19(): void
+    {
+        foreach (['google_verification', 'bing_verification'] as $k) {
+            DB::q('INSERT IGNORE INTO settings (`key`, `value`, label) VALUES (?, ?, ?)', [$k, '', $k]);
+        }
     }
 }

@@ -1034,4 +1034,11 @@ return [
     'credit' => 'kredi',
     'stripe' => 'kart',
     'free' => 'ücretsiz',
+    'Meet the XY Academy trainers: Hatice Söz Xynidis, founder and lead English trainer in Istanbul, and Nikolaos Can Xynidis, student contributor.' => 'XY Academy eğitmenleri: kurucu ve baş İngilizce eğitmeni Hatice Söz Xynidis ve öğrenci katkı sağlayıcı Nikolaos Can Xynidis.',
+    'English lessons for companies at your offices, and speaking workshops for private schools and nurseries in Istanbul — programme, schedule and written agreement defined with you.' => 'Şirketler için iş yerinizde İngilizce dersleri, özel okullar ve kreşler için konuşma atölyeleri — program, ders takvimi ve yazılı sözleşme sizinle birlikte belirlenir.',
+    'How booking an English lesson at XY Academy works: choose a programme, pick a time, and receive a written confirmation by email with the date, Istanbul time, place or link and price.' => 'XY Academy’de ders planlamak nasıl işler: programı seçin, saati belirleyin ve tarih, İstanbul saati, yer veya bağlantı ile fiyatı içeren yazılı onayı e-posta ile alın.',
+    'Practice material by CEFR level to go with your XY Academy lessons: key phrases, dialogues and speaking prompts from A1 to C2.' => 'XY Academy derslerinize eşlik eden, CEFR seviyesine göre çalışma materyalleri: A1’den C2’ye kalıplar, diyaloglar ve konuşma soruları.',
+    'Founder-led English education with Hatice Söz Xynidis in Istanbul: speaking-led lessons, online or face-to-face, for adults, professionals, teenagers and children.' => 'İstanbul’da Hatice Söz Xynidis’in yönettiği İngilizce eğitimi: yetişkinler, profesyoneller, gençler ve çocuklar için online veya yüz yüze konuşma odaklı dersler.',
+    'Spoken English' => 'Konuşma İngilizcesi',
+    'Pages' => 'Sayfalar',
 ];

@@ -37,6 +37,7 @@ $r->get('/privacy', [Site::class, 'legal']);
 $r->get('/kvkk', [Site::class, 'legal']);
 $r->get('/sitemap.xml', [Site::class, 'sitemap']);
 $r->get('/robots.txt', [Site::class, 'robots']);
+$r->get('/llms.txt', [Site::class, 'llms']);
 $r->get('/level-test', [Test::class, 'show']);
 $r->post('/level-test', [Test::class, 'submit']);
 $r->get('/level-test/result', [Test::class, 'result']);

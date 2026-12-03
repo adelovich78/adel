@@ -462,6 +462,8 @@ final class AdminController
         'instagram' => ['Instagram URL', ''],
         'facebook' => ['Facebook URL', ''],
         'trust_badge' => ['Certificate badge token (Turkticaret) — empty to hide', ''],
+        'google_verification' => ['Google Search Console verification code', ''],
+        'bing_verification' => ['Bing Webmaster verification code', ''],
         'linkedin' => ['LinkedIn URL', ''],
         'whatsapp' => ['WhatsApp number', ''],
         'cancellation_hours' => ['Free cancellation until (hours before)', '24'],

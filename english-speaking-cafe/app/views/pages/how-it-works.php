@@ -23,13 +23,7 @@ require APP . '/views/partials/page-hero.php';
 <section style="background:var(--color-surface-2)">
   <div class="padding-global"><div class="container-medium"><div class="padding-section-large">
     <h2 class="heading-style-h2 margin-bottom margin-large" data-split><?= t('Good to know') ?></h2>
-    <?php foreach ([
-      ['Is my booking confirmed straight away?', 'No. Every request is reviewed by us and stays “pending confirmation” until you receive the confirmation email. Nothing is charged in the meantime.'],
-      ['How do I pay?', 'Payment is arranged directly with XY Academy once your lesson is confirmed. There is no online payment or card form on this website.'],
-      ['Can I cancel or move a lesson?', 'Yes. Tell us at least :hours hours before the lesson and we will move it or cancel it free of charge. Later than that, please contact us and we will do our best.'],
-      ['Where do face-to-face lessons take place?', 'At a venue in Istanbul agreed with you before the lesson. The exact address is always written in your confirmation email.'],
-      ['Which language is used in the lesson?', 'Lessons are in English, with Turkish used when it helps to explain something. Your trainer is fluent in both.'],
-    ] as $f): ?>
+    <?php foreach ($faq as $f): ?>
     <div class="faq_item" data-faq><button class="faq_question" type="button" aria-expanded="false"><?= t($f[0]) ?><span class="faq_icon"><?= icon('plus') ?></span></button><div class="faq_answer"><div><p><?= e(__($f[1], ['hours' => (int)setting('cancellation_hours', 24)])) ?></p></div></div></div>
     <?php endforeach; ?>
   </div></div></div>

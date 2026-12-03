@@ -71,6 +71,7 @@ final class SiteController
     public function teachers(): void
     {
         View::render('pages/teachers', [
+            'description' => __('Meet the XY Academy trainers: Hatice Söz Xynidis, founder and lead English trainer in Istanbul, and Nikolaos Can Xynidis, student contributor.'),
             'title' => __('Teachers'),
             'teachers' => self::teachersAll(),
         ]);
@@ -78,16 +79,21 @@ final class SiteController
 
     public function organisations(): void
     {
-        View::render('pages/organisations', ['title' => __('Companies & Schools')]);
+        View::render('pages/organisations', ['title' => __('Companies & Schools'),
+            'description' => __('English lessons for companies at your offices, and speaking workshops for private schools and nurseries in Istanbul — programme, schedule and written agreement defined with you.')]);
     }
 
     public function howItWorks(): void
     {
-        View::render('pages/how-it-works', [
-            'title' => 'How it works',
-            'description' => 'How to book an English lesson with XY Academy: choose a programme, pick online or face-to-face, send your request and receive a written confirmation.',
-            'programs' => self::programsAll(),
-        ]);
+        $faq = [
+            ['Is my booking confirmed straight away?', 'No. Every request is reviewed by us and stays “pending confirmation” until you receive the confirmation email. Nothing is charged in the meantime.'],
+            ['How do I pay?', 'Payment is arranged directly with XY Academy once your lesson is confirmed. There is no online payment or card form on this website.'],
+            ['Can I cancel or move a lesson?', 'Yes. Tell us at least :hours hours before the lesson and we will move it or cancel it free of charge. Later than that, please contact us and we will do our best.'],
+            ['Where do face-to-face lessons take place?', 'At a venue in Istanbul agreed with you before the lesson. The exact address is always written in your confirmation email.'],
+            ['Which language is used in the lesson?', 'Lessons are in English, with Turkish used when it helps to explain something. Your trainer is fluent in both.'],
+        ];
+        View::render('pages/how-it-works', ['title' => __('How It Works'), 'faq' => $faq,
+            'description' => __('How booking an English lesson at XY Academy works: choose a programme, pick a time, and receive a written confirmation by email with the date, Istanbul time, place or link and price.')]);
     }
 
     public function events(): void
@@ -140,6 +146,7 @@ final class SiteController
         $books = DB::all("SELECT * FROM books WHERE $where ORDER BY FIELD(level,'A1','A2','B1','B2','C1','C2'), title", $params);
         View::render('library/index', [
             'title' => 'Library',
+            'description' => __('Practice material by CEFR level to go with your XY Academy lessons: key phrases, dialogues and speaking prompts from A1 to C2.'),
             'books' => $books,
             'filter' => $level,
             'maxLevel' => self::maxLibraryLevel($u),
@@ -191,9 +198,12 @@ final class SiteController
     public function sitemap(): void
     {
         $urls = [['/', '1.0', 'weekly'], ['/about', '0.8', 'monthly'], ['/programs', '0.9', 'weekly'],
+                 ['/teachers', '0.7', 'monthly'], ['/organisations', '0.8', 'monthly'],
                  ['/how-it-works', '0.7', 'monthly'], ['/book', '0.9', 'daily'], ['/events', '0.7', 'weekly'],
-                 ['/contact', '0.6', 'monthly'], ['/level-test', '0.6', 'monthly'], ['/legal', '0.3', 'yearly']];
+                 ['/library', '0.5', 'monthly'], ['/contact', '0.6', 'monthly'],
+                 ['/level-test', '0.7', 'monthly'], ['/legal', '0.3', 'yearly']];
         foreach (self::programsAll() as $p) $urls[] = ['/programs/' . $p['slug'], '0.8', 'monthly'];
+        $lastmod = date('Y-m-d');
         header('Content-Type: application/xml; charset=utf-8');
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
@@ -202,7 +212,7 @@ final class SiteController
             foreach (array_keys(LANGS) as $code) {
                 echo '    <xhtml:link rel="alternate" hreflang="' . $code . '" href="' . e(full_url(ltrim($path, '/')) . '?lang=' . $code) . "\"/>\n";
             }
-            echo "    <changefreq>$freq</changefreq>\n    <priority>$prio</priority>\n  </url>\n";
+            echo "    <lastmod>$lastmod</lastmod>\n    <changefreq>$freq</changefreq>\n    <priority>$prio</priority>\n  </url>\n";
         }
         echo "</urlset>\n";
         exit;
@@ -210,10 +220,51 @@ final class SiteController
 
     public function robots(): void
     {
+        $private = ['/dashboard', '/admin', '/api/', '/login', '/register', '/forgot', '/reset', '/lesson/'];
         header('Content-Type: text/plain; charset=utf-8');
         echo "User-agent: *\n";
-        foreach (['/dashboard', '/admin', '/api/', '/login', '/register', '/forgot', '/reset', '/checkout', '/payment'] as $d) echo "Disallow: $d\n";
-        echo "\nSitemap: " . full_url('sitemap.xml') . "\n";
+        foreach ($private as $d) echo "Disallow: $d\n";
+        echo "Allow: /\n\n";
+        // Robots des moteurs de recherche génératifs : accès explicite au contenu public
+        foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'PerplexityBot',
+                  'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot', 'Amazonbot'] as $bot) {
+            echo "User-agent: $bot\nAllow: /\n";
+            foreach ($private as $d) echo "Disallow: $d\n";
+            echo "\n";
+        }
+        echo "Sitemap: " . full_url('sitemap.xml') . "\n";
+        exit;
+    }
+
+    /** Résumé lisible par les moteurs génératifs (convention llms.txt) */
+    public function llms(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        $out = "# XY Academy\n\n";
+        $out .= "> " . __('Founder-led English education with Hatice Söz Xynidis in Istanbul: speaking-led lessons, online or face-to-face, for adults, professionals, teenagers and children.') . "\n\n";
+        $out .= "XY Academy is an English language academy founded and led by Hatice Söz Xynidis in Istanbul, Türkiye.\n";
+        $out .= "Lessons are speaking-led and take place online or at a venue agreed with the learner. XY Academy does not run a permanent café.\n";
+        $out .= "Bookings are requests: every lesson is confirmed by email with the date, Istanbul time, duration, format, place or link, price and cancellation terms. There is no online payment.\n\n";
+        $out .= "## " . __('Programmes') . "\n";
+        foreach (self::programsAll() as $p) {
+            $price = money_range($p['price'], $p['price_to'] ?? null);
+            $dur = lesson_duration('online', $p['duration_min'], $p['duration_to'] ?? null);
+            $out .= "- [" . $p['name'] . "](" . full_url('programs/' . $p['slug']) . "): " . trim((string)$p['tagline'])
+                 . " — " . $price . ", " . __(':n min', ['n' => $dur]) . " online.\n";
+        }
+        $out .= "\n## " . __('Pages') . "\n";
+        foreach ([['/', 'Home'], ['/about', 'About and founder CV'], ['/programs', 'Programmes and prices'],
+                  ['/teachers', 'Trainers'], ['/organisations', 'Companies, private schools and nurseries'],
+                  ['/how-it-works', 'How booking works'], ['/book', 'Request a lesson'],
+                  ['/level-test', 'Free English level test'], ['/events', 'Speaking events'],
+                  ['/contact', 'Contact'], ['/legal', 'Terms, privacy and KVKK']] as [$u, $label]) {
+            $out .= "- [" . $label . "](" . full_url(ltrim($u, '/')) . ")\n";
+        }
+        $out .= "\n## " . __('Contact') . "\n";
+        if (setting('contact_email')) $out .= "- Email: " . setting('contact_email') . "\n";
+        if (setting('phone')) $out .= "- Phone: " . setting('phone') . "\n";
+        $out .= "- Area served: Istanbul, Türkiye\n- Languages: Turkish, English\n";
+        echo $out;
         exit;
     }
 }
