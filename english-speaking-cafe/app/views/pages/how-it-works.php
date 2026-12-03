@@ -1,5 +1,5 @@
 <?php
-$heading = t('How it') . ' <span class="serif-italic">' . t('works.') . '</span>';
+$heading = t('How it') . ' <span class="serif-italic">' . t('works') . '</span>';
 $eyebrow = __('How It Works');
 $aside = t('Booking a lesson takes two minutes and commits you to nothing until we confirm it with you in writing.');
 require APP . '/views/partials/page-hero.php';

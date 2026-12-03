@@ -3,7 +3,7 @@
  * À propos — informations issues uniquement du CV officiel fourni.
  * Aucune donnée privée (date de naissance, adresse personnelle) n'est publiée.
  */
-$heading = t('Founder-led') . ' <span class="serif-italic">' . t('English education.') . '</span>';
+$heading = t('Founder-led') . ' <span class="serif-italic">' . t('English education') . '</span>';
 $eyebrow = __('About XY Academy');
 $aside = t('XY Academy is built around one trainer and one idea: you learn English by speaking it, with someone who follows your progress. Lessons take place online or at a venue confirmed with you in advance.');
 require APP . '/views/partials/page-hero.php';
@@ -59,7 +59,7 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
     <div class="grid-2" style="gap:3rem">
       <div>
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Teaching experience') ?></div>
-        <h2 class="heading-style-h3 margin-bottom margin-medium" data-split><?= t('Over 10 years in the classroom.') ?></h2>
+        <h2 class="heading-style-h3 margin-bottom margin-medium" data-split><?= t('Over 10 years in the classroom') ?></h2>
         <dl class="info_list" style="margin:0">
           <?php foreach ($experience as $x): ?>
           <div data-reveal><dt style="color:var(--color-text);font-weight:700"><?= e($x[0]) ?><br><span class="text-size-small text-color-muted" style="font-weight:400"><?= e($x[1]) ?></span></dt><dd class="text-size-small"><?= e($x[2]) ?></dd></div>
@@ -68,7 +68,7 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
       </div>
       <div>
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Education & certificates') ?></div>
-        <h2 class="heading-style-h3 margin-bottom margin-medium" data-split><?= t('Qualifications.') ?></h2>
+        <h2 class="heading-style-h3 margin-bottom margin-medium" data-split><?= t('Qualifications') ?></h2>
         <dl class="info_list" style="margin:0">
           <?php foreach ($education as $x): ?>
           <div data-reveal><dt style="color:var(--color-text);font-weight:700"><?= e($x[0]) ?><?php if ($x[1]): ?><br><span class="text-size-small text-color-muted" style="font-weight:400"><?= e($x[1]) ?></span><?php endif; ?></dt><dd class="text-size-small"><?= e($x[2]) ?></dd></div>
@@ -89,7 +89,7 @@ $focus = ['General English', 'Business English', 'Speaking', 'Professional Commu
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
     <div class="section-header_component"><div class="max-width-large">
       <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('How we work') ?></div>
-      <h2 class="heading-style-h2" data-split><?= t('Simple and') ?> <span class="serif-italic"><?= t('personal.') ?></span></h2>
+      <h2 class="heading-style-h2" data-split><?= t('Simple and') ?> <span class="serif-italic"><?= t('personal') ?></span></h2>
     </div></div>
     <div class="grid-3">
       <?php foreach ([

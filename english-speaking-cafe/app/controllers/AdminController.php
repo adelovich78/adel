@@ -461,6 +461,7 @@ final class AdminController
         'opening_hours_tr' => ['Opening hours (Turkish)', 'Pzt–Cum 9:00–21:30 · Cmt 10:00–18:00'],
         'instagram' => ['Instagram URL', ''],
         'facebook' => ['Facebook URL', ''],
+        'trust_badge' => ['Certificate badge token (Turkticaret) — empty to hide', ''],
         'linkedin' => ['LinkedIn URL', ''],
         'whatsapp' => ['WhatsApp number', ''],
         'cancellation_hours' => ['Free cancellation until (hours before)', '24'],

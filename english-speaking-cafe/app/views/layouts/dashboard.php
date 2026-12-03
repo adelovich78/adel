@@ -27,7 +27,7 @@ $cur = '/' . trim(\App\Core\Router::currentPath(), '/');
 <body class="is-dashboard">
 <div class="dash_layout">
   <aside class="dash_sidebar" data-dash-sidebar>
-    <a class="dash_logo" href="<?= url('/') ?>" aria-label="<?= t('Website') ?>"><?= logo('horizontal') ?></a>
+    <a class="dash_logo" href="<?= url('/') ?>"><?= logo('horizontal') ?></a>
     <nav class="dash_nav" aria-label="<?= t('Dashboard') ?>">
       <?php foreach ($links as $group => $items): ?>
         <div class="dash_nav-title"><?= t($group) ?></div>

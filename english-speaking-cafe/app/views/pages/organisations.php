@@ -1,6 +1,6 @@
 <?php
 /** Entreprises, écoles et crèches : cours sur site, sous convention écrite */
-$heading = t('English for') . ' <span class="serif-italic">' . t('your organisation.') . '</span>';
+$heading = t('English for') . ' <span class="serif-italic">' . t('your organisation') . '</span>';
 $eyebrow = __('Companies & Schools');
 $aside = t('Lessons for your teams at your offices, or for your pupils at your school or nursery. We agree a programme, a schedule and a written agreement with you.');
 require APP . '/views/partials/page-hero.php';
@@ -23,7 +23,7 @@ require APP . '/views/partials/page-hero.php';
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
     <div class="section-header_component"><div class="max-width-large">
       <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('How an agreement works') ?></div>
-      <h2 class="heading-style-h2" data-split><?= t('A written agreement') ?> <span class="serif-italic"><?= t('before anything starts.') ?></span></h2>
+      <h2 class="heading-style-h2" data-split><?= t('A written agreement') ?> <span class="serif-italic"><?= t('before anything starts') ?></span></h2>
     </div></div>
     <div class="how_grid margin-top margin-large">
       <?php foreach ([

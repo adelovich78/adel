@@ -1,5 +1,5 @@
 <div class="panel_head" style="margin-bottom:2rem">
-  <div><div class="eyebrow margin-bottom margin-xsmall"><?= t('Family dashboard') ?></div><h1 class="dash_title"><?= t('Hello :name,', ['name' => $u['first_name']]) ?> <span class="serif-italic"><?= t('here’s how they’re doing.') ?></span></h1></div>
+  <div><div class="eyebrow margin-bottom margin-xsmall"><?= t('Family dashboard') ?></div><h1 class="dash_title"><?= t('Hello :name,', ['name' => $u['first_name']]) ?> <span class="serif-italic"><?= t('here’s how they’re doing') ?></span></h1></div>
 </div>
 <div class="dash_grid">
   <?php foreach ($children as $i => $c): $progress = $c['progress']; $compact = true; ?>

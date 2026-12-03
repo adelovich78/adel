@@ -8,7 +8,7 @@
     <?php else: ?><span class="teacher-card_monogram"><?= e(initials($t['display_name'])) ?></span><?php endif; ?>
   </div>
   <div class="teacher-card_content">
-    <h3 class="heading-style-h4"><?= e($t['display_name']) ?></h3>
+    <h2 class="heading-style-h4"><?= e($t['display_name']) ?></h2>
     <p class="text-size-small text-color-muted" style="margin:.35rem 0 0"><?= e(tf($t, 'headline')) ?></p>
     <div class="teacher-card_tags"><?php foreach (array_filter(array_map('trim', explode(',', (string)$t['specialties']))) as $s): ?><span><?= e(__($s)) ?></span><?php endforeach; ?></div>
     <?php if (!empty($full)): ?><p class="text-size-small" style="margin-top:1rem"><?= e(tf($t, 'bio')) ?></p><?php endif; ?>

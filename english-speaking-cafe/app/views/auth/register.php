@@ -1,6 +1,6 @@
 <?php $role = old('role', input('role', 'student')); ?>
 <div class="eyebrow margin-bottom margin-small"><?= t('Create your account') ?></div>
-<h1 class="heading-style-h2 margin-bottom margin-medium"><?= t('Create your') ?> <span class="serif-italic"><?= t('account.') ?></span></h1>
+<h1 class="heading-style-h2 margin-bottom margin-medium"><?= t('Create your') ?> <span class="serif-italic"><?= t('account') ?></span></h1>
 <form method="post" action="<?= url('register') ?>" data-register>
   <?= csrf_field() ?>
   <div class="form_field"><span class="form_label"><?= t('I am') ?></span>

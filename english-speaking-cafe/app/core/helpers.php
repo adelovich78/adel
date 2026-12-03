@@ -53,9 +53,19 @@ function url(string $path = ''): string
 
 function asset(string $path): string
 {
-    $file = ROOT . '/assets/' . ltrim($path, '/');
+    $path = ltrim($path, '/');
+    $file = ROOT . '/assets/' . $path;
+    // Version minifiée servie quand elle est à jour (générée par tools/minify.php)
+    if (preg_match('/\.(css|js)$/', $path, $m) && !str_contains($path, '.min.')) {
+        $min = substr($path, 0, -strlen($m[1]) - 1) . '.min.' . $m[1];
+        $minFile = ROOT . '/assets/' . $min;
+        if (is_file($minFile) && is_file($file) && filemtime($minFile) >= filemtime($file)) {
+            $path = $min;
+            $file = $minFile;
+        }
+    }
     $v = is_file($file) ? substr((string)filemtime($file), -6) : '1';
-    return url('assets/' . ltrim($path, '/')) . '?v=' . $v;
+    return url('assets/' . $path) . '?v=' . $v;
 }
 
 function full_url(string $path = ''): string

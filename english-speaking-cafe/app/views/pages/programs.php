@@ -1,5 +1,5 @@
 <?php
-$heading = t('Programmes built around') . ' <span class="serif-italic">' . t('speaking.') . '</span>';
+$heading = t('Programmes built around') . ' <span class="serif-italic">' . t('speaking') . '</span>';
 $eyebrow = __('Programmes');
 $aside = t('Seven formats, one principle: you speak, you get feedback, you improve. Choose the one that fits your goal — online or face-to-face.');
 $media = 'programs';
@@ -17,7 +17,7 @@ require APP . '/views/partials/page-hero.php';
   <div class="padding-global"><div class="container-large"><div class="padding-section-large">
     <div class="section-header_component"><div class="max-width-large">
       <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Pricing') ?></div>
-      <h2 class="heading-style-h2" data-split><?= t('Clear prices') ?> <span class="serif-italic"><?= t('confirmed before you book.') ?></span></h2>
+      <h2 class="heading-style-h2" data-split><?= t('Clear prices') ?> <span class="serif-italic"><?= t('confirmed before you book') ?></span></h2>
       <p class="text-size-large text-color-muted margin-top margin-small" data-reveal><?= t('Prices are per lesson, in Turkish lira. Group prices are per learner. The exact price for your lesson is confirmed by email before anything is final.') ?></p>
     </div></div>
     <div class="card" data-reveal style="padding:0;overflow:hidden">

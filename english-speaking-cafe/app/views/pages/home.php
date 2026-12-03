@@ -6,8 +6,8 @@ $subtitle = (string)setting_t('hero_subtitle', '');
 <!-- HERO -->
 <section class="section_hero" data-hero>
   <div class="hero_media" data-hero-media>
-    <video class="hero_video" autoplay muted loop playsinline preload="auto" poster="<?= asset('img/poster-hero.jpg') ?>" data-hero-video aria-hidden="true">
-      <source src="<?= url('assets/video/hero.mp4') ?>" type="video/mp4">
+    <video class="hero_video" data-lazy-video autoplay muted loop playsinline preload="none" poster="<?= asset('img/poster-hero.jpg') ?>" data-hero-video aria-hidden="true">
+      <source data-src="<?= url('assets/video/hero.mp4') ?>" type="video/mp4">
     </video>
     <div class="hero_overlay"></div>
     <div class="hero_grain" aria-hidden="true"></div>
@@ -101,7 +101,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
     <div class="section-header_component">
       <div class="max-width-large">
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Programmes') ?></div>
-        <h2 class="heading-style-h2" data-split><?= t('Seven ways to practise') ?> <span class="serif-italic"><?= t('your English.') ?></span></h2>
+        <h2 class="heading-style-h2" data-split><?= t('Seven ways to practise') ?> <span class="serif-italic"><?= t('your English') ?></span></h2>
       </div>
       <a href="<?= url('programs') ?>" class="button is-secondary" data-reveal><?= t('All programmes') ?> <?= icon('arrow', 'button_arrow') ?></a>
     </div>
@@ -117,7 +117,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
     <div class="section-header_component">
       <div class="max-width-large">
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('How it works') ?></div>
-        <h2 class="heading-style-h2" data-split><?= t('From request to') ?> <span class="serif-italic"><?= t('first lesson.') ?></span></h2>
+        <h2 class="heading-style-h2" data-split><?= t('From request to') ?> <span class="serif-italic"><?= t('first lesson') ?></span></h2>
       </div>
       <a href="<?= url('how-it-works') ?>" class="button is-secondary" data-reveal><?= t('See the details') ?> <?= icon('arrow', 'button_arrow') ?></a>
     </div>
@@ -140,7 +140,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
     <div class="section-header_component">
       <div class="max-width-large">
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Speaking events') ?></div>
-        <h2 class="heading-style-h2" data-split><?= t('Occasional meetups') ?> <span class="serif-italic"><?= t('announced in advance.') ?></span></h2>
+        <h2 class="heading-style-h2" data-split><?= t('Occasional meetups') ?> <span class="serif-italic"><?= t('announced in advance') ?></span></h2>
         <p class="text-size-large text-color-muted margin-top margin-small" data-reveal><?= t('Speaking meetups, conversation tables, quiz and film evenings. Each event is published here only once the date, venue and number of places are confirmed.') ?></p>
       </div>
       <a href="<?= url('events') ?>" class="button is-secondary" data-reveal><?= t('All events') ?> <?= icon('arrow', 'button_arrow') ?></a>

@@ -13,7 +13,7 @@
     </div>
     <?php if (!empty($media)): ?>
     <div class="container-large">
-      <div class="page-hero_media" data-cursor-label="Watch"><video autoplay muted loop playsinline preload="metadata" poster="<?= asset('img/poster-' . $media . '.jpg') ?>" data-parallax="-12"><source src="<?= url('assets/video/' . $media . '.mp4') ?>" type="video/mp4"></video></div>
+      <div class="page-hero_media" data-cursor-label="Watch"><video data-lazy-video autoplay muted loop playsinline preload="none" poster="<?= asset('img/poster-' . $media . '.jpg') ?>" data-parallax="-12"><source data-src="<?= url('assets/video/' . $media . '.mp4') ?>" type="video/mp4"></video></div>
     </div>
     <?php endif; ?>
   </div>

@@ -10,7 +10,7 @@ $colors = ['navy', 'gold', 'sage', 'navy', 'gold', 'sage', 'navy'];
       <span class="program-card_index"><?= str_pad((string)((int)$i + 1), 2, '0', STR_PAD_LEFT) ?></span>
       <span class="program-card_icon"><?= program_icon($p['category']) ?></span>
     </div>
-    <h3 class="program-card_title"><?= e(tf($p, 'name')) ?></h3>
+    <h2 class="program-card_title"><?= e(tf($p, 'name')) ?></h2>
     <p style="opacity:.82"><?= e(tf($p, 'tagline')) ?></p>
   </div>
   <div>

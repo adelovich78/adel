@@ -4,7 +4,7 @@
   <div class="padding-global"><div class="container-medium"><div class="padding-section-medium">
     <div class="card test_result" data-reveal>
       <span class="modal_icon" style="width:4rem;height:4rem;font-size:1.6rem;background:var(--sage-soft);color:var(--color-accent)"><?= icon('check') ?></span>
-      <h1 class="heading-style-h2 margin-top margin-small"><?= t('Request sent.') ?></h1>
+      <h1 class="heading-style-h2 margin-top margin-small"><?= t('Request sent') ?></h1>
       <p class="text-size-large text-color-muted"><?= $r['type'] === 'waitlist'
         ? t('This time is fully booked, so you are on the waiting list. We will write to you as soon as a place opens.')
         : t('Your request is pending confirmation. We will reply by email, usually within one working day.') ?></p>

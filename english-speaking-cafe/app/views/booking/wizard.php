@@ -30,7 +30,7 @@ $data = [
   <div class="page-hero_deco" aria-hidden="true"></div>
   <div class="padding-global"><div class="container-large">
     <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Book a Lesson') ?></div>
-    <h1 class="heading-style-h1" data-split><span class="serif-italic"><?= t('Request your lesson.') ?></span></h1>
+    <h1 class="heading-style-h1" data-split><span class="serif-italic"><?= t('Request your lesson') ?></span></h1>
     <p class="text-size-large text-color-muted margin-top margin-small max-width-large" data-reveal><?= t('Two minutes, no payment. Your request stays pending until we confirm the date, time and place with you by email.') ?></p>
     <div class="booking_test-note margin-top margin-small" data-reveal>
       <span class="booking_test-icon"><?= icon('chart') ?></span>
@@ -62,7 +62,15 @@ $data = [
           <div class="booking_panel is-active" data-panel="0">
             <h2 class="heading-style-h3 margin-bottom margin-small"><?= t('Which programme?') ?></h2>
             <p class="text-color-muted margin-bottom margin-medium"><?= t('Not sure which one fits? Choose the closest and tell us in the message — we will advise you.') ?></p>
-            <div class="choice_grid" data-programs></div>
+            <div class="choice_grid" data-programs><?php
+              // Première étape rendue par le serveur : la page s'affiche sans attendre le script
+              foreach ($data['programs'] as $bp): ?>
+              <button type="button" class="choice_card" data-program="<?= e($bp['slug']) ?>">
+                <span class="choice_title"><?= e($bp['name']) ?></span>
+                <span class="choice_desc"><?= e($bp['tagline']) ?></span>
+                <span class="choice_desc" style="margin-top:.45rem"><b><?= e($bp['price']) ?></b><?= $bp['perLearner'] ? ' · ' . t('per learner') : '' ?> · <?= e($bp['duration']) ?> <?= t('min') ?></span>
+              </button>
+              <?php endforeach; ?></div>
           </div>
 
           <div class="booking_panel" data-panel="1">

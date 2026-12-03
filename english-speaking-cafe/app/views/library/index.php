@@ -1,7 +1,7 @@
 <?php
 use App\Core\Auth;
 $me = Auth::user();
-$heading = t('Learning') . ' <span class="serif-italic">' . t('library.') . '</span>';
+$heading = t('Learning') . ' <span class="serif-italic">' . t('library') . '</span>';
 $eyebrow = __('Library');
 $aside = t('Practice material to go with your lessons.');
 require APP . '/views/partials/page-hero.php';

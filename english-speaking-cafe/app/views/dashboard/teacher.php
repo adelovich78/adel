@@ -48,7 +48,7 @@ $seated = array_sum(array_map(fn($s) => (int)$s['taken'], $week));
   <div class="panel span-12" id="students">
     <div class="panel_head"><h2 class="panel_title"><?= t('My students & progress reports') ?></h2></div>
     <div class="table_wrap"><table class="data_table">
-      <thead><tr><th><?= t('Student') ?></th><th><?= t('Level') ?></th><th><?= t('Speak.') ?></th><th><?= t('Listen.') ?></th><th><?= t('Pron.') ?></th><th><?= t('Vocab.') ?></th><th><?= t('Conf.') ?></th><th><?= t('Attendance') ?></th><th></th></tr></thead>
+      <thead><tr><th><?= t('Student') ?></th><th><?= t('Level') ?></th><th><?= t('Speak') ?></th><th><?= t('Listen') ?></th><th><?= t('Pron.') ?></th><th><?= t('Vocab.') ?></th><th><?= t('Conf.') ?></th><th><?= t('Attendance') ?></th><th></th></tr></thead>
       <tbody>
       <?php foreach ($students as $st): $l = $st['progress']['latest']; ?>
         <tr>

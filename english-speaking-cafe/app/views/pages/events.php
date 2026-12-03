@@ -1,5 +1,5 @@
 <?php
-$heading = t('Speaking') . ' <span class="serif-italic">' . t('events.') . '</span>';
+$heading = t('Speaking') . ' <span class="serif-italic">' . t('events') . '</span>';
 $eyebrow = __('Speaking Events');
 $aside = t('Occasional speaking meetups, conversation tables, quiz and film evenings. An event appears here only once its date, venue, host and number of places are confirmed.');
 require APP . '/views/partials/page-hero.php';

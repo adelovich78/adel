@@ -5,7 +5,7 @@ $ns = array_sum(array_column($employees, 'noshow_count'));
 $upcomingCount = count(array_filter($bookings, fn($b) => strtotime($b['starts_at']) > time() && in_array($b['status'], ['confirmed', 'pending'], true)));
 ?>
 <div class="panel_head" style="margin-bottom:2rem">
-  <div><div class="eyebrow margin-bottom margin-xsmall"><?= t('Company dashboard') ?></div><h1 class="dash_title"><?= e($company['name'] ?? __('Your company')) ?> <span class="serif-italic"><?= t('speaks English.') ?></span></h1></div>
+  <div><div class="eyebrow margin-bottom margin-xsmall"><?= t('Company dashboard') ?></div><h1 class="dash_title"><?= e($company['name'] ?? __('Your company')) ?> <span class="serif-italic"><?= t('speaks English') ?></span></h1></div>
 </div>
 <div class="dash_grid">
   <div class="panel kpi is-accent span-3"><span class="kpi_icon"><?= icon('users') ?></span><div class="kpi_label"><?= t('Employees') ?></div><div class="kpi_value"><?= $total ?></div><div class="text-size-small" style="opacity:.75"><?= t(':n seats included', ['n' => (int)($company['seats_included'] ?? 0)]) ?></div></div>

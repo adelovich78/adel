@@ -1,5 +1,5 @@
 <?php
-$heading = t('Get in') . ' <span class="serif-italic">' . t('touch.') . '</span>';
+$heading = t('Get in') . ' <span class="serif-italic">' . t('touch') . '</span>';
 $eyebrow = __('Contact');
 $aside = t('A question about a programme, a group for your company, or the next speaking event? Write to us and we reply by email.');
 require APP . '/views/partials/page-hero.php';

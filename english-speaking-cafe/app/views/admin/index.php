@@ -1,5 +1,5 @@
 <div class="panel_head" style="margin-bottom:2rem">
-  <div><div class="eyebrow margin-bottom margin-xsmall"><?= t('Admin') ?></div><h1 class="dash_title">XY Academy <span class="serif-italic"><?= t('at a glance.') ?></span></h1></div>
+  <div><div class="eyebrow margin-bottom margin-xsmall"><?= t('Admin') ?></div><h1 class="dash_title">XY Academy <span class="serif-italic"><?= t('at a glance') ?></span></h1></div>
   <div class="button-group"><a class="button is-small" href="<?= url('admin/sessions/new') ?>"><?= icon('plus') ?> <?= t('Session') ?></a><a class="button is-small is-secondary" href="<?= url('admin/events/new') ?>"><?= icon('plus') ?> <?= t('Event') ?></a></div>
 </div>
 <div class="dash_grid">

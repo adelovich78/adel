@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 17;
+    public const VERSION = 18;
 
     public static function run(): void
     {
@@ -31,6 +31,7 @@ final class Migrator
         if ($v < 15) self::v15();
         if ($v < 16) self::v16();
         if ($v < 17) self::v17();
+        if ($v < 18) self::v18();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -626,5 +627,12 @@ final class Migrator
         // Forfaits en ligne : tarif birebir moins une remise de volume
         DB::q("UPDATE settings SET `value` = '4800' WHERE `key` = 'pack_4_price' AND `value` = '4200'");
         DB::q("UPDATE settings SET `value` = '9200' WHERE `key` = 'pack_8_price' AND `value` = '8000'");
+    }
+
+    /** v18 — Rozet de certification de l'hébergeur (Turkticaret). */
+    private static function v18(): void
+    {
+        DB::q("INSERT IGNORE INTO settings (`key`, `value`, label) VALUES
+              ('trust_badge', 'cd8e3c149adf7f8a8576b8510fc757bd', 'trust_badge')");
     }
 }

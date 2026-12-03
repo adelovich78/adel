@@ -23,6 +23,7 @@
   --espresso: #3b2a20; --espresso-ink: #1f1a17; --charcoal: #232221;
   --green: #0f4a37; --green-2: #16634a; --green-soft: #dfe9e2;
   --amber: #c0923a; --amber-2: #d9a650; --amber-soft: #f3e4c4;
+  --amber-text: #9c7523;   /* texte ambré sur fond clair — contraste AA */
   --red: #b3261e;
 
   /* Alias utilisés par les composants ajoutés lors de l'audit */
@@ -40,7 +41,7 @@
   --color-border: rgba(31, 26, 23, 0.12);
   --color-accent: var(--green);
   --color-accent-contrast: var(--cream);
-  --color-highlight: var(--amber);
+  --color-highlight: var(--amber-text);
   --color-inverse-bg: var(--espresso-ink);
   --color-inverse-text: var(--cream);
   --logo-primary: var(--green);
@@ -190,7 +191,7 @@ button { font: inherit; color: inherit; }
 .button.is-danger { --btn-bg: transparent; --btn-text: var(--red); border-color: rgba(179,38,30,.35); }
 .button.is-full { width: 100%; }
 .button:disabled, .button.is-disabled { opacity: .45; pointer-events: none; }
-.text-link { display: inline-flex; gap: .4rem; align-items: center; font-weight: 650; border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color .3s; }
+.text-link { display: inline-flex; gap: .4rem; align-items: center; min-height: 1.5rem; font-weight: 650; border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color .3s; }
 .text-link:hover { color: var(--color-highlight); }
 
 .form_field { margin-bottom: 1.1rem; }
@@ -362,7 +363,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 
 /* Manifesto (texte révélé au scroll) */
 .manifesto_text { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 4rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 400; }
-.manifesto_text .word { opacity: .14; transition: opacity .2s; }
+.manifesto_text .word { opacity: .55; transition: opacity .2s; }
 .manifesto_text .is-accent { font-style: italic; color: var(--color-highlight); }
 .manifesto_inline-media { display: inline-block; vertical-align: middle; width: 1.9em; height: .95em; border-radius: var(--radius-round); overflow: hidden; margin: 0 .1em; transform: translateY(-.05em); }
 .manifesto_inline-media video, .manifesto_inline-media img { width: 100%; height: 100%; object-fit: cover; }
@@ -548,7 +549,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .footer_wordmark span { color: var(--cream); }
 .footer_wordmark em { font-style: italic; color: var(--amber-2); }
 .footer_wordmark i { font-style: normal; font-size: .3em; color: var(--amber-2); }
-.footer_bottom { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.5rem 0; font-size: .82rem; color: rgba(247,243,234,.55); border-top: 1px solid rgba(247,243,234,.12); }
+.footer_bottom { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.5rem 0; font-size: .82rem; color: rgba(247,243,234,.75); border-top: 1px solid rgba(247,243,234,.12); }
 @media (max-width: 991px) { .footer_top { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .footer_top { grid-template-columns: 1fr; } }
 
@@ -605,6 +606,8 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 
 /* Révélations (état initial avant GSAP) */
 .js [data-reveal] { opacity: 0; transform: translateY(40px); }
+/* Premier écran : visible immédiatement (LCP), l'animation est réservée au reste de la page */
+.js .section_page-hero [data-reveal], .js .section_hero [data-reveal] { opacity: 1; transform: none; }
 .js [data-reveal="fade"] { transform: none; }
 .js [data-reveal="scale"] { transform: scale(.94); }
 .split-line { display: block; overflow: hidden; }
@@ -879,7 +882,7 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .price_table th.is-num, .price_table td.is-num { text-align: right; white-space: nowrap; }
 .price_table col.c-name { width: 42%; }
 .price_table td:nth-child(2), .price_table td:nth-child(3) { color: var(--color-text-muted); font-size: .92rem; white-space: nowrap; }
-.price_table_name { font-weight: 600; border-bottom: 1px solid transparent; transition: border-color .25s; }
+.price_table_name { display: inline-block; padding: .25rem 0; font-weight: 600; border-bottom: 1px solid transparent; transition: border-color .25s; }
 .price_table_name:hover { border-bottom-color: var(--color-highlight); }
 .price_table td.is-num b { font-family: var(--font-display); font-size: 1.22rem; letter-spacing: .01em; }
 .price_table tbody tr:hover td { background: var(--color-surface-2); }
@@ -976,7 +979,7 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .price_table_dur { display: block; font-size: .85rem; line-height: 1.5; white-space: nowrap; }
 .price_table_dur b { color: var(--color-text); font-weight: 600; }
 
-.footer_admin-link { opacity: .55; border-bottom: 1px solid transparent; transition: opacity .25s, border-color .25s; }
+.footer_admin-link { display: inline-block; padding: .4rem .2rem; opacity: .8; border-bottom: 1px solid transparent; transition: opacity .25s, border-color .25s; }
 .footer_admin-link:hover { opacity: 1; border-bottom-color: currentColor; }
 @media (max-width: 1180px) { .footer_top { grid-template-columns: 1fr 1fr 1fr; } }
 
@@ -1025,3 +1028,18 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 @keyframes promoFade { from { opacity: 0; } }
 @keyframes promoIn { from { opacity: 0; transform: translateY(1.5rem) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .promo_card, .promo_backdrop { animation: none; } }
+
+/* ---- Rozet de certification ---- */
+.footer_badge { display: flex; justify-content: flex-start; min-height: 2.5rem; margin-top: 2rem; }
+.footer_badge img { max-width: 8rem; height: auto; }
+
+/* ---- Réservation : hauteurs réservées pour éviter les sauts de mise en page ---- */
+.choice_grid[data-programs] { min-height: 22rem; }
+.choice_grid[data-formats], .choice_grid[data-teachers] { min-height: 7.5rem; }
+.slot_list[data-slots] { min-height: 16rem; }
+.booking_summary { min-height: 18rem; }
+@media (max-width: 767px) {
+  .choice_grid[data-programs] { min-height: 40rem; }
+  .slot_list[data-slots] { min-height: 18rem; }
+  .booking_summary { min-height: 0; }
+}

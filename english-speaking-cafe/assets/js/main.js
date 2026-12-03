@@ -270,7 +270,7 @@
     });
 
     // Révélations génériques (regroupées pour un effet en cascade)
-    ScrollTrigger.batch('[data-reveal]', {
+    ScrollTrigger.batch('[data-reveal]:not(.section_page-hero [data-reveal]):not(.section_hero [data-reveal])', {
       start: 'top 90%',
       onEnter: function (batch) { gsap.to(batch, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: .08, overwrite: true }); }
     });
@@ -481,4 +481,34 @@
     if (e.target.closest('[data-promo-close]') || e.target.closest('a')) close();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
+})();
+
+/* ---- Vidéo du héros : chargée seulement si l'appareil et la connexion le permettent ---- */
+(function () {
+  var vids = document.querySelectorAll('[data-lazy-video]');
+  if (!vids.length) return;
+  var conn = navigator.connection || {};
+  var light = window.matchMedia('(max-width: 767px)').matches
+    || conn.saveData === true
+    || ['slow-2g', '2g', '3g'].indexOf(conn.effectiveType) >= 0
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (light) return; // l'affiche (poster) suffit : rien n'est téléchargé
+
+  function load(v) {
+    var src = v.querySelector('source[data-src]');
+    if (!src) return;
+    src.src = src.dataset.src;
+    src.removeAttribute('data-src');
+    v.load();
+    var play = v.play();
+    if (play && play.catch) play.catch(function () {});
+  }
+  // La vidéo d'en-tête démarre tout de suite, les autres à l'approche
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: '400px' }) : null;
+  vids.forEach(function (v, i) {
+    if (i === 0 && v.classList.contains('hero_video')) load(v);
+    else if (io) io.observe(v); else load(v);
+  });
 })();

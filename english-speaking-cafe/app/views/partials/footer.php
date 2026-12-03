@@ -4,7 +4,7 @@
       <div class="padding-section-medium">
         <div class="footer_top">
           <div>
-            <a href="<?= url('/') ?>" class="footer_logo" aria-label="XY Academy"><?= logo('horizontal') ?></a>
+            <a href="<?= url('/') ?>" class="footer_logo"><?= logo('horizontal') ?></a>
             <p class="text-size-medium" style="margin-top:1.5rem;max-width:24rem;color:rgba(245,240,231,.78)"><?= t('Founder-led English education. Real conversation and personal guidance, online or in welcoming local venues.') ?></p>
             <p class="text-size-small" style="color:rgba(245,240,231,.6)"><?= t('Founded and led by Hatice Söz Xynidis') ?></p>
           </div>
@@ -50,9 +50,15 @@
           <div class="footer_wordmark-track" data-marquee><?= $grp . $grp . $grp ?></div>
         </div>
       </div>
+      <?php if (setting('trust_badge')): ?>
+      <!-- Sertifika rozeti (Turkticaret) -->
+      <div class="footer_badge" id="documentcontainer">
+        <div id="oatb" onmouseover="gst()" onmouseout="gz()" token="<?= e(setting('trust_badge')) ?>" styleType="bl" imgsize="small" position="absolute"></div>
+      </div>
+      <?php endif; ?>
       <div class="footer_bottom">
         <span>© <?= date('Y') ?> XY Academy. <?= t('All rights reserved.') ?> · <a class="footer_admin-link" href="<?= url('login') ?>"><?= t('Admin') ?></a></span>
-        <a class="footer_credit" href="https://webina.com.tr" target="_blank" rel="noopener" aria-label="<?= t('Created and developed by Webina') ?> — webina.com.tr">
+        <a class="footer_credit" href="https://webina.com.tr" target="_blank" rel="noopener">
           <span><?= t('Created and developed by') ?> <b>Webina</b><small>webina.com.tr</small></span>
           <img src="<?= asset('logo/webina-light.png') ?>" alt="Webina — Digital Creation Agency" width="58" height="47" loading="lazy">
         </a>

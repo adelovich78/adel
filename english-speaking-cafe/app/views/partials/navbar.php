@@ -3,7 +3,7 @@
   <div class="padding-global" style="width:100%">
     <div class="container-large">
       <nav class="navbar_container" aria-label="<?= t('Main navigation') ?>">
-        <a href="<?= url('/') ?>" class="navbar_logo-link" aria-label="XY Academy"><?= logo('horizontal') ?></a>
+        <a href="<?= url('/') ?>" class="navbar_logo-link"><?= logo('horizontal') ?></a>
         <div class="navbar_menu" data-menu>
           <a href="<?= url('/') ?>" class="navbar_link is-menu-only<?= active_nav('/') ?>"><?= t('Home') ?></a>
           <a href="<?= url('about') ?>" class="navbar_link<?= active_nav('about') ?>"><?= t('About') ?></a>
