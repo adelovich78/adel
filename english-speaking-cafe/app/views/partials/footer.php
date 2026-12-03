@@ -54,7 +54,8 @@
       <!-- Sertifika rozeti (Turkticaret) : code fourni par l'hébergeur, inséré tel quel -->
       <div class="footer_badge" id="documentcontainer">
         <div id="oatb" onmouseover="gst()" onmouseout="gz()" token="<?= e(setting('trust_badge')) ?>" styleType="bl" imgsize="small" position="absolute"></div>
-        <script type="text/javascript">(function(){var ga=document.createElement("script"); ga.type = "text/javascript"; ga.src = ("https:"==document.location.protocol?"https://":"http://")+"www.turkticaret.net/siberhosting/js/tescilbelge.js";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(ga,s);})();</script>
+        <!-- Le script du fournisseur a besoin que #oatb existe déjà : il est donc chargé juste après, et non avant le premier script de la page comme le fait leur extrait. -->
+        <script type="text/javascript" src="https://www.turkticaret.net/siberhosting/js/tescilbelge.js"></script>
       </div>
       <?php endif; ?>
       <div class="footer_bottom">
