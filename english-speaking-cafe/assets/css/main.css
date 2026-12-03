@@ -534,7 +534,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .footer_component { position: relative; background: var(--espresso-ink); color: var(--cream); overflow: hidden; --logo-primary: var(--cream); --logo-accent: var(--amber-2); --logo-dots: var(--espresso-ink); }
 :root[data-theme="dark"] .footer_component { background: #0b0a09; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer_component { background: #0b0a09; } }
-.footer_top { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 3rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(247,243,234,.12); }
+.footer_top { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 2.5rem; padding-bottom: 4rem; border-bottom: 1px solid rgba(247,243,234,.12); }
 .footer_logo .logo_svg { height: 4rem; width: auto; }
 .footer_title { font-size: .82rem; font-weight: 700; letter-spacing: .05em; color: rgba(247,243,234,.55); margin-bottom: 1.2rem; }
 .footer_link { display: block; padding: .3rem 0; color: rgba(247,243,234,.85); transition: color .3s, transform .4s var(--ease-out); }
@@ -975,3 +975,7 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 
 .price_table_dur { display: block; font-size: .85rem; line-height: 1.5; white-space: nowrap; }
 .price_table_dur b { color: var(--color-text); font-weight: 600; }
+
+.footer_admin-link { opacity: .55; border-bottom: 1px solid transparent; transition: opacity .25s, border-color .25s; }
+.footer_admin-link:hover { opacity: 1; border-bottom-color: currentColor; }
+@media (max-width: 1180px) { .footer_top { grid-template-columns: 1fr 1fr 1fr; } }

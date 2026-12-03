@@ -12,16 +12,18 @@
           <a href="<?= url('how-it-works') ?>" class="navbar_link is-menu-only<?= active_nav('how-it-works') ?>"><?= t('How It Works') ?></a>
           <a href="<?= url('level-test') ?>" class="navbar_link<?= active_nav('level-test') ?>"><?= t('Level test') ?></a>
           <a href="<?= url('book') ?>" class="navbar_link is-menu-only<?= active_nav('book') ?>"><?= t('Book a Lesson') ?></a>
-          <a href="<?= url('events') ?>" class="navbar_link<?= active_nav('events') ?>"><?= t('Speaking Events') ?></a>
+          <a href="<?= url('organisations') ?>" class="navbar_link<?= active_nav('organisations') ?>"><?= t('Companies & schools') ?></a>
+          <a href="<?= url('events') ?>" class="navbar_link is-menu-only<?= active_nav('events') ?>"><?= t('Speaking Events') ?></a>
           <a href="<?= url('library') ?>" class="navbar_link is-menu-only<?= active_nav('library') ?>"><?= t('Library') ?></a>
           <a href="<?= url('contact') ?>" class="navbar_link<?= active_nav('contact') ?>"><?= t('Contact') ?></a>
+          <a href="<?= $me ? url('dashboard') : url('login') ?>" class="navbar_link is-menu-only"><?= $me ? t('My account') : t('Sign in') ?></a>
         </div>
         <div class="navbar_button-wrapper">
           <div class="lang-switch" role="group" aria-label="<?= t('Language') ?>">
             <?php foreach (LANGS as $code => $name): ?><a href="<?= e(lang_url($code)) ?>" class="lang-switch_link<?= lang() === $code ? ' is-active' : '' ?>" hreflang="<?= $code ?>" lang="<?= $code ?>" title="<?= e($name) ?>" data-no-transition><?= strtoupper($code) ?></a><?php endforeach; ?>
           </div>
           <button class="navbar_icon-button" type="button" data-theme-toggle aria-label="<?= t('Toggle dark mode') ?>"><?= icon('moon', 'theme-icon-moon') . icon('sun', 'theme-icon-sun') ?></button>
-          <?php if ($me): ?><a href="<?= url('dashboard') ?>" class="button is-secondary is-small hide-tablet-nav"><?= e($me['first_name']) ?></a><?php endif; ?>
+          <a class="navbar_icon-button" href="<?= $me ? url('dashboard') : url('login') ?>" aria-label="<?= $me ? e($me['first_name']) : t('Sign in') ?>" title="<?= $me ? e($me['first_name']) : t('Sign in') ?>"><?= icon('user') ?></a>
           <a href="<?= url('book') ?>" class="button is-small" data-magnetic><?= t('Book a Lesson') ?> <?= icon('arrow', 'button_arrow') ?></a>
           <button class="navbar_icon-button navbar_menu-button" type="button" data-menu-toggle aria-label="<?= t('Open menu') ?>" aria-expanded="false"><?= icon('menu') ?></button>
         </div>

@@ -16,7 +16,7 @@ $topic = old('topic', input('topic', 'General'));
           <div class="form_field"><label class="form_label" for="c-email"><?= t('Email') ?></label><input class="form_input" id="c-email" type="email" name="email" value="<?= e(old('email', input('email', ''))) ?>" required></div>
         </div>
         <div class="form_field"><label class="form_label" for="c-topic"><?= t('Topic') ?></label>
-          <select class="form_input" id="c-topic" name="topic"><?php foreach (['General', 'Booking a lesson', 'Business English', 'Kids & teens', 'Speaking events', 'Other'] as $tp): ?><option value="<?= e($tp) ?>" <?= $tp === $topic ? 'selected' : '' ?>><?= t($tp) ?></option><?php endforeach; ?></select></div>
+          <select class="form_input" id="c-topic" name="topic"><?php foreach (['General', 'Booking a lesson', 'Business English', 'Companies & schools', 'Kids & teens', 'Speaking events', 'Other'] as $tp): ?><option value="<?= e($tp) ?>" <?= $tp === $topic ? 'selected' : '' ?>><?= t($tp) ?></option><?php endforeach; ?></select></div>
         <div class="form_field"><label class="form_label" for="c-msg"><?= t('Message') ?></label><textarea class="form_input" id="c-msg" name="message" required><?= e(old('message')) ?></textarea></div>
         <p class="text-size-tiny text-color-muted"><?= t('By sending this message you accept our') ?> <a class="text-link" href="<?= url('legal') ?>"><?= t('privacy notice') ?></a>.</p>
         <button class="button" type="submit" data-magnetic><?= t('Send message') ?> <?= icon('arrow', 'button_arrow') ?></button>

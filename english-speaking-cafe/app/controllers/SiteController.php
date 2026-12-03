@@ -76,6 +76,11 @@ final class SiteController
         ]);
     }
 
+    public function organisations(): void
+    {
+        View::render('pages/organisations', ['title' => __('Companies & schools')]);
+    }
+
     public function howItWorks(): void
     {
         View::render('pages/how-it-works', [

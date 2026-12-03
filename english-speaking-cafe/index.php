@@ -17,6 +17,7 @@ $r->get('/', [Site::class, 'home']);
 $r->get('/programs', [Site::class, 'programs']);
 $r->get('/programs/{slug}', [Site::class, 'program']);
 $r->get('/how-it-works', [Site::class, 'howItWorks']);
+$r->get('/organisations', [Site::class, 'organisations']);
 $r->get('/events', [Site::class, 'events']);
 $r->get('/about', [Site::class, 'about']);
 // Anciennes adresses conservées pour le référencement

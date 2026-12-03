@@ -23,6 +23,13 @@
             <a class="footer_link" href="<?= url('legal') ?>"><?= t('Terms, privacy & KVKK') ?></a>
           </div>
           <div>
+            <div class="footer_title"><?= t('Your account') ?></div>
+            <a class="footer_link" href="<?= url('login') ?>"><?= t('Student & parent sign in') ?></a>
+            <a class="footer_link" href="<?= url('login') ?>"><?= t('Corporate sign in') ?></a>
+            <a class="footer_link" href="<?= url('register') ?>"><?= t('Create your account') ?></a>
+            <a class="footer_link" href="<?= url('organisations') ?>"><?= t('Companies & schools') ?></a>
+          </div>
+          <div>
             <div class="footer_title"><?= t('Contact') ?></div>
             <?php if (setting('contact_email')): ?><a class="footer_link" href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a><?php endif; ?>
             <?php if (setting('phone')): ?><a class="footer_link" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone'))) ?>"><?= e(setting('phone')) ?></a><?php endif; ?>
@@ -37,7 +44,7 @@
         </div>
       </div>
       <div class="footer_bottom">
-        <span>© <?= date('Y') ?> XY Academy. <?= t('All rights reserved.') ?></span>
+        <span>© <?= date('Y') ?> XY Academy. <?= t('All rights reserved.') ?> · <a class="footer_admin-link" href="<?= url('login') ?>"><?= t('Admin') ?></a></span>
         <a class="footer_credit" href="https://webina.com.tr" target="_blank" rel="noopener" aria-label="<?= t('Created and developed by Webina') ?> — webina.com.tr">
           <span><?= t('Created and developed by') ?> <b>Webina</b><small>webina.com.tr</small></span>
           <img src="<?= asset('logo/webina-light.png') ?>" alt="Webina — Digital Creation Agency" width="58" height="47" loading="lazy">
