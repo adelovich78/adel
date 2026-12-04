@@ -26,12 +26,10 @@
 
 <?php if (setting('trust_badge')): ?>
 <!--
-  Sertifika rozeti (Turkticaret), placé avant </body> comme leur panneau
-  l'indique. Seule différence avec leur extrait : le conteneur porte l'id
-  « belgecontainer », celui que leur script lit réellement (« documentcontainer »
-  ne correspond à rien dans tescilbelge.js et faisait échouer le script).
+  Sertifika rozeti (Turkticaret) : code exact du panneau, placé juste avant
+  </body>. Seul le token vient des réglages, pour rester modifiable en admin.
 -->
-<div id="belgecontainer"><div id="oatb" onmouseover="gst()" onmouseout="gz()" token="<?= e(setting('trust_badge')) ?>" styleType="bl" imgsize="medium" position="absolute"></div><script type="text/javascript" src="https://www.turkticaret.net/siberhosting/js/tescilbelge.js"></script></div>
+<div id="belgecontainer"><div id="oatb" onmouseover="gst()" onmouseout="gz()" token='<?= e(setting('trust_badge')) ?>' styleType='bl' imgsize='small' position='fixed'></div><script type="text/javascript">(function(){var ga=document.createElement("script"); ga.type = "text/javascript"; ga.async = true; ga.src = ("https:"==document.location.protocol?"https://":"http://")+"www.turkticaret.net/siberhosting/js/tescilbelge.js";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(ga,s);})();</script></div>
 <?php endif; ?>
 </body>
 </html>
