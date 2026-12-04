@@ -1,7 +1,7 @@
 <?php
 $heading = t('Programmes built around') . ' <span class="serif-italic">' . t('speaking') . '</span>';
 $eyebrow = __('Programmes');
-$aside = t('Seven formats, one principle: you speak, you get feedback, you improve. Choose the one that fits your goal — online or face-to-face.');
+$aside = t(':count formats, one principle: you speak, you get feedback, you improve. Choose the one that fits your goal — online or face-to-face.', ['count' => count_word(count($programs))]);
 $media = 'programs';
 require APP . '/views/partials/page-hero.php';
 ?>

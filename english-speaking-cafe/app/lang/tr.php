@@ -367,8 +367,8 @@ return [
     'Join online from anywhere, or meet at a venue confirmed with you beforehand.' => 'Dilediğiniz yerden online katılın ya da önceden teyit edilen bir mekânda buluşun.',
     'Your trainer' => 'Eğitmeniniz',
     'More about XY Academy' => 'XY Academy hakkında',
-    'Seven ways to practise' => 'İngilizcenizi geliştirmenin',
-    'your English' => 'yedi yolu',
+    ':count ways to practise' => 'İngilizcenizi geliştirmenin',
+    'your English' => ':lower yolu',
     'All programmes' => 'Tüm programlar',
     'How it works' => 'Nasıl çalışır?',
     'From request to' => 'Talepten',
@@ -413,7 +413,7 @@ return [
     'Online or in a local venue' => 'Online veya bir mekânda',
     'Programmes built around' => 'Konuşma üzerine kurulu',
     'speaking' => 'programlar',
-    'Seven formats, one principle: you speak, you get feedback, you improve. Choose the one that fits your goal — online or face-to-face.' => 'Yedi format, tek ilke: konuşursunuz, geri bildirim alırsınız, gelişirsiniz. Hedefinize uygun olanı seçin — online veya yüz yüze.',
+    ':count formats, one principle: you speak, you get feedback, you improve. Choose the one that fits your goal — online or face-to-face.' => ':count format, tek ilke: konuşursunuz, geri bildirim alırsınız, gelişirsiniz. Hedefinize uygun olanı seçin — online veya yüz yüze.',
     'Pricing' => 'Fiyatlandırma',
     'Clear prices,' => 'Net fiyatlar,',
     'confirmed before you book' => 'rezervasyondan önce teyit edilir',
@@ -1090,4 +1090,9 @@ return [
     'School:' => 'Okul:',
     'School' => 'Okul',
     'Yes' => 'Evet',
+
+    // Nombres en toutes lettres (titres qui annoncent un nombre de programmes)
+    'One' => 'Bir', 'Two' => 'İki', 'Three' => 'Üç', 'Four' => 'Dört',
+    'Five' => 'Beş', 'Six' => 'Altı', 'Seven' => 'Yedi', 'Eight' => 'Sekiz',
+    'Nine' => 'Dokuz', 'Ten' => 'On', 'Eleven' => 'On Bir', 'Twelve' => 'On İki',
 ];

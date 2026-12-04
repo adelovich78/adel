@@ -121,6 +121,18 @@ function clear_old(): void
     unset($_SESSION['_old']);
 }
 
+/**
+ * Nombre écrit en toutes lettres, dans la langue active (au-delà de douze,
+ * le chiffre). Sert aux titres qui annoncent un nombre de programmes :
+ * ils suivent ainsi les ajouts faits en administration.
+ */
+function count_word(int $n): string
+{
+    $words = [1 => 'One', 2 => 'Two', 3 => 'Three', 4 => 'Four', 5 => 'Five', 6 => 'Six',
+              7 => 'Seven', 8 => 'Eight', 9 => 'Nine', 10 => 'Ten', 11 => 'Eleven', 12 => 'Twelve'];
+    return isset($words[$n]) ? __($words[$n]) : (string)$n;
+}
+
 function money($amount, ?string $currency = null): string
 {
     $currency = $currency ?: setting('currency', 'EUR');

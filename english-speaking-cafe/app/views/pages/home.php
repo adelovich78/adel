@@ -101,7 +101,7 @@ $subtitle = (string)setting_t('hero_subtitle', '');
     <div class="section-header_component">
       <div class="max-width-large">
         <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Programmes') ?></div>
-        <h2 class="heading-style-h2" data-split><?= t('Seven ways to practise') ?> <span class="serif-italic"><?= t('your English') ?></span></h2>
+        <h2 class="heading-style-h2" data-split><?php $nWays = count_word(count($programs)); ?><?= t(':count ways to practise', ['count' => $nWays]) ?> <span class="serif-italic"><?= t('your English', ['lower' => mb_strtolower($nWays, 'UTF-8')]) ?></span></h2>
       </div>
       <a href="<?= url('programs') ?>" class="button is-secondary" data-reveal><?= t('All programmes') ?> <?= icon('arrow', 'button_arrow') ?></a>
     </div>
