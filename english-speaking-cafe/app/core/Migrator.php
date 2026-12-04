@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 24;
+    public const VERSION = 25;
 
     public static function run(): void
     {
@@ -38,6 +38,7 @@ final class Migrator
         if ($v < 22) self::v22();
         if ($v < 23) self::v23();
         if ($v < 24) self::v24();
+        if ($v < 25) self::v25();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -724,6 +725,35 @@ final class Migrator
             DB::update('programs', $data, 'id = ?', [$row['id']]);
         } else {
             DB::insert('programs', $data + ['slug' => 'after-school']);
+        }
+    }
+
+    /**
+     * v25 — Club de jour : créneau 13 h–16 h, pour qui a ses après-midi libres.
+     * Anglais du voyage, conversation avec des étrangers et remise à niveau.
+     */
+    private static function v25(): void
+    {
+        $data = [
+            'name' => 'Daytime English Club',
+            'name_tr' => 'Gündüz İngilizce Kulübü',
+            'tagline' => 'Travel, conversation and practice from 13:00 to 16:00',
+            'tagline_tr' => 'Seyahat, sohbet ve pratik — hafta içi 13.00–16.00',
+            'description' => 'English in small groups on weekday afternoons, between 13:00 and 16:00, for anyone whose free hours fall during the day. The club is built around three things: travel English — airport, hotel, restaurant, shopping, asking your way — relaxed conversation with people from other countries, and refreshing the English you already have. No grammar drills: you learn it by speaking it. Online or face-to-face, whichever suits your afternoon.',
+            'description_tr' => 'Gündüz saatleri müsait olanlar için hafta içi 13.00–16.00 arasında küçük gruplarla İngilizce. Kulüp üç şey üzerine kurulu: seyahat İngilizcesi — havalimanı, otel, restoran, alışveriş, yol sorma —, başka ülkelerden insanlarla rahat sohbet ve mevcut İngilizcenizi tazeleyip geliştirmek. Dilbilgisi kuralları ezberletilmez; konuşarak öğrenirsiniz. Öğleden sonranıza göre online ya da yüz yüze katılabilirsiniz.',
+            'audience' => 'Women at home and adults free during the day',
+            'audience_tr' => 'Ev hanımları ve gündüzleri müsait olan yetişkinler',
+            'duration_min' => 90, 'duration_to' => 90,
+            'price' => 700, 'price_to' => 900,
+            'formats' => 'online,in_person', 'capacity' => 6,
+            'category' => 'group', 'color' => 'green',
+            'min_level' => 'A1', 'max_level' => 'B2',
+            'membership_eligible' => 1, 'is_active' => 1, 'sort_order' => 8,
+        ];
+        if ($row = DB::one("SELECT id FROM programs WHERE slug = 'daytime-club'")) {
+            DB::update('programs', $data, 'id = ?', [$row['id']]);
+        } else {
+            DB::insert('programs', $data + ['slug' => 'daytime-club']);
         }
     }
 }
