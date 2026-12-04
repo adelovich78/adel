@@ -19,7 +19,7 @@ ServerSignature Off
   # Anciennes pages -> nouvelle structure (Çözümler, Sektörler, Demolar, İletişim)
   RewriteRule ^services(/|\.html)?$ /cozumler/ [R=301,L]
   RewriteRule ^secteurs(/|\.html)?$ /sektorler/ [R=301,L]
-  RewriteRule ^portfolio(/|\.html)?$ /demolar/ [R=301,L]
+  RewriteRule ^portfolio(/|\.html)?$ /sektorler/ [R=301,L]
   RewriteRule ^contact(/|\.html)?$ /iletisim/ [R=301,L]
   RewriteRule ^teklif\.html$ /teklif/ [R=301,L]
   RewriteRule ^fiyatlar/?$ /teklif/ [R=301,L]
@@ -44,6 +44,10 @@ ServerSignature Off
 # Pages d'erreur
 ErrorDocument 404 /index.html
 
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/(admin|cowork|kart)(/|$)" WB_NOINDEX=1
+</IfModule>
+
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
   Header always set X-Content-Type-Options "nosniff"
@@ -54,6 +58,10 @@ ErrorDocument 404 /index.html
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
   Header always unset X-Powered-By
   Header unset X-Powered-By
+
+  # Espaces privés : désindexation explicite (le robots.txt ne les bloque plus,
+  # sinon Google ne lirait jamais cette consigne et les garderait dans l'index)
+  Header always set X-Robots-Tag "noindex, nofollow" env=WB_NOINDEX
 
   # Cache : HTML et JSON toujours frais, ressources statiques 1 an
   <FilesMatch "\.(html|json|vcf)$">
