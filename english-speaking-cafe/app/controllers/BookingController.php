@@ -16,12 +16,15 @@ final class BookingController
     {
         $programs = SiteController::programsAll();
         $teachers = SiteController::teachersBookable();
+        // Tarifs du club après l'école : le parent doit voir l'écart avec et sans ramassage
+        $afterSchool = DB::one("SELECT price, price_to FROM programs WHERE slug = 'after-school' AND is_active = 1");
         $me = Auth::user();
         View::render('booking/wizard', [
             'title' => 'Book a Lesson',
             'description' => 'Request an English lesson: choose your programme, online or face-to-face, and a time. We confirm by email.',
             'programs' => $programs,
             'teachers' => $teachers,
+            'afterSchool' => $afterSchool,
             'me' => $me,
             'pre' => ['program' => input('program'), 'format' => input('format'), 'session' => (int)input('session')],
             'bodyClass' => 'is-booking',
@@ -42,6 +45,8 @@ final class BookingController
             'phone' => trim((string)input('phone')),
             'preferred' => trim((string)input('preferred')),
             'message' => trim((string)input('message')),
+            'transport' => (int)(bool)input('transport'),
+            'school' => trim((string)input('school')),
             'coupon' => '',
         ];
         $sessionId = (int)input('session_id');
@@ -63,6 +68,14 @@ final class BookingController
             keep_old($_POST);
             flash('error', implode(' ', $errors));
             redirect('/book?' . http_build_query(array_filter(['program' => input('program_slug'), 'format' => $d['format'], 'session' => $sessionId])));
+        }
+
+        // Sur un créneau déjà publié, la réservation ne porte pas ces deux champs :
+        // on les joint au message pour ne rien perdre de la demande du parent.
+        if ($sessionId && ($d['transport'] || $d['school'] !== '')) {
+            $note = $d['transport'] ? __('Pick-up from school requested.') : __('No pick-up: the parent brings the child.');
+            if ($d['school'] !== '') $note .= ' ' . __('School:') . ' ' . $d['school'];
+            $d['message'] = trim($note . "\n" . $d['message']);
         }
 
         try {

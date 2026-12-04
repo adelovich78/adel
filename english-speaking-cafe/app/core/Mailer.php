@@ -97,6 +97,8 @@ final class Mailer
         if (!$r) return;
         $detail = '<p>' . e(__('Programme')) . ': <b>' . e(tf($r, 'program_name') ?: '—') . '</b><br>'
             . e(__('Format')) . ': <b>' . e($r['format'] === 'online' ? __('Online') : __('Face-to-face')) . '</b>'
+            . (!empty($r['transport']) ? '<br>' . e(__('Pick-up from school')) . ': <b>' . e(__('Yes')) . '</b>' : '')
+            . (!empty($r['school']) ? '<br>' . e(__('School')) . ': <b>' . e($r['school']) . '</b>' : '')
             . ($r['preferred'] ? '<br>' . e(__('Preferred times')) . ': <b>' . e($r['preferred']) . '</b>' : '') . '</p>';
         self::send((string)$r['email'], __('Your lesson request — XY Academy'),
             '<p>' . e(__('Hello :name,', ['name' => $r['name']])) . '</p>'

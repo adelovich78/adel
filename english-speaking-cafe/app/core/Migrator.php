@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 23;
+    public const VERSION = 24;
 
     public static function run(): void
     {
@@ -37,6 +37,7 @@ final class Migrator
         if ($v < 21) self::v21();
         if ($v < 22) self::v22();
         if ($v < 23) self::v23();
+        if ($v < 24) self::v24();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -684,5 +685,45 @@ final class Migrator
     {
         DB::q("UPDATE settings SET `value` = 'cd8e3c149adf7f8a8576b8510fc757bd'
                WHERE `key` = 'trust_badge' AND (`value` = '' OR `value` IS NULL)");
+    }
+
+    /**
+     * v24 — Nouveau programme : club d'anglais après l'école (16 h–19 h).
+     * Deux formules, avec ou sans ramassage à l'école ; la demande porte donc
+     * deux informations supplémentaires : le choix du service et l'école.
+     */
+    private static function v24(): void
+    {
+        foreach ([
+            'transport' => "TINYINT(1) NOT NULL DEFAULT 0 AFTER format",
+            'school' => "VARCHAR(160) NULL AFTER transport",
+        ] as $col => $def) {
+            if (!DB::one("SELECT 1 FROM information_schema.columns
+                          WHERE table_schema = DATABASE() AND table_name = 'lesson_requests' AND column_name = ?", [$col])) {
+                DB::q("ALTER TABLE lesson_requests ADD COLUMN `$col` $def");
+            }
+        }
+
+        $data = [
+            'name' => 'After-School English Club',
+            'name_tr' => 'Okul Sonrası İngilizce Kulübü',
+            'tagline' => 'Homework, games and real English from 16:00 to 19:00',
+            'tagline_tr' => 'Ödev, oyun ve gerçek İngilizce — 16.00–19.00',
+            'description' => 'A supervised after-school club held entirely in English, every weekday from 16:00 to 19:00, in groups of two to four children. The afternoon starts with homework and support on the school English programme, continues with guided speaking practice, and ends with games played only in English. Two options: we collect your child from school, or you drop them off and collect them at 19:00.',
+            'description_tr' => 'Hafta içi her gün 16.00–19.00 arasında, iki ila dört çocuktan oluşan gruplarla tamamen İngilizce yürütülen gözetimli okul sonrası kulüp. Önce ödevler ve okuldaki İngilizce programına destek, ardından rehberli konuşma pratiği, son bölümde ise yalnızca İngilizce oynanan oyunlar. İki seçenek: çocuğunuzu okuldan biz alırız ya da siz bırakır ve 19.00’da teslim alırsınız.',
+            'audience' => 'Primary school children up to 12',
+            'audience_tr' => '12 yaşına kadar ilkokul öğrencileri',
+            'duration_min' => 180, 'duration_to' => 180,
+            'price' => 1500, 'price_to' => 2000,
+            'formats' => 'in_person', 'capacity' => 4,
+            'category' => 'kids', 'color' => 'amber',
+            'min_level' => 'A1', 'max_level' => 'B1',
+            'membership_eligible' => 0, 'is_active' => 1, 'sort_order' => 7,
+        ];
+        if ($row = DB::one("SELECT id FROM programs WHERE slug = 'after-school'")) {
+            DB::update('programs', $data, 'id = ?', [$row['id']]);
+        } else {
+            DB::insert('programs', $data + ['slug' => 'after-school']);
+        }
     }
 }

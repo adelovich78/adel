@@ -213,7 +213,7 @@ final class AdminController
                 'table' => 'lesson_requests', 'label' => 'Lesson requests', 'singular' => 'request', 'icon' => 'mail',
                 'query' => 'SELECT lr.*, p.name AS program FROM lesson_requests lr LEFT JOIN programs p ON p.id = lr.program_id',
                 'order' => 'lr.created_at DESC', 'alias' => 'lr',
-                'list' => ['created_at' => 'Received', 'name' => 'Name', 'email' => 'Email', 'phone' => 'Phone', 'program' => 'Programme', 'format' => 'Format', 'preferred' => 'Preferred', 'status' => 'Status'],
+                'list' => ['created_at' => 'Received', 'name' => 'Name', 'email' => 'Email', 'phone' => 'Phone', 'program' => 'Programme', 'format' => 'Format', 'transport' => 'Pick-up', 'school' => 'School', 'preferred' => 'Preferred', 'status' => 'Status'],
                 'search' => ['lr.name', 'lr.email', 'lr.phone'], 'filter' => ['status' => ['new', 'contacted', 'scheduled', 'declined']],
                 'fields' => fn() => [
                     ['status', 'select', 'Status', 'options' => ['new' => 'New', 'contacted' => 'Contacted', 'scheduled' => 'Scheduled', 'declined' => 'Declined']],

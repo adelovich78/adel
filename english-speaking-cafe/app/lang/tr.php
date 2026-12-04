@@ -1078,4 +1078,16 @@ return [
     'Bahçeşehir Koleji' => 'Bahçeşehir Koleji',
     'Cumhuriyet İ.Ö.' => 'Cumhuriyet İ.Ö.',
     'TEGV' => 'TEGV',
+
+    // Club après l'école : ramassage et école
+    'Collect my child from school' => 'Çocuğumu okuldan siz alın',
+    'Collect my child from school (:fee per session instead of :base)' => 'Çocuğumu okuldan siz alın (ders başına :base yerine :fee)',
+    'Which school does your child attend?' => 'Çocuğunuz hangi okula gidiyor?',
+    'School name and district' => 'Okul adı ve ilçe',
+    'Pick-up from school' => 'Okuldan servis',
+    'Pick-up from school requested.' => 'Okuldan servis talep edildi.',
+    'No pick-up: the parent brings the child.' => 'Servis yok: çocuğu veli getirir.',
+    'School:' => 'Okul:',
+    'School' => 'Okul',
+    'Yes' => 'Evet',
 ];

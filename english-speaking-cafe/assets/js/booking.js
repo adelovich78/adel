@@ -151,6 +151,12 @@
     form.querySelector('[data-f-session]').value = state.session ? state.session.id : '';
     var pref = root.querySelector('[data-preferred]');
     if (pref) pref.hidden = !state.own;
+    // Ramassage à l'école : propre au club après l'école, masqué (et inactif) ailleurs
+    var tr = root.querySelector('[data-transport]');
+    if (tr) {
+      tr.hidden = !(p && p.slug === 'after-school');
+      tr.querySelectorAll('input').forEach(function (i) { i.disabled = tr.hidden; });
+    }
   }
 
   /* --- Événements --- */

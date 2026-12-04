@@ -213,6 +213,8 @@ final class Booking
             'format' => in_array($d['format'] ?? '', ['online', 'in_person'], true) ? $d['format'] : 'online',
             'preferred' => $d['preferred'] ? mb_substr($d['preferred'], 0, 190) : null,
             'message' => $d['message'] ? mb_substr($d['message'], 0, 2000) : null,
+            'transport' => (int)($d['transport'] ?? 0),
+            'school' => !empty($d['school']) ? mb_substr($d['school'], 0, 160) : null,
             'coupon_code' => $d['coupon'] ?: null,
         ]);
     }
