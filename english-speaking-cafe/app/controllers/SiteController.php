@@ -50,7 +50,7 @@ final class SiteController
     {
         View::render('pages/programs', [
             'title' => 'Programmes',
-            'description' => 'Seven English programmes: small group conversation, one-to-one coaching, conversation tables, business English, pronunciation, kids and teens.',
+            'description' => 'English programmes in Istanbul and online: small group conversation, one-to-one coaching, conversation tables, business English, pronunciation, children, teenagers, after-school and daytime clubs.',
             'programs' => self::programsAll(),
         ]);
     }

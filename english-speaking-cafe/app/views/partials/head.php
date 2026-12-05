@@ -2,7 +2,9 @@
 /** <head> commun : thème appliqué avant rendu, SEO et hreflang */
 $canonical = full_url(ltrim(\App\Core\Router::currentPath(), '/'));
 $metaTitle = ($title ?? '') ? __($title) . ' — XY Academy' : 'XY Academy — ' . __('Speak English with confidence');
-$metaDesc = $description ?? __('Founder-led English education with Hatice Söz Xynidis. Real conversation and personal guidance — online or in welcoming local venues.');
+// La description, comme le titre, passe par le dictionnaire : sinon Google
+// lit une page déclarée en turc avec un résumé en anglais.
+$metaDesc = __($description ?? 'Founder-led English education with Hatice Söz Xynidis. Real conversation and personal guidance — online or in welcoming local venues.');
 ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

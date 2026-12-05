@@ -1095,4 +1095,13 @@ return [
     'One' => 'Bir', 'Two' => 'İki', 'Three' => 'Üç', 'Four' => 'Dört',
     'Five' => 'Beş', 'Six' => 'Altı', 'Seven' => 'Yedi', 'Eight' => 'Sekiz',
     'Nine' => 'Dokuz', 'Ten' => 'On', 'Eleven' => 'On Bir', 'Twelve' => 'On İki',
+
+    // Titres et descriptions SEO (ce que Google affiche en turc)
+    'English lessons and speaking practice' => 'Bahçeşehir ve Online İngilizce Konuşma Dersleri',
+    'Speak English with confidence. Real conversation and personal guidance with Hatice Söz Xynidis — online or in welcoming local venues in Istanbul.' => 'Hatice Söz Xynidis ile gerçek sohbete dayalı İngilizce eğitimi. İstanbul’da yüz yüze ya da online; küçük gruplar, birebir koçluk ve çocuklar için kulüpler.',
+    'English programmes in Istanbul and online: small group conversation, one-to-one coaching, conversation tables, business English, pronunciation, children, teenagers, after-school and daytime clubs.' => 'İstanbul’da ve online İngilizce programları: küçük grup konuşma, birebir koçluk, sohbet masaları, iş İngilizcesi, telaffuz atölyesi, çocuk ve genç programları, okul sonrası ve gündüz kulüpleri.',
+    'Occasional speaking meetups, conversation tables, quiz and film evenings. Published only once the date, venue and capacity are confirmed.' => 'Dönem dönem düzenlenen İngilizce sohbet buluşmaları, konuşma masaları, quiz ve film akşamları. Tarih, mekân ve kontenjan kesinleştikten sonra yayımlanır.',
+    'XY Academy is a founder-led English education brand, founded and led by Hatice Söz Xynidis, Corporate English Trainer.' => 'XY Academy, Kurumsal İngilizce Eğitmeni Hatice Söz Xynidis tarafından kurulan ve bizzat yürütülen bir İngilizce eğitim markasıdır.',
+    'Contact XY Academy about lessons, programmes and speaking events.' => 'Dersler, programlar ve konuşma etkinlikleri için XY Academy ile iletişime geçin. Bahçeşehir, İstanbul.',
+    'Terms of use, privacy policy, KVKK notice, cookies, cancellation and distance sales information.' => 'Kullanım koşulları, gizlilik politikası, KVKK aydınlatma metni, çerezler, iptal ve mesafeli satış bilgileri.',
 ];
