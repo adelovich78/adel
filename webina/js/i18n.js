@@ -704,7 +704,7 @@ window.WEBINA_I18N = {
     "applied": "Kod uygulandı",
     "invalid": "Bu kod geçerli değil",
     "remove": "Kaldır",
-    "used": "Bu kod daha önce kullanılmış",
+    "used": "Bu kodun kullanım hakkı dolmuş",
     "line": "İndirim kodu ({c})"
    }
   },
@@ -2110,7 +2110,7 @@ window.WEBINA_I18N = {
     "applied": "Code applied",
     "invalid": "This code is not valid",
     "remove": "Remove",
-    "used": "This code has already been used",
+    "used": "This code has reached its usage limit",
     "line": "Discount code ({c})"
    }
   },
@@ -3516,7 +3516,7 @@ window.WEBINA_I18N = {
     "applied": "Code appliqué",
     "invalid": "Ce code n'est pas valide",
     "remove": "Retirer",
-    "used": "Ce code a déjà été utilisé",
+    "used": "Ce code a atteint sa limite d'utilisation",
     "line": "Code de réduction ({c})"
    }
   },
@@ -4922,7 +4922,7 @@ window.WEBINA_I18N = {
     "applied": "تم تطبيق الرمز",
     "invalid": "هذا الرمز غير صالح",
     "remove": "إزالة",
-    "used": "تم استخدام هذا الرمز من قبل",
+    "used": "بلغ هذا الرمز حدّ الاستخدام",
     "line": "رمز الخصم ({c})"
    }
   },

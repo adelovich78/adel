@@ -122,6 +122,24 @@ function ensure_schema(PDO $pdo): void {
     if (!$pdo->query("SHOW COLUMNS FROM promo_codes LIKE 'kind'")->fetchColumn()) {
         $pdo->exec("ALTER TABLE promo_codes ADD COLUMN kind VARCHAR(8) NOT NULL DEFAULT 'amount' AFTER code, ADD COLUMN value INT NULL AFTER kind");
     }
+    // Nombre d'utilisations : un code peut servir plusieurs fois (ex. 10 clients).
+    // Les codes existants gardent leur usage unique, et leur compteur part de leur état actuel.
+    if (!$pdo->query("SHOW COLUMNS FROM promo_codes LIKE 'max_uses'")->fetchColumn()) {
+        $pdo->exec("ALTER TABLE promo_codes
+            ADD COLUMN max_uses INT NOT NULL DEFAULT 1 AFTER value,
+            ADD COLUMN uses INT NOT NULL DEFAULT 0 AFTER max_uses");
+        $pdo->exec("UPDATE promo_codes SET uses = 1 WHERE used_at IS NOT NULL");
+    }
+    // Journal des utilisations : qui a employé le code, et quand
+    $pdo->exec("CREATE TABLE IF NOT EXISTS promo_uses (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        code_id CHAR(36) NOT NULL,
+        name VARCHAR(120) NULL,
+        email VARCHAR(255) NULL,
+        used_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_code (code_id, used_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
     // Premiers codes distribués avant l'admin : ajoutés une seule fois, à la création de la table
     if ($isNew) {
         $st = $pdo->prepare("INSERT IGNORE INTO promo_codes (id, code, note) VALUES (?, ?, 'Premiers codes')");

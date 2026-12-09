@@ -141,7 +141,7 @@
   /* ---------- Chiffres clés ---------- */
   function renderStats() {
     var s = state.submissions;
-    var free = state.codes.filter(function (c) { return !c.used_at; }).length;
+    var free = state.codes.filter(function (c) { return codeLeft(c) > 0; }).length;
     var items = [
       ['Nouvelles demandes', s.filter(function (x) { return x.status === 'new'; }).length, true],
       ['En cours', s.filter(function (x) { return x.status === 'in_progress'; }).length],
@@ -381,6 +381,11 @@
     var q = p.toString();
     return location.origin + '/teklif/' + (q ? '?' + q : '');
   }
+  // Utilisations restantes d'un code (les anciens codes n'en avaient qu'une)
+  function codeLeft(c) {
+    if (c.remaining != null) return Number(c.remaining);
+    return c.used_at ? 0 : 1;
+  }
   // « %25 » ou « 1.000 TL » ; anciens codes sans valeur : réduction par défaut des tarifs
   function discountLabel(c) {
     if (c.kind === 'percent' && c.value) return '%' + c.value;
@@ -389,25 +394,32 @@
   }
   function renderCodes() {
     var rows = state.codes.filter(function (c) {
-      return state.promoFilter === 'all' || (state.promoFilter === 'free' ? !c.used_at : !!c.used_at);
+      return state.promoFilter === 'all' || (state.promoFilter === 'free' ? codeLeft(c) > 0 : codeLeft(c) === 0);
     });
     var tb = $('[data-promo-rows]');
-    if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="is-muted">Aucun code</td></tr>'; return; }
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" class="is-muted">Aucun code</td></tr>'; return; }
     tb.innerHTML = rows.map(function (c) {
-      var used = !!c.used_at;
-      var etat = used
-        ? '<span class="admin_badge">Utilisé</span> <span class="text-size-small text-color-secondary">' + esc(c.used_name || '') + (c.used_email ? ' · ' + esc(c.used_email) : '') + ' · ' + esc(date(c.used_at, true)) + '</span>'
-        : '<span class="admin_badge is-new">Disponible</span>';
-      return '<tr class="' + (used ? 'is-used' : '') + (state.fresh.indexOf(c.code) > -1 ? ' is-fresh' : '') + '" data-id="' + esc(c.id) + '" data-code="' + esc(c.code) + '">' +
+      var left = codeLeft(c), max = Number(c.max_uses || 1), used = max - left;
+      var out = left === 0;
+      var etat = out
+        ? '<span class="admin_badge">Épuisé</span> <span class="text-size-small text-color-secondary">' + esc(c.used_name || '') + (c.used_email ? ' · ' + esc(c.used_email) : '') + ' · ' + esc(date(c.used_at, true)) + '</span>'
+        : used > 0
+          ? '<span class="admin_badge is-new">' + left + ' restante(s)</span> <span class="text-size-small text-color-secondary">dernier : ' + esc(c.used_name || '—') + ' · ' + esc(date(c.used_at, true)) + '</span>'
+          : '<span class="admin_badge is-new">Disponible</span>';
+      return '<tr class="' + (out ? 'is-used' : '') + (state.fresh.indexOf(c.code) > -1 ? ' is-fresh' : '') + '" data-id="' + esc(c.id) + '" data-code="' + esc(c.code) + '">' +
         '<td><span class="admin_code">' + esc(c.code) + '</span></td>' +
         '<td class="is-num">' + esc(discountLabel(c)) + '</td>' +
+        '<td class="is-num">' + (max > 1
+            ? '<button type="button" class="admin_uses" data-code-uses title="Voir qui l\'a utilisé">' + used + ' / ' + max + '</button>'
+            : used + ' / ' + max) + '</td>' +
         '<td>' + etat + '</td>' +
         '<td class="is-muted">' + esc(c.note || '—') + '</td>' +
         '<td class="is-muted">' + esc(date(c.created_at)) + '</td>' +
         '<td class="is-actions"><span class="admin_row-actions">' +
-          (used ? '' :
+          (out ? '' :
             '<button type="button" class="icon-button" data-copy-code aria-label="Copier le code" title="Copier le code"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>' +
-            '<button type="button" class="icon-button" data-copy-code-link aria-label="Copier le lien de devis" title="Copier le lien de devis avec ce code"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>' +
+            '<button type="button" class="icon-button" data-copy-code-link aria-label="Copier le lien de devis" title="Copier le lien de devis avec ce code"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>') +
+          (used > 0 ? '' :
             '<button type="button" class="icon-button is-danger" data-delete-code aria-label="Supprimer" title="Supprimer"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>') +
         '</span></td></tr>';
     }).join('');
@@ -415,6 +427,21 @@
   $('[data-promo-rows]').addEventListener('click', function (e) {
     var tr = e.target.closest('tr'); if (!tr) return;
     var code = tr.dataset.code, id = tr.dataset.id;
+    if (e.target.closest('[data-code-uses]')) {
+      // Détail replié sous la ligne : qui a employé ce code, et quand
+      var next = tr.nextElementSibling;
+      if (next && next.classList.contains('admin_uses-row')) { next.remove(); return; }
+      api('promo.php?action=uses&id=' + encodeURIComponent(id)).then(function (d) {
+        var list = (d.items || []).map(function (u) {
+          return '<li>' + esc(date(u.used_at, true)) + ' — ' + esc(u.name || '—') + (u.email ? ' · ' + esc(u.email) : '') + '</li>';
+        }).join('');
+        var row = document.createElement('tr');
+        row.className = 'admin_uses-row';
+        row.innerHTML = '<td colspan="7"><ul class="admin_uses-list">' + (list || '<li class="is-muted">Pas encore utilisé</li>') + '</ul></td>';
+        tr.after(row);
+      }).catch(function (ex) { toast(ex.message); });
+      return;
+    }
     if (e.target.closest('[data-copy-code]')) copy(code, 'Code copié');
     else if (e.target.closest('[data-copy-code-link]')) copy(quoteLink(code), 'Lien copié');
     else if (e.target.closest('[data-delete-code]')) {
@@ -429,7 +456,7 @@
   $('[data-generate]').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target;
-    api('promo.php', { method: 'POST', body: { count: Number(f.count.value) || 1, note: f.note.value.trim(), kind: f.kind.value, value: Number(f.value.value) || 0 } }).then(function (d) {
+    api('promo.php', { method: 'POST', body: { count: Number(f.count.value) || 1, note: f.note.value.trim(), kind: f.kind.value, value: Number(f.value.value) || 0, maxUses: Number(f.maxUses.value) || 1 } }).then(function (d) {
       state.fresh = d.codes || [];
       var box = $('[data-new-codes]');
       box.innerHTML = state.fresh.map(function (c) { return '<span class="admin_code">' + esc(c) + '</span>'; }).join('') +
@@ -505,7 +532,7 @@
   });
   function fillCodeSelect() {
     var sel = $('[data-code-select]'), cur = sel.value;
-    sel.innerHTML = '<option value="">Aucun</option>' + state.codes.filter(function (c) { return !c.used_at; })
+    sel.innerHTML = '<option value="">Aucun</option>' + state.codes.filter(function (c) { return codeLeft(c) > 0; })
       .map(function (c) { return '<option value="' + esc(c.code) + '">' + esc(c.code) + (c.note ? ' — ' + esc(c.note) : '') + '</option>'; }).join('');
     sel.value = cur;
     updateLink();

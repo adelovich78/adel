@@ -73,10 +73,10 @@ COOKIE = {
 }
 
 PROMO = {
-    'tr': {'label': 'İndirim kodu', 'ph': 'Kodunuz', 'apply': 'Uygula', 'applied': 'Kod uygulandı', 'invalid': 'Bu kod geçerli değil', 'remove': 'Kaldır', 'used': 'Bu kod daha önce kullanılmış', 'line': 'İndirim kodu ({c})'},
-    'en': {'label': 'Discount code', 'ph': 'Your code', 'apply': 'Apply', 'applied': 'Code applied', 'invalid': 'This code is not valid', 'remove': 'Remove', 'used': 'This code has already been used', 'line': 'Discount code ({c})'},
-    'fr': {'label': 'Code de réduction', 'ph': 'Votre code', 'apply': 'Appliquer', 'applied': 'Code appliqué', 'invalid': "Ce code n'est pas valide", 'remove': 'Retirer', 'used': 'Ce code a déjà été utilisé', 'line': 'Code de réduction ({c})'},
-    'ar': {'label': 'رمز الخصم', 'ph': 'رمزكم', 'apply': 'تطبيق', 'applied': 'تم تطبيق الرمز', 'invalid': 'هذا الرمز غير صالح', 'remove': 'إزالة', 'used': 'تم استخدام هذا الرمز من قبل', 'line': 'رمز الخصم ({c})'},
+    'tr': {'label': 'İndirim kodu', 'ph': 'Kodunuz', 'apply': 'Uygula', 'applied': 'Kod uygulandı', 'invalid': 'Bu kod geçerli değil', 'remove': 'Kaldır', 'used': 'Bu kodun kullanım hakkı dolmuş', 'line': 'İndirim kodu ({c})'},
+    'en': {'label': 'Discount code', 'ph': 'Your code', 'apply': 'Apply', 'applied': 'Code applied', 'invalid': 'This code is not valid', 'remove': 'Remove', 'used': 'This code has reached its usage limit', 'line': 'Discount code ({c})'},
+    'fr': {'label': 'Code de réduction', 'ph': 'Votre code', 'apply': 'Appliquer', 'applied': 'Code appliqué', 'invalid': "Ce code n'est pas valide", 'remove': 'Retirer', 'used': "Ce code a atteint sa limite d'utilisation", 'line': 'Code de réduction ({c})'},
+    'ar': {'label': 'رمز الخصم', 'ph': 'رمزكم', 'apply': 'تطبيق', 'applied': 'تم تطبيق الرمز', 'invalid': 'هذا الرمز غير صالح', 'remove': 'إزالة', 'used': 'بلغ هذا الرمز حدّ الاستخدام', 'line': 'رمز الخصم ({c})'},
 }
 
 V2 = {

@@ -24,13 +24,29 @@ function promo_rule(array $row): array {
     return ['kind' => $kind, 'value' => $value];
 }
 
-// Consomme le code de façon atomique. Renvoie sa règle, ou null si le code est inconnu ou déjà utilisé.
+// Utilisations restantes d'un code (un code vaut au moins une utilisation)
+function promo_left(array $row): int {
+    $max = max(1, (int)($row['max_uses'] ?? 1));
+    return max(0, $max - (int)($row['uses'] ?? 0));
+}
+
+// Consomme une utilisation du code, de façon atomique : deux clients qui valident
+// en même temps ne peuvent pas dépasser le quota, c'est la base de données qui tranche.
+// Renvoie la règle de réduction, ou null si le code est inconnu ou épuisé.
 function promo_consume(PDO $pdo, string $code, string $name, string $email): ?array {
     if ($code === '') return null;
-    $st = $pdo->prepare('UPDATE promo_codes SET used_at = NOW(), used_name = ?, used_email = ? WHERE code = ? AND used_at IS NULL');
-    $st->execute([mb_substr($name, 0, 120), mb_substr($email, 0, 255), $code]);
+    $name = mb_substr($name, 0, 120);
+    $email = mb_substr($email, 0, 255);
+    $st = $pdo->prepare('UPDATE promo_codes SET uses = uses + 1, used_at = NOW(), used_name = ?, used_email = ?
+        WHERE code = ? AND uses < max_uses');
+    $st->execute([$name, $email, $code]);
     if ($st->rowCount() !== 1) return null;
-    $r = $pdo->prepare('SELECT kind, value FROM promo_codes WHERE code = ?');
+    $r = $pdo->prepare('SELECT id, kind, value FROM promo_codes WHERE code = ?');
     $r->execute([$code]);
-    return promo_rule($r->fetch() ?: []);
+    $row = $r->fetch() ?: [];
+    if (!empty($row['id'])) {
+        $pdo->prepare('INSERT INTO promo_uses (code_id, name, email) VALUES (?, ?, ?)')
+            ->execute([$row['id'], $name, $email]);
+    }
+    return promo_rule($row);
 }
