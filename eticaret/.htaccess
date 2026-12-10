@@ -12,6 +12,10 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Site de démonstration : visible pour un visiteur, jamais repris dans Google.
+  # Sans cela ses pages s'ajoutent à celles de webina.com.tr dans la Search Console,
+  # qui couvre le domaine entier, sous-domaines compris.
+  Header always set X-Robots-Tag "noindex, follow"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

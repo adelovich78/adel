@@ -26,6 +26,10 @@ ServerSignature Off
   RewriteRule ^demolar/?$ /sektorler/ [R=301,L]
   RewriteRule ^index\.html$ / [R=301,L]
 
+  # Dossier créé par une archive décompressée au mauvais endroit : il n'a jamais
+  # dû exister. 410 plutôt que 404 pour que Google le retire tout de suite.
+  RewriteRule ^webina(/|$) - [G,L]
+
   # Une seule adresse par page : la barre oblique finale (/hakkimizda -> /hakkimizda/).
   # Apache le fait déjà pour les dossiers, mais en passant parfois par http : ici c'est direct et en https.
   RewriteCond %{REQUEST_FILENAME} -d
@@ -42,7 +46,7 @@ ServerSignature Off
 </IfModule>
 
 # Pages d'erreur
-ErrorDocument 404 /index.html
+ErrorDocument 404 /404.html
 
 <IfModule mod_setenvif.c>
   SetEnvIf Request_URI "^/(admin|cowork|kart)(/|$)" WB_NOINDEX=1

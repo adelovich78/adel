@@ -1,5 +1,5 @@
+# Démo sectorielle : accessible, mais jamais indexée.
+# La consigne noindex est portée par l'en-tête X-Robots-Tag (.htaccess) ;
+# un Disallow l'empêcherait d'être lue et les adresses resteraient dans l'index.
 User-agent: *
 Allow: /
-Disallow: /commande/
-
-Sitemap: https://eticaret.webina.com.tr/sitemap.xml

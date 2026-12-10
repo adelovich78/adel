@@ -1,2 +1,5 @@
+# Environnement de prévisualisation : jamais indexé. La consigne est donnée par
+# l'en-tête X-Robots-Tag (.htaccess), pas par un Disallow : un Disallow
+# empêcherait Google de lire cette consigne et il garderait les adresses dans l'index.
 User-agent: *
-Disallow: /
+Allow: /
