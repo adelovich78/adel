@@ -1106,6 +1106,7 @@ return [
     'Terms of use, privacy policy, KVKK notice, cookies, cancellation and distance sales information.' => 'Kullanım koşulları, gizlilik politikası, KVKK aydınlatma metni, çerezler, iptal ve mesafeli satış bilgileri.',
     // --- Page « Teklif » : demande de devis -----------------------------------
     'Quote' => 'Teklif',
+    'Get a quote' => 'Teklif Al',
     'Ask for a' => 'Teklif',
     'quote' => 'isteyin',
     'Tell us who the lessons are for and how often you would like them. We reply by email with a costed proposal, usually within one working day.' => 'Derslerin kimin için olduğunu ve hangi sıklıkta istediğinizi yazın. Genellikle bir iş günü içinde, fiyatlandırılmış bir teklifi e-posta ile gönderiyoruz.',
