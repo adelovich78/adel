@@ -30,7 +30,7 @@ $topic = old('topic', input('topic', 'General'));
           <?php if (setting('phone')): ?>
           <a class="button is-secondary" href="tel:<?= e(preg_replace('/\s+/', '', (string)setting('phone'))) ?>"><?= icon('phone') ?> <?= t('Call us') ?></a>
           <?php endif; ?>
-          <a class="button" href="<?= url('contact?topic=' . rawurlencode('Companies & Schools')) ?>#c-topic"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
+          <a class="button" href="<?= url('teklif') ?>"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
         </div>
         <div class="feature_list" style="margin-top:0">
           <?php if (setting('contact_email')): ?>

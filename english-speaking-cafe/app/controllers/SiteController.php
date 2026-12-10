@@ -136,6 +136,62 @@ final class SiteController
         redirect('/contact');
     }
 
+    /** Page « Teklif » : demande de devis pour un particulier, un groupe, une école ou une entreprise. */
+    public function quote(): void
+    {
+        View::render('pages/quote', [
+            'title' => 'Ask for a quote',
+            'description' => 'Tell us who the lessons are for and we send you a costed proposal by email, usually within one working day.',
+            'programs' => self::programsAll(),
+        ]);
+    }
+
+    public function quoteSend(): void
+    {
+        // Pot de miel anti-spam : un robot remplit tous les champs, un humain non
+        if (input('website')) redirect('/teklif');
+
+        $audiences = ['individual', 'group', 'company', 'school'];
+        $formats = ['online', 'in_person', 'either'];
+        $d = [
+            'name' => trim((string)input('name')),
+            'email' => mb_strtolower(trim((string)input('email'))),
+            'phone' => trim((string)input('phone')),
+            'org' => trim((string)input('org')),
+            'audience' => in_array(input('audience'), $audiences, true) ? (string)input('audience') : 'individual',
+            'program_id' => (int)input('program_id') ?: null,
+            'people' => max(1, min(200, (int)input('people') ?: 1)),
+            'format' => in_array(input('format'), $formats, true) ? (string)input('format') : 'either',
+            'frequency' => trim((string)input('frequency')),
+            'starts' => trim((string)input('starts')),
+            'message' => trim((string)input('message')),
+            'coupon_code' => null,
+        ];
+        if ($d['name'] === '' || !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+            keep_old($d);
+            flash('error', __('Please fill in your name and a valid email.'));
+            redirect('/teklif');
+        }
+        // Le code n'est pas consommé ici : il ne vaut qu'une fois le devis accepté
+        $typed = strtoupper(trim((string)input('coupon')));
+        if ($typed !== '' && Booking::coupon($typed)) $d['coupon_code'] = $typed;
+
+        // Le programme doit exister et être actif, sinon on n'enregistre rien
+        if ($d['program_id'] && !DB::val('SELECT id FROM programs WHERE id = ? AND is_active = 1', [$d['program_id']])) {
+            $d['program_id'] = null;
+        }
+        foreach (['name' => 120, 'email' => 190, 'phone' => 40, 'org' => 160, 'frequency' => 60, 'starts' => 60] as $k => $max) {
+            $d[$k] = mb_substr((string)$d[$k], 0, $max);
+        }
+        $d['message'] = mb_substr($d['message'], 0, 5000);
+
+        $id = DB::insert('quote_requests', $d);
+        Mailer::quoteRequested($id);
+        clear_old();
+        flash('success', __('Thank you! We have your request and will send you a costed proposal by email.'));
+        redirect('/teklif');
+    }
+
     public function library(): void
     {
         $u = Auth::user();
@@ -201,7 +257,7 @@ final class SiteController
                  ['/teachers', '0.7', 'monthly'], ['/organisations', '0.8', 'monthly'],
                  ['/how-it-works', '0.7', 'monthly'], ['/book', '0.9', 'daily'], ['/events', '0.7', 'weekly'],
                  ['/library', '0.5', 'monthly'], ['/contact', '0.6', 'monthly'],
-                 ['/level-test', '0.7', 'monthly'], ['/legal', '0.3', 'yearly']];
+                 ['/level-test', '0.7', 'monthly'], ['/teklif', '0.8', 'monthly'], ['/legal', '0.3', 'yearly']];
         foreach (self::programsAll() as $p) $urls[] = ['/programs/' . $p['slug'], '0.8', 'monthly'];
         $lastmod = date('Y-m-d');
         header('Content-Type: application/xml; charset=utf-8');

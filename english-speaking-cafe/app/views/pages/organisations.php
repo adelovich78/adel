@@ -37,7 +37,7 @@ require APP . '/views/partials/page-hero.php';
     </div>
     <p class="text-size-small text-color-muted margin-top margin-medium" data-reveal><?= t('Prices for organisations depend on the number of learners, the place and the number of lessons. Ask us for a quote — invoicing is handled directly with XY Academy.') ?></p>
     <div class="button-group margin-top margin-small" data-reveal>
-      <a class="button" href="<?= url('contact?topic=' . rawurlencode('Companies & Schools')) ?>"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
+      <a class="button" href="<?= url('teklif?audience=company') ?>"><?= t('Ask for a quote') ?> <?= icon('arrow', 'button_arrow') ?></a>
       <a class="button is-secondary" href="<?= url('login') ?>"><?= t('Corporate sign in') ?></a>
     </div>
   </div></div></div>

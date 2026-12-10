@@ -7,7 +7,7 @@ $links = match ($role) {
     'admin' => [
         'Overview' => [['admin', 'chart', 'Dashboard'], ['admin/settings', 'settings', 'Settings']],
         'Academy' => [['admin/sessions', 'calendar', 'Availability'], ['admin/bookings', 'ticket', 'Bookings'], ['admin/requests', 'mail', 'Lesson requests'], ['admin/programs', 'layers', 'Programs'], ['admin/teachers', 'mic', 'Teachers'], ['admin/events', 'sparkles', 'Events'], ['admin/registrations', 'users', 'Event guests']],
-        'Business' => [['admin/users', 'users', 'Users'], ['admin/coupons', 'ticket', 'Discount codes'], ['admin/payments', 'euro', 'Payments']],
+        'Business' => [['admin/users', 'users', 'Users'], ['admin/quotes', 'euro', 'Quote requests'], ['admin/coupons', 'ticket', 'Discount codes'], ['admin/payments', 'euro', 'Payments']],
         'Content' => [['admin/books', 'book', 'Library'], ['admin/messages', 'mail', 'Messages' . ($unread ? '|' . $unread : '')], ['admin/settings', 'settings', 'Settings']],
     ],
     'teacher' => ['Studio' => [['dashboard', 'calendar', 'My schedule'], ['dashboard#students', 'users', 'My students'], ['library', 'book', 'Library']]],

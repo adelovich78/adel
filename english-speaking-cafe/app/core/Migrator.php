@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 25;
+    public const VERSION = 27;
 
     public static function run(): void
     {
@@ -39,6 +39,8 @@ final class Migrator
         if ($v < 23) self::v23();
         if ($v < 24) self::v24();
         if ($v < 25) self::v25();
+        if ($v < 26) self::v26();
+        if ($v < 27) self::v27();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -755,5 +757,63 @@ final class Migrator
         } else {
             DB::insert('programs', $data + ['slug' => 'daytime-club']);
         }
+    }
+    /**
+     * v26 — Club senior : créneau 11 h–15 h, groupes de cinq à six,
+     * tarif réduit de moitié pour les plus de soixante ans.
+     */
+    private static function v26(): void
+    {
+        $data = [
+            'name' => 'Senior English Club',
+            'name_tr' => 'Senior İngilizce Kulübü',
+            'tagline' => 'Unhurried English from 11:00 to 15:00 — half price',
+            'tagline_tr' => 'Acelesiz İngilizce — 11.00–15.00 · %50 indirimli',
+            'description' => 'An unhurried club for older learners, on weekdays between 11:00 and 15:00, in groups of five to six. The pace is calm, every voice gets its turn, and nothing is rushed: we read a little, talk a lot, and come back to whatever needs repeating. Travel English, conversation with the grandchildren, films and books, keeping the mind busy. Half price throughout, online or face-to-face.',
+            'description_tr' => 'Daha olgun öğrenciler için acelesi olmayan bir kulüp: hafta içi 11.00–15.00 arasında, beş ila altı kişilik gruplarla. Temponun yavaş olduğu, herkesin söz sırasının geldiği, hiçbir şeyin aceleye getirilmediği bir ortam; biraz okuruz, çok konuşuruz ve tekrar gerektiren her konuya yeniden döneriz. Seyahat İngilizcesi, torunlarla sohbet, filmler ve kitaplar, zihni diri tutmak. Tüm seanslarda %50 indirim; online ya da yüz yüze.',
+            'audience' => 'Learners aged 60 and over',
+            'audience_tr' => '60 yaş ve üzeri öğrenciler',
+            'duration_min' => 90, 'duration_to' => 90,
+            'price' => 350, 'price_to' => 450,
+            'formats' => 'online,in_person', 'capacity' => 6,
+            'category' => 'group', 'color' => 'espresso',
+            'min_level' => 'A1', 'max_level' => 'B2',
+            'membership_eligible' => 1, 'is_active' => 1, 'sort_order' => 9,
+        ];
+        if ($row = DB::one("SELECT id FROM programs WHERE slug = 'senior-club'")) {
+            DB::update('programs', $data, 'id = ?', [$row['id']]);
+        } else {
+            DB::insert('programs', $data + ['slug' => 'senior-club']);
+        }
+    }
+
+    /**
+     * v27 — Demandes de devis (« teklif ») : un particulier, un groupe,
+     * une école ou une entreprise décrit son besoin, l'académie chiffre.
+     */
+    private static function v27(): void
+    {
+        DB::q("CREATE TABLE IF NOT EXISTS quote_requests (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(120) NOT NULL,
+            email VARCHAR(190) NOT NULL,
+            phone VARCHAR(40) NULL,
+            org VARCHAR(160) NULL,
+            audience ENUM('individual','group','company','school') NOT NULL DEFAULT 'individual',
+            program_id INT UNSIGNED NULL,
+            people SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+            format ENUM('online','in_person','either') NOT NULL DEFAULT 'either',
+            frequency VARCHAR(60) NULL,
+            starts VARCHAR(60) NULL,
+            message TEXT NULL,
+            coupon_code VARCHAR(32) NULL,
+            quoted_amount DECIMAL(10,2) NULL,
+            status ENUM('new','quoted','won','lost') NOT NULL DEFAULT 'new',
+            admin_note TEXT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_status (status),
+            KEY idx_created (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
 }

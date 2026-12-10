@@ -106,6 +106,46 @@ final class Mailer
         self::notifyAdmin(__('New lesson request'), '<p>' . e($r['name'] . ' — ' . $r['email'] . ' — ' . $r['phone']) . '</p>' . $detail . '<p>' . nl2br(e((string)$r['message'])) . '</p>');
     }
 
+    /** Demande de devis : accusé de réception au demandeur, détail complet à l'académie. */
+    public static function quoteRequested(int $id): void
+    {
+        $q = DB::one('SELECT q.*, p.name AS program_name, p.name_tr AS program_name_tr
+                      FROM quote_requests q LEFT JOIN programs p ON p.id = q.program_id WHERE q.id = ?', [$id]);
+        if (!$q) return;
+
+        $audience = ['individual' => __('One learner'), 'group' => __('A group of friends or family'),
+                     'company' => __('A company'), 'school' => __('A school')][$q['audience']] ?? '—';
+        $format = ['online' => __('Online'), 'in_person' => __('Face-to-face')][$q['format']] ?? __('Online or face-to-face');
+
+        $rows = [
+            __('Who it is for') => $audience,
+            __('Programme') => tf($q, 'program_name') ?: __('To be decided together'),
+            __('Number of learners') => (string)(int)$q['people'],
+            __('Format') => $format,
+            __('Rhythm') => (string)$q['frequency'],
+            __('Starting') => (string)$q['starts'],
+            __('Organisation') => (string)$q['org'],
+            __('Discount code') => (string)$q['coupon_code'],
+        ];
+        $detail = '<p>';
+        foreach ($rows as $k => $v) {
+            if (trim((string)$v) === '') continue;
+            $detail .= e($k) . ': <b>' . e($v) . '</b><br>';
+        }
+        $detail = rtrim($detail, '<br>') . '</p>';
+
+        self::send((string)$q['email'], __('Your quote request — XY Academy'),
+            '<p>' . e(__('Hello :name,', ['name' => $q['name']])) . '</p>'
+            . '<p>' . e(__('We have your request. We will study it and send you a costed proposal by email, usually within one working day.')) . '</p>'
+            . $detail
+            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>');
+
+        self::notifyAdmin(__('New quote request'),
+            '<p><b>' . e($q['name']) . '</b> — ' . e($q['email']) . ' — ' . e((string)$q['phone']) . '</p>'
+            . $detail
+            . ($q['message'] !== '' ? '<p>' . nl2br(e((string)$q['message'])) . '</p>' : ''));
+    }
+
     private static function notifyAdmin(string $subject, string $html): void
     {
         $to = (string)setting('contact_email', (string)config('mail.from', ''));

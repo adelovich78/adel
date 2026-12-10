@@ -19,6 +19,7 @@
             <div class="footer_title"><?= t('XY Academy') ?></div>
             <a class="footer_link" href="<?= url('about') ?>"><?= t('About') ?></a>
             <a class="footer_link" href="<?= url('events') ?>"><?= t('Speaking Events') ?></a>
+            <a class="footer_link" href="<?= url('teklif') ?>"><?= t('Ask for a quote') ?></a>
             <a class="footer_link" href="<?= url('contact') ?>"><?= t('Contact') ?></a>
             <a class="footer_link" href="<?= url('legal') ?>"><?= t('Terms, privacy & KVKK') ?></a>
           </div>

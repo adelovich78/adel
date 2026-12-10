@@ -221,6 +221,19 @@ final class AdminController
                 ],
                 'no_create' => true,
             ],
+            'quotes' => [
+                'table' => 'quote_requests', 'label' => 'Quote requests', 'singular' => 'quote', 'icon' => 'euro',
+                'query' => 'SELECT q.*, p.name AS program FROM quote_requests q LEFT JOIN programs p ON p.id = q.program_id',
+                'order' => 'q.created_at DESC', 'alias' => 'q',
+                'list' => ['created_at' => 'Received', 'name' => 'Name', 'email' => 'Email', 'phone' => 'Phone', 'audience' => 'For', 'program' => 'Programme', 'people' => 'Learners', 'quoted_amount' => 'Quoted', 'status' => 'Status'],
+                'search' => ['q.name', 'q.email', 'q.org'], 'filter' => ['status' => ['new', 'quoted', 'won', 'lost']],
+                'fields' => fn() => [
+                    ['status', 'select', 'Status', 'options' => ['new' => 'New', 'quoted' => 'Quoted', 'won' => 'Accepted', 'lost' => 'Declined']],
+                    ['quoted_amount', 'decimal', 'Amount quoted', 'help' => 'The price you sent, for your own records'],
+                    ['admin_note', 'textarea', 'Internal note'],
+                ],
+                'no_create' => true,
+            ],
             'messages' => [
                 'table' => 'contact_messages', 'label' => 'Messages', 'singular' => 'message', 'icon' => 'mail',
                 'list' => ['created_at' => 'Date', 'name' => 'Name', 'email' => 'Email', 'topic' => 'Topic', 'is_read' => 'Read'],
