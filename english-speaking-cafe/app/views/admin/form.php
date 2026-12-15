@@ -10,7 +10,7 @@ $val = function (string $name) use ($row) {
   <div><div class="eyebrow margin-bottom margin-xsmall"><a href="<?= url('admin/' . $e['key']) ?>">← <?= t($e['label']) ?></a></div><h1 class="dash_title"><?= e($title) ?></h1></div>
 </div>
 <div class="dash_grid">
-<form class="panel <?= !empty($extra['roster']) ? 'span-7' : 'span-12' ?>" method="post" action="<?= url('admin/' . $e['key'] . '/save') ?>" enctype="multipart/form-data">
+<form class="panel <?= (!empty($extra['roster']) || !empty($extra['guests'])) ? 'span-7' : 'span-12' ?>" method="post" action="<?= url('admin/' . $e['key'] . '/save') ?>" enctype="multipart/form-data">
   <?= csrf_field() ?>
   <input type="hidden" name="id" value="<?= (int)($row['id'] ?? 0) ?>">
   <div class="admin_form">
@@ -48,6 +48,20 @@ $val = function (string $name) use ($row) {
   </div>
   <div class="button-group margin-top margin-small"><button class="button" type="submit"><?= t('Save') ?></button><a class="button is-secondary" href="<?= url('admin/' . $e['key']) ?>"><?= t('Cancel') ?></a></div>
 </form>
+<?php if (isset($extra['guests'])): ?>
+<div class="panel span-5">
+  <div class="panel_head"><h2 class="panel_title"><?= t('Guests') ?></h2></div>
+  <div class="roster">
+  <?php foreach ($extra['guests'] as $g): ?>
+    <div class="roster_row">
+      <span><b><?= e(trim($g['first_name'] . ' ' . $g['last_name'])) ?></b> <?= status_badge($g['status']) ?><br>
+        <a class="text-link" href="mailto:<?= e((string)$g['email']) ?>"><?= e((string)$g['email']) ?></a><?= $g['phone'] ? ' · ' . e((string)$g['phone']) : '' ?></span>
+    </div>
+  <?php endforeach; ?>
+  <?php if (!$extra['guests']): ?><p class="text-muted"><?= t('No one has registered yet.') ?></p><?php endif; ?>
+  </div>
+</div>
+<?php endif; ?>
 <?php if (!empty($extra['roster'])): ?>
 <div class="panel span-5">
   <div class="panel_head"><h2 class="panel_title"><?= t('Roster') ?></h2><a class="button is-tiny" href="<?= url('admin/bookings/new') ?>"><?= icon('plus') ?> Add learner</a></div>

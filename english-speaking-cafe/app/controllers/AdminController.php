@@ -100,10 +100,10 @@ final class AdminController
             ],
             'bookings' => [
                 'table' => 'bookings', 'label' => 'Bookings', 'singular' => 'booking', 'icon' => 'ticket',
-                'query' => "SELECT b.*, CONCAT(u.first_name,' ',u.last_name) AS learner, p.name AS program, s.starts_at FROM bookings b JOIN users u ON u.id = b.user_id JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id",
+                'query' => "SELECT b.*, CONCAT(u.first_name,' ',u.last_name) AS learner, u.email AS email, p.name AS program, s.starts_at FROM bookings b JOIN users u ON u.id = b.user_id JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id",
                 'order' => 's.starts_at DESC', 'alias' => 'b',
-                'list' => ['learner' => 'Learner', 'program' => 'Program', 'starts_at' => 'Session', 'status' => 'Status', 'extension_status' => 'Extension', 'waitlist_position' => 'Wait #'],
-                'search' => ['u.first_name', 'u.last_name', 'p.name'],
+                'list' => ['learner' => 'Learner', 'email' => 'Email', 'program' => 'Program', 'starts_at' => 'Session', 'status' => 'Status', 'extension_status' => 'Extension'],
+                'search' => ['u.first_name', 'u.last_name', 'u.email', 'p.name'],
                 'filter' => ['status' => ['pending', 'confirmed', 'waitlist', 'cancelled', 'attended', 'no_show'], 'extension_status' => ['requested', 'confirmed', 'declined', 'none']],
                 'fields' => fn() => [
                     ['session_id', 'select', 'Session', 'options' => self::opts("SELECT s.id, CONCAT(DATE_FORMAT(s.starts_at,'%a %d %b %H:%i'),' — ',p.name) label FROM sessions s JOIN programs p ON p.id = s.program_id WHERE s.starts_at > NOW() AND s.status='scheduled' ORDER BY s.starts_at LIMIT 300"), 'required' => true],
@@ -130,11 +130,11 @@ final class AdminController
                 ],
             ],
             'registrations' => [
-                'table' => 'event_registrations', 'label' => 'Event guests', 'singular' => 'registration', 'icon' => 'ticket', 'hidden' => true,
-                'query' => "SELECT r.*, e.title AS event, CONCAT(u.first_name,' ',u.last_name) AS guest FROM event_registrations r JOIN events e ON e.id = r.event_id JOIN users u ON u.id = r.user_id",
+                'table' => 'event_registrations', 'label' => 'Event guests', 'singular' => 'registration', 'icon' => 'ticket',
+                'query' => "SELECT r.*, e.title AS event, e.title_tr AS event_tr, CONCAT(u.first_name,' ',u.last_name) AS guest, u.email AS email, u.phone AS phone FROM event_registrations r JOIN events e ON e.id = r.event_id JOIN users u ON u.id = r.user_id",
                 'order' => 'r.created_at DESC', 'alias' => 'r',
-                'list' => ['event' => 'Event', 'guest' => 'Guest', 'status' => 'Status', 'created_at' => 'Registered'],
-                'search' => ['e.title', 'u.first_name', 'u.last_name'],
+                'list' => ['event' => 'Event', 'guest' => 'Guest', 'email' => 'Email', 'phone' => 'Phone', 'status' => 'Status', 'created_at' => 'Registered'],
+                'search' => ['e.title', 'u.first_name', 'u.last_name', 'u.email'],
                 'fields' => fn() => [['status', 'select', 'Status', 'options' => array_combine($s = ['pending', 'confirmed', 'waitlist', 'cancelled', 'attended'], $s)]],
                 'no_create' => true,
             ],
@@ -307,6 +307,13 @@ final class AdminController
         if ($id && !$row) abort(404);
         if (!$id && !empty($e['no_create'])) abort(404);
         $extra = [];
+        // Fiche evenement : qui s'est inscrit, et comment le joindre
+        if ($key === 'events' && $row) $extra['guests'] = DB::all(
+            "SELECT r.id, r.status, r.created_at, u.first_name, u.last_name, u.email, u.phone
+               FROM event_registrations r JOIN users u ON u.id = r.user_id
+              WHERE r.event_id = ?
+              ORDER BY FIELD(r.status,'confirmed','pending','attended','waitlist','no_show','cancelled'), r.created_at",
+            [$row['id']]);
         if ($key === 'sessions' && $row) $extra['roster'] = DB::all("SELECT b.*, u.first_name, u.last_name, u.cefr_level FROM bookings b JOIN users u ON u.id=b.user_id WHERE b.session_id = ? ORDER BY FIELD(b.status,'confirmed','pending','attended','no_show','waitlist','cancelled'), b.waitlist_position", [$row['id']]);
         if ($key === 'messages' && $row && !$row['is_read']) DB::update('contact_messages', ['is_read' => 1], 'id = ?', [$row['id']]);
         View::render('admin/form', ['title' => ($row ? 'Edit ' : 'New ') . $e['singular'], 'e' => $e, 'row' => $row, 'fields' => ($e['fields'])(), 'extra' => $extra], 'dashboard');

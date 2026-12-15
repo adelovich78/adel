@@ -130,9 +130,15 @@ final class SiteController
         $d = ['name' => input('name'), 'email' => mb_strtolower((string)input('email')), 'topic' => input('topic'), 'message' => input('message')];
         // Pot de miel anti-spam
         if (input('website')) redirect('/contact');
-        if (!$d['name'] || !filter_var($d['email'], FILTER_VALIDATE_EMAIL) || mb_strlen((string)$d['message']) < 5) {
+        // Chaque manque est nomme : un message « remplissez tout » laisse le
+        // visiteur chercher, et un envoi refuse sans raison est un envoi perdu.
+        $manque = [];
+        if (trim((string)$d['name']) === '') $manque[] = __('your name');
+        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) $manque[] = __('a valid email');
+        if (mb_strlen(trim((string)$d['message'])) < 2) $manque[] = __('a message');
+        if ($manque) {
             keep_old($d);
-            flash('error', __('Please fill in your name, a valid email and a message.'));
+            flash('error', __('Please fill in :fields.', ['fields' => implode(', ', $manque)]));
             redirect('/contact');
         }
         DB::insert('contact_messages', array_map(fn($v) => mb_substr((string)$v, 0, 5000), $d));

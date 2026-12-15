@@ -1177,4 +1177,12 @@ return [
     'New event registration' => 'Yeni etkinlik kaydı',
     'Request received. We have opened an account for you — check your email.' => 'Talebiniz alındı. Size bir hesap açtık — e-postanızı kontrol edin.',
     'Booking email (lessons, events; empty = contact email)' => 'Rezervasyon e-postası (dersler, etkinlikler; boş = iletişim e-postası)',
+    // Formulaire de contact : on nomme ce qui manque
+    'Please fill in :fields.' => 'Lütfen şunu doldurun: :fields.',
+    'your name' => 'adınız',
+    'a valid email' => 'geçerli bir e-posta',
+    'a message' => 'bir mesaj',
+    // Fiche evenement : liste des inscrits
+    'Guests' => 'Katılımcılar',
+    'No one has registered yet.' => 'Henüz kimse kaydolmadı.',
 ];
