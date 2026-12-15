@@ -1190,4 +1190,18 @@ return [
     'We have your message and will reply by email, usually within one working day.' => 'Mesajınızı aldık. Genellikle bir iş günü içinde e-posta ile yanıtlayacağız.',
     'Your message' => 'Mesajınız',
     'New contact message' => 'Yeni iletişim mesajı',
+
+    // Changement de statut : evenements et reservations
+    'Your place is confirmed — :title' => 'Yeriniz onaylandı — :title',
+    'Your place is confirmed. We look forward to seeing you.' => 'Yeriniz onaylandı. Sizi aramızda görmekten mutluluk duyacağız.',
+    'Your registration was cancelled — :title' => 'Kaydınız iptal edildi — :title',
+    'Your registration has been cancelled. Write to us if this is a mistake.' => 'Kaydınız iptal edildi. Bir yanlışlık varsa bize yazın.',
+    'You are on the waiting list — :title' => 'Yedek listesindesiniz — :title',
+    'Thank you for coming — :title' => 'Katıldığınız için teşekkürler — :title',
+    'Thank you for coming. We hope to see you at the next one.' => 'Katıldığınız için teşekkürler. Bir sonrakinde de görüşmek dileğiyle.',
+    'Your lesson was cancelled — XY Academy' => 'Dersiniz iptal edildi — XY Academy',
+    'Your booking has been cancelled. Write to us if this is a mistake.' => 'Rezervasyonunuz iptal edildi. Bir yanlışlık varsa bize yazın.',
+    'You are on the waiting list — XY Academy' => 'Yedek listesindesiniz — XY Academy',
+    'This time is full, so you are on the waiting list. We will write to you as soon as a place opens.' => 'Bu saat dolu, bu yüzden yedek listesindesiniz. Yer açılır açılmaz size yazacağız.',
+    'Thank you for coming — XY Academy' => 'Katıldığınız için teşekkürler — XY Academy',
 ];

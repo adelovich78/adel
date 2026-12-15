@@ -253,6 +253,66 @@ final class Mailer
      * pour le reste. Si l'adresse de reservation n'est pas renseignee, tout
      * retombe sur l'adresse de contact : aucun message ne se perd.
      */
+    /**
+     * L'academie a change le statut d'une inscription a un evenement : la
+     * personne l'apprend par e-mail, dans la langue du site.
+     */
+    public static function eventStatusChanged(int $regId): void
+    {
+        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price,
+                             u.first_name, u.last_name, u.email
+                      FROM event_registrations r
+                      JOIN events e ON e.id = r.event_id
+                      JOIN users  u ON u.id = r.user_id
+                      WHERE r.id = ?', [$regId]);
+        if (!$r || !$r['email']) return;
+
+        $titre = tf($r, 'title');
+        $quand = date('d.m.Y · H:i', strtotime((string)$r['starts_at']));
+
+        // Un statut interne ne dit rien a la personne : chacun a sa phrase.
+        [$sujet, $phrase] = match ((string)$r['status']) {
+            'confirmed' => [__('Your place is confirmed — :title', ['title' => $titre]),
+                            __('Your place is confirmed. We look forward to seeing you.')],
+            'cancelled' => [__('Your registration was cancelled — :title', ['title' => $titre]),
+                            __('Your registration has been cancelled. Write to us if this is a mistake.')],
+            'waitlist'  => [__('You are on the waiting list — :title', ['title' => $titre]),
+                            __('The event is full, so you are on the waiting list. We will write to you as soon as a place opens.')],
+            'attended'  => [__('Thank you for coming — :title', ['title' => $titre]),
+                            __('Thank you for coming. We hope to see you at the next one.')],
+            default     => [__('Your place — :title', ['title' => $titre]),
+                            __('Your place is reserved, pending our confirmation. We will write to you shortly.')],
+        };
+
+        $detail = '<p>' . e(__('Event')) . ': <b>' . e($titre) . '</b><br>'
+            . e(__('Date')) . ': <b>' . e($quand) . '</b>'
+            . ($r['location'] ? '<br>' . e(__('Where')) . ': <b>' . e((string)$r['location']) . '</b>' : '') . '</p>';
+
+        self::send((string)$r['email'], $sujet,
+            '<p>' . e(__('Hello :name,', ['name' => trim($r['first_name'] . ' ' . $r['last_name'])])) . '</p>'
+            . '<p>' . e($phrase) . '</p>' . $detail
+            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>');
+    }
+
+    /** Statut d'une reservation change par l'academie : la personne en est informee. */
+    public static function bookingStatusChanged(int $bookingId): void
+    {
+        $b = self::bookingRow($bookingId);
+        if (!$b || empty($b['learner_email'])) return;
+
+        [$sujet, $phrase] = match ((string)$b['status']) {
+            'confirmed' => [__('Your lesson is confirmed — XY Academy'), __('Your lesson is confirmed. Here are the details:')],
+            'cancelled' => [__('Your lesson was cancelled — XY Academy'), __('Your booking has been cancelled. Write to us if this is a mistake.')],
+            'waitlist'  => [__('You are on the waiting list — XY Academy'), __('This time is full, so you are on the waiting list. We will write to you as soon as a place opens.')],
+            'attended'  => [__('Thank you for coming — XY Academy'), __('Thank you for coming. We hope to see you at the next one.')],
+            default     => [__('Your lesson request — XY Academy'), __('We have received your request. It is pending confirmation — we will reply by email with the times we can offer you.')],
+        };
+
+        self::send((string)$b['learner_email'], $sujet,
+            '<p>' . e(__('Hi :name,', ['name' => $b['guest_name'] ?: ''])) . '</p>'
+            . '<p>' . e($phrase) . '</p>' . self::lessonBlock($b), 'booking');
+    }
+
     private static function notifyAdmin(string $subject, string $html, string $box = 'info'): void
     {
         $to = self::adminBox($box);

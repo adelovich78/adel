@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{DB, View, Auth, Booking, Payment};
+use App\Core\{DB, View, Auth, Booking, Payment, Mailer};
 
 final class AdminController
 {
@@ -100,7 +100,7 @@ final class AdminController
             ],
             'bookings' => [
                 'table' => 'bookings', 'label' => 'Bookings', 'singular' => 'booking', 'icon' => 'ticket',
-                'query' => "SELECT b.*, CONCAT(u.first_name,' ',u.last_name) AS learner, u.email AS email, p.name AS program, s.starts_at FROM bookings b JOIN users u ON u.id = b.user_id JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id",
+                'query' => "SELECT b.*, CONCAT(u.first_name,' ',u.last_name) AS learner, u.email AS email, p.name AS program, s.starts_at FROM bookings b LEFT JOIN users u ON u.id = b.user_id JOIN sessions s ON s.id = b.session_id JOIN programs p ON p.id = s.program_id",
                 'order' => 's.starts_at DESC', 'alias' => 'b',
                 'list' => ['learner' => 'Learner', 'email' => 'Email', 'program' => 'Program', 'starts_at' => 'Session', 'status' => 'Status', 'extension_status' => 'Extension'],
                 'search' => ['u.first_name', 'u.last_name', 'u.email', 'p.name'],
@@ -131,7 +131,7 @@ final class AdminController
             ],
             'registrations' => [
                 'table' => 'event_registrations', 'label' => 'Event guests', 'singular' => 'registration', 'icon' => 'ticket',
-                'query' => "SELECT r.*, e.title AS event, e.title_tr AS event_tr, CONCAT(u.first_name,' ',u.last_name) AS guest, u.email AS email, u.phone AS phone FROM event_registrations r JOIN events e ON e.id = r.event_id JOIN users u ON u.id = r.user_id",
+                'query' => "SELECT r.*, e.title AS event, e.title_tr AS event_tr, CONCAT(u.first_name,' ',u.last_name) AS guest, u.email AS email, u.phone AS phone FROM event_registrations r JOIN events e ON e.id = r.event_id LEFT JOIN users u ON u.id = r.user_id",
                 'order' => 'r.created_at DESC', 'alias' => 'r',
                 'list' => ['event' => 'Event', 'guest' => 'Guest', 'email' => 'Email', 'phone' => 'Phone', 'status' => 'Status', 'created_at' => 'Registered'],
                 'search' => ['e.title', 'u.first_name', 'u.last_name', 'u.email'],
@@ -381,8 +381,19 @@ final class AdminController
             if ($key === 'users' && !empty($data['email']) && DB::val('SELECT id FROM users WHERE email = ? AND id <> ?', [$data['email'], $id])) throw new \DomainException('Email already used.');
             if ($key === 'users' && $id === (int)Auth::id() && ($data['role'] ?? 'admin') !== 'admin') throw new \DomainException('You cannot remove your own admin role.');
 
+            // Statut avant enregistrement : s'il change, la personne doit l'apprendre
+            $statutAvant = null;
+            if ($id && array_key_exists('status', $data) && in_array($key, ['registrations', 'bookings'], true)) {
+                $statutAvant = (string)DB::val("SELECT status FROM {$e['table']} WHERE id = ?", [$id]);
+            }
+
             if ($id) DB::update($e['table'], $data, 'id = ?', [$id]);
             else $id = DB::insert($e['table'], $data);
+
+            if ($statutAvant !== null && $statutAvant !== (string)$data['status']) {
+                if ($key === 'registrations') Mailer::eventStatusChanged($id);
+                else Mailer::bookingStatusChanged($id);
+            }
             // Si la capacité augmente, la liste d'attente avance
             if ($key === 'sessions') Booking::promoteWaitlist($id);
             flash('success', ucfirst($e['singular']) . ' saved.');
@@ -436,6 +447,10 @@ final class AdminController
                         DB::update('bookings', ['status' => $status, 'waitlist_position' => null], 'id = ?', [$b['id']]);
                     });
                 } else DB::update('bookings', ['status' => $status], 'id = ?', [$b['id']]);
+            }
+            // Le statut a bouge : on previent l'eleve
+            if ((string)DB::val('SELECT status FROM bookings WHERE id = ?', [(int)$id]) !== (string)$b['status']) {
+                Mailer::bookingStatusChanged((int)$id);
             }
             flash('success', 'Booking updated.');
         } catch (\DomainException $ex) {
