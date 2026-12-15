@@ -1176,4 +1176,5 @@ return [
     'this link is valid for 7 days.' => 'bu bağlantı 7 gün geçerlidir.',
     'New event registration' => 'Yeni etkinlik kaydı',
     'Request received. We have opened an account for you — check your email.' => 'Talebiniz alındı. Size bir hesap açtık — e-postanızı kontrol edin.',
+    'Booking email (lessons, events; empty = contact email)' => 'Rezervasyon e-postası (dersler, etkinlikler; boş = iletişim e-postası)',
 ];

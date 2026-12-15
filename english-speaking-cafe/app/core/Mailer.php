@@ -101,7 +101,7 @@ final class Mailer
             '<p>' . e(__('Hello :name,', ['name' => $b['guest_name'] ?: ''])) . '</p><p>' . e($intro) . '</p>'
             . self::lessonBlock($b)
             . '<p style="font-size:13px;color:#5E6E80">' . e(__('This email is a receipt, not a confirmation.')) . '</p>');
-        self::notifyAdmin(__('New lesson request'), '<p>' . e($b['guest_name'] . ' — ' . $b['learner_email'] . ' — ' . $b['guest_phone']) . '</p>' . self::lessonBlock($b));
+        self::notifyAdmin(__('New lesson request'), '<p>' . e($b['guest_name'] . ' — ' . $b['learner_email'] . ' — ' . $b['guest_phone']) . '</p>' . self::lessonBlock($b), 'booking');
     }
 
     /** Confirmation écrite envoyée par l'académie */
@@ -127,7 +127,7 @@ final class Mailer
         self::send((string)$r['email'], __('Your lesson request — XY Academy'),
             '<p>' . e(__('Hello :name,', ['name' => $r['name']])) . '</p>'
             . '<p>' . e(__('We have received your request. It is pending confirmation — we will reply by email with the times we can offer you.')) . '</p>' . $detail);
-        self::notifyAdmin(__('New lesson request'), '<p>' . e($r['name'] . ' — ' . $r['email'] . ' — ' . $r['phone']) . '</p>' . $detail . '<p>' . nl2br(e((string)$r['message'])) . '</p>');
+        self::notifyAdmin(__('New lesson request'), '<p>' . e($r['name'] . ' — ' . $r['email'] . ' — ' . $r['phone']) . '</p>' . $detail . '<p>' . nl2br(e((string)$r['message'])) . '</p>', 'booking');
     }
 
     /** Demande de devis : accusé de réception au demandeur, détail complet à l'académie. */
@@ -217,13 +217,27 @@ final class Mailer
 
         self::notifyAdmin(__('New event registration'),
             '<p><b>' . e($name) . '</b> — ' . e((string)$r['email']) . '</p>' . $detail
-            . '<p>' . e(__('Status')) . ': <b>' . e($r['status']) . '</b></p>');
+            . '<p>' . e(__('Status')) . ': <b>' . e($r['status']) . '</b></p>', 'booking');
     }
 
-    private static function notifyAdmin(string $subject, string $html): void
+    /**
+     * Alerte interne. $box choisit la boite : « booking » pour les reservations
+     * (cours, creneaux, prolongations, inscriptions aux evenements), « info »
+     * pour le reste. Si l'adresse de reservation n'est pas renseignee, tout
+     * retombe sur l'adresse de contact : aucun message ne se perd.
+     */
+    private static function notifyAdmin(string $subject, string $html, string $box = 'info'): void
     {
-        $to = (string)setting('contact_email', (string)config('mail.from', ''));
+        $to = self::adminBox($box);
         if ($to) self::send($to, $subject, $html);
+    }
+
+    /** Adresse interne a prevenir pour ce type de message. */
+    public static function adminBox(string $box = 'info'): string
+    {
+        $contact = (string)setting('contact_email', (string)config('mail.from', ''));
+        if ($box !== 'booking') return $contact;
+        return trim((string)setting('booking_email', '')) ?: $contact;
     }
 
     public static function notifyPromotion(int $bookingId): void
@@ -256,6 +270,6 @@ final class Mailer
         self::send((string)$b['learner_email'], __('Extension requested — XY Academy'),
             '<p>' . e(__('We have received your extension request. We will confirm the new session with you by email.')) . '</p>' . self::lessonBlock($b));
         self::notifyAdmin(__('Extension requested'),
-            '<p><b>' . e((string)$b['guest_name']) . '</b> — ' . e((string)$b['learner_email']) . '</p>' . self::lessonBlock($b));
+            '<p><b>' . e((string)$b['guest_name']) . '</b> — ' . e((string)$b['learner_email']) . '</p>' . self::lessonBlock($b), 'booking');
     }
 }
