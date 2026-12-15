@@ -21,8 +21,16 @@ return [
         'charset' => 'utf8mb4',
     ],
     'mail' => [
-        'from' => 'hello@mondomaine.com',
+        'from' => 'info@mondomaine.com',       // doit etre une boite reelle du domaine
         'from_name' => 'XY Academy Speaking Café',
+        // SMTP authentifie : a renseigner des que l'hebergeur bloque mail(),
+        // ce qui est le cas sur la plupart des mutualises. Sans ces cles,
+        // l'envoi repasse par mail().
+        'smtp_host' => '',                     // ex. mail.mondomaine.com
+        'smtp_port' => 465,                    // 465 = SSL, 587 = STARTTLS
+        'smtp_secure' => 'ssl',                // 'ssl', 'tls' ou '' (sans chiffrement)
+        'smtp_user' => '',                     // ex. info@mondomaine.com
+        'smtp_pass' => '',                     // mot de passe de cette boite
     ],
     'stripe' => [
         'secret_key' => '',          // sk_live_... (Stripe > Developers > API keys)

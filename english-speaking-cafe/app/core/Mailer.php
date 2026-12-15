@@ -6,6 +6,10 @@ namespace App\Core;
 
 final class Mailer
 {
+    /** Derniere erreur d'envoi et dialogue serveur : lus par l'outil de diagnostic. */
+    public static string $lastError = '';
+    public static string $lastTranscript = '';
+
     public static function send(string $to, string $subject, string $html): bool
     {
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
@@ -20,8 +24,28 @@ final class Mailer
         $body = '<div style="font-family:Arial,sans-serif;background:#f7f3ea;padding:32px"><div style="max-width:560px;margin:auto;background:#fff;border-radius:16px;padding:32px;color:#1f1a17">'
             . '<p style="font-family:Georgia,serif;font-size:22px;color:#0f4a37;margin:0 0 16px"><b>XY Academy</b> · Speaking Café</p>'
             . $html . '<p style="color:#8a7f72;font-size:12px;margin-top:32px">XY Academy</p></div></div>';
+
+        // SMTP authentifie des qu'il est configure : sur mutualise, mail() est
+        // souvent desactivee ou ses messages sont jetes sans avertissement.
+        $cfg = (array)config('mail', []);
+        if (!empty($cfg['smtp_host'])) {
+            $smtp = new Smtp();
+            try {
+                $smtp->send($cfg, $from, $name, $to, $subject, $body);
+                log_line('mail.log', "SENT $to — $subject (smtp)");
+                return true;
+            } catch (\Throwable $e) {
+                // Conserve pour le diagnostic : le dialogue avec le serveur dit
+                // precisement ou l'envoi a ete refuse.
+                self::$lastError = $e->getMessage();
+                self::$lastTranscript = $smtp->transcript();
+                log_line('mail.log', "FAIL $to — $subject (smtp : " . $e->getMessage() . ')');
+                return false;
+            }
+        }
+
         $ok = @mail($to, mb_encode_mimeheader($subject), $body, implode("\r\n", $headers));
-        log_line('mail.log', ($ok ? 'SENT ' : 'FAIL ') . "$to — $subject");
+        log_line('mail.log', ($ok ? 'SENT ' : 'FAIL ') . "$to — $subject" . ($ok ? '' : ' (mail() refuse)'));
         return $ok;
     }
 
