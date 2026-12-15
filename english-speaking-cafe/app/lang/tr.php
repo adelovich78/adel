@@ -1176,7 +1176,6 @@ return [
     'this link is valid for 7 days.' => 'bu bağlantı 7 gün geçerlidir.',
     'New event registration' => 'Yeni etkinlik kaydı',
     'Request received. We have opened an account for you — check your email.' => 'Talebiniz alındı. Size bir hesap açtık — e-postanızı kontrol edin.',
-    'Booking email (lessons, events; empty = contact email)' => 'Rezervasyon e-postası (dersler, etkinlikler; boş = iletişim e-postası)',
     // Formulaire de contact : on nomme ce qui manque
     'Please fill in :fields.' => 'Lütfen şunu doldurun: :fields.',
     'your name' => 'adınız',
@@ -1204,4 +1203,9 @@ return [
     'You are on the waiting list — XY Academy' => 'Yedek listesindesiniz — XY Academy',
     'This time is full, so you are on the waiting list. We will write to you as soon as a place opens.' => 'Bu saat dolu, bu yüzden yedek listesindesiniz. Yer açılır açılmaz size yazacağız.',
     'Thank you for coming — XY Academy' => 'Katıldığınız için teşekkürler — XY Academy',
+
+    // Sujets du formulaire de contact portes vers la bonne liste
+    'Lesson request' => 'Ders talebi',
+    'Thank you! Your place is requested — we will confirm it by email.' => 'Teşekkürler! Yeriniz talep edildi — e-posta ile onaylayacağız.',
+    'Thank you! We have your lesson request and will reply with the times we can offer.' => 'Teşekkürler! Ders talebinizi aldık, size sunabileceğimiz saatlerle yanıt vereceğiz.',
 ];

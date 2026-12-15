@@ -143,9 +143,38 @@ final class SiteController
         }
         $d = array_map(fn($v) => mb_substr((string)$v, 0, 5000), $d);
         DB::insert('contact_messages', $d);
-        Mailer::contactMessage($d);
+
+        // Le sujet choisi dit ce que la personne attend. On la porte donc sur la
+        // bonne liste de l'administration, et pas seulement dans la boite aux
+        // messages, ou sa demande dormait au milieu des questions generales.
+        $vers = '';
+        if ($d['topic'] === 'Speaking events') {
+            // Une place a l'evenement, pas un renseignement.
+            if ($regId = Booking::joinNextEvent((string)$d['name'], (string)$d['email'])) {
+                Mailer::eventRegistered($regId, null);
+                $vers = 'event';
+            }
+        } elseif (in_array($d['topic'], ['Lesson request', 'Booking a lesson'], true)) {
+            // Une demande de cours : elle rejoint les demandes a planifier.
+            $reqId = Booking::requestOpen([
+                'program_id' => null, 'name' => (string)$d['name'], 'email' => (string)$d['email'],
+                'phone' => null, 'format' => 'online', 'preferred' => null,
+                'message' => (string)$d['message'], 'transport' => 0, 'school' => null, 'coupon' => null,
+            ]);
+            if ($reqId) { Mailer::lessonRequested($reqId); $vers = 'lesson'; }
+        }
+
+        // Un seul accuse de reception : celui du flux emprunte. L'accuse general
+        // ne part que si rien de plus precis n'a ete envoye, sans quoi la
+        // personne recevrait deux fois le meme message.
+        if ($vers === '') Mailer::contactMessage($d);
+
         clear_old();
-        flash('success', __('Thank you! We will get back to you as soon as possible.'));
+        flash('success', match ($vers) {
+            'event'  => __('Thank you! Your place is requested — we will confirm it by email.'),
+            'lesson' => __('Thank you! We have your lesson request and will reply with the times we can offer.'),
+            default  => __('Thank you! We will get back to you as soon as possible.'),
+        });
         redirect('/contact');
     }
 

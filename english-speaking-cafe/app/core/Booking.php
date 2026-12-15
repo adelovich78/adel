@@ -219,6 +219,41 @@ final class Booking
         ]);
     }
 
+    /**
+     * Inscrit une personne au prochain événement publié.
+     *
+     * Sert aux demandes qui n'arrivent pas par la page des événements : le
+     * formulaire de contact, sujet « Speaking events ». Sans cela la demande
+     * reste dans la boîte aux messages et le nom n'apparaît jamais dans la
+     * liste des participants.
+     *
+     * Rend l'identifiant de l'inscription, ou 0 si aucun événement n'est
+     * ouvert, s'il est complet, ou si la personne y est déjà inscrite.
+     */
+    public static function joinNextEvent(string $name, string $email): int
+    {
+        $email = mb_strtolower(trim($email));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || trim($name) === '') return 0;
+
+        return (int)DB::tx(static function () use ($name, $email): int {
+            $e = DB::one("SELECT id, capacity FROM events
+                           WHERE is_published = 1 AND starts_at > NOW()
+                        ORDER BY starts_at ASC LIMIT 1 FOR UPDATE");
+            if (!$e) return 0;
+
+            $userId = self::learnerFor($name, $email);
+            $ex = DB::one('SELECT id, status FROM event_registrations WHERE event_id = ? AND user_id = ?', [$e['id'], $userId]);
+            if ($ex && $ex['status'] !== 'cancelled') return 0;
+
+            $taken = (int)DB::val("SELECT COUNT(*) FROM event_registrations
+                                    WHERE event_id = ? AND status IN ('pending','confirmed','attended')", [$e['id']]);
+            $status = $taken >= (int)$e['capacity'] ? 'waitlist' : 'pending';
+
+            if ($ex) { DB::update('event_registrations', ['status' => $status], 'id = ?', [$ex['id']]); return (int)$ex['id']; }
+            return (int)DB::insert('event_registrations', ['event_id' => $e['id'], 'user_id' => $userId, 'status' => $status]);
+        });
+    }
+
     /** Annule une réservation et promeut la liste d'attente */
     public static function cancel(int $bookingId, bool $force = false): void
     {

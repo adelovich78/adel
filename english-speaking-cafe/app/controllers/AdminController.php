@@ -490,7 +490,6 @@ final class AdminController
     public const SETTINGS = [
         'currency' => ['Currency (ISO)', 'EUR'],
         'contact_email' => ['Contact email', ''],
-        'booking_email' => ['Booking email (lessons, events; empty = contact email)', ''],
         'phone' => ['Phone', ''],
         'address' => ['Address', ''],
         'opening_hours' => ['Opening hours (optional)', ''],
