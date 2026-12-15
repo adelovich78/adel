@@ -202,6 +202,64 @@ final class Mailer
      * $setupToken, quand il est fourni, ouvre le lien de creation de mot de passe
      * du compte qui vient d'etre cree pour elle.
      */
+    /**
+     * Pied de page des courriers d'evenement : le lien qui libere la place.
+     *
+     * Il est dans chaque message, pas seulement le premier : quelqu'un qui
+     * decide la veille au soir de ne pas venir cherche le dernier e-mail recu,
+     * pas celui d'il y a trois semaines. Le jeton tient lieu de mot de passe,
+     * il n'ouvre que cette inscription.
+     */
+    private static function cancelFooter(int $regId): string
+    {
+        $url = Reminders::cancelUrl($regId);
+        return '<hr style="border:none;border-top:1px solid #E6E0D4;margin:22px 0">'
+            . '<p style="font-size:13px;color:#5E6E80">' . e(__('Cannot make it?')) . ' '
+            . '<a href="' . e($url) . '">' . e(__('Cancel my place and stop these reminders')) . '</a>.</p>';
+    }
+
+    /**
+     * Rappel avant l'evenement : la veille, puis deux heures, une heure et dix
+     * minutes avant. Rend vrai si le message est parti, pour que le cron sache
+     * s'il doit reessayer.
+     */
+    public static function eventReminder(int $regId, string $kind): bool
+    {
+        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price,
+                             u.first_name, u.last_name, u.email
+                      FROM event_registrations r
+                      JOIN events e ON e.id = r.event_id
+                      JOIN users  u ON u.id = r.user_id
+                      WHERE r.id = ?', [$regId]);
+        if (!$r || !$r['email']) return false;
+
+        $name  = trim($r['first_name'] . ' ' . $r['last_name']);
+        $title = tf($r, 'title');
+        $when  = date('d.m.Y · H:i', strtotime((string)$r['starts_at']));
+
+        [$sujet, $phrase] = match ($kind) {
+            '24h' => [__('Tomorrow: :title', ['title' => $title]),
+                      __('Your event is tomorrow. Here are the details one more time.')],
+            '2h'  => [__('In two hours: :title', ['title' => $title]),
+                      __('Your event starts in two hours.')],
+            '1h'  => [__('In one hour: :title', ['title' => $title]),
+                      __('Your event starts in one hour.')],
+            default => [__('In ten minutes: :title', ['title' => $title]),
+                        __('Your event starts in ten minutes. See you shortly!')],
+        };
+
+        $detail = '<p>' . e(__('Event')) . ': <b>' . e($title) . '</b><br>'
+            . e(__('Date')) . ': <b>' . e($when) . '</b>'
+            . ($r['location'] ? '<br>' . e(__('Where')) . ': <b>' . e((string)$r['location']) . '</b>' : '')
+            . '</p>';
+
+        return self::send((string)$r['email'], $sujet,
+            '<p>' . e(__('Hello :name,', ['name' => $name])) . '</p>'
+            . '<p>' . e($phrase) . '</p>'
+            . $detail
+            . self::cancelFooter($regId));
+    }
+
     public static function eventRegistered(int $regId, ?string $setupToken = null): void
     {
         $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price,
@@ -240,7 +298,8 @@ final class Mailer
             . '<p>' . e($lead) . '</p>'
             . $detail
             . $account
-            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>');
+            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>'
+            . self::cancelFooter($regId));
 
         self::notifyAdmin(__('New event registration'),
             '<p><b>' . e($name) . '</b> — ' . e((string)$r['email']) . '</p>' . $detail
@@ -282,10 +341,16 @@ final class Mailer
             . e(__('Date')) . ': <b>' . e($quand) . '</b>'
             . ($r['location'] ? '<br>' . e(__('Where')) . ': <b>' . e((string)$r['location']) . '</b>' : '') . '</p>';
 
+        // Le lien d'annulation n'a plus de sens sur une place deja annulee
+        // ni sur un evenement passe.
+        $pied = in_array((string)$r['status'], ['pending', 'confirmed', 'waitlist'], true)
+            ? self::cancelFooter($regId) : '';
+
         self::send((string)$r['email'], $sujet,
             '<p>' . e(__('Hello :name,', ['name' => trim($r['first_name'] . ' ' . $r['last_name'])])) . '</p>'
             . '<p>' . e($phrase) . '</p>' . $detail
-            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>');
+            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>'
+            . $pied);
     }
 
     /** Statut d'une reservation change par l'academie : la personne en est informee. */

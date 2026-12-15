@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{DB, View, Auth, Booking, Mailer};
+use App\Core\{DB, View, Auth, Booking, Mailer, Reminders};
 
 final class BookingController
 {
@@ -159,6 +159,51 @@ final class BookingController
     }
 
     /** Demande de place à un événement confirmé (sans paiement en ligne) */
+    /**
+     * Page d'annulation ouverte par le lien des e-mails.
+     *
+     * Elle ne fait qu'afficher : un logiciel de messagerie qui pre-charge les
+     * liens d'un message annulerait la place sans que personne n'ait clique.
+     * C'est le bouton de cette page, en POST, qui libere le siege.
+     */
+    public function cancelEvent(string $token): void
+    {
+        $r = self::eventByToken($token);
+        if (!$r) abort(404, __('This registration was not found.'));
+        View::render('booking/event-cancel', ['title' => __('Cancel my place'), 'r' => $r, 'token' => $token]);
+    }
+
+    /** Libere la place et coupe les rappels. */
+    public function cancelEventConfirm(string $token): void
+    {
+        $r = self::eventByToken($token);
+        if (!$r) abort(404, __('This registration was not found.'));
+
+        if ($r['status'] !== 'cancelled') {
+            DB::update('event_registrations', ['status' => 'cancelled'], 'id = ?', [$r['id']]);
+            // Les rappels restants n'ont plus lieu d'etre : on les note comme
+            // faits pour que le cron ne les envoie pas malgre l'annulation.
+            foreach (array_keys(Reminders::STEPS) as $kind) {
+                DB::q('INSERT IGNORE INTO event_reminders (registration_id, kind) VALUES (?, ?)', [$r['id'], $kind]);
+            }
+            Mailer::eventStatusChanged((int)$r['id']);
+        }
+        flash('success', __('Your place is cancelled. Thank you for letting us know.'));
+        redirect('/events');
+    }
+
+    /** Inscription designee par un jeton d'annulation. */
+    private static function eventByToken(string $token): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/', $token)) return null;
+        return DB::one('SELECT r.id, r.status, e.title, e.title_tr, e.starts_at, e.location,
+                               u.first_name, u.last_name, u.email
+                          FROM event_registrations r
+                          JOIN events e ON e.id = r.event_id
+                          JOIN users  u ON u.id = r.user_id
+                         WHERE r.cancel_token = ?', [$token]);
+    }
+
     public function registerEvent(string $id): void
     {
         $u = Auth::user();

@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 28;
+    public const VERSION = 29;
 
     public static function run(): void
     {
@@ -42,6 +42,7 @@ final class Migrator
         if ($v < 26) self::v26();
         if ($v < 27) self::v27();
         if ($v < 28) self::v28();
+        if ($v < 29) self::v29();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -822,5 +823,41 @@ final class Migrator
     {
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('event_popup', '1', 'Next event popup')
                ON DUPLICATE KEY UPDATE `key` = `key`");
+    }
+
+    /**
+     * v29 — Rappels avant un événement, et lien d'annulation.
+     *
+     * Le jeton d'annulation vit sur l'inscription : il ouvre une page qui
+     * libère la place sans mot de passe, depuis n'importe quel e-mail reçu.
+     * La table des rappels note ce qui est déjà parti, pour qu'un cron qui
+     * repasse — ou deux qui se croisent — n'envoie jamais deux fois le même.
+     */
+    private static function v29(): void
+    {
+        self::addColumn('event_registrations', 'cancel_token', 'VARCHAR(64) NULL');
+        $idx = DB::val("SELECT COUNT(*) FROM information_schema.STATISTICS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'event_registrations'
+                           AND INDEX_NAME = 'idx_cancel_token'");
+        if (!$idx) DB::pdo()->exec('ALTER TABLE event_registrations ADD UNIQUE KEY idx_cancel_token (cancel_token)');
+
+        // Les inscriptions deja prises recoivent leur jeton : sans lui, leurs
+        // rappels partiraient sans lien pour se desinscrire.
+        foreach (DB::all('SELECT id FROM event_registrations WHERE cancel_token IS NULL') as $r) {
+            DB::update('event_registrations', ['cancel_token' => bin2hex(random_bytes(16))], 'id = ?', [$r['id']]);
+        }
+
+        DB::q("CREATE TABLE IF NOT EXISTS event_reminders (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            registration_id INT UNSIGNED NOT NULL,
+            kind VARCHAR(8) NOT NULL,
+            sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY idx_once (registration_id, kind)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        // Cle du cron : elle protege l'adresse qui declenche les rappels.
+        DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('cron_key', ?, 'Reminder cron key')
+               ON DUPLICATE KEY UPDATE `key` = `key`", [bin2hex(random_bytes(12))]);
     }
 }

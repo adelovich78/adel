@@ -65,6 +65,9 @@ $r->get('/lesson/{token}', [Book::class, 'lesson']);
 $r->post('/lesson/{token}/extend', [Book::class, 'extend']);
 $r->post('/bookings/{id}/cancel', [Book::class, 'cancel']);
 $r->post('/events/{id}/register', [Book::class, 'registerEvent']);
+// Lien d'annulation des e-mails : la page affiche, le bouton libere la place
+$r->get('/events/cancel/{token}', [Book::class, 'cancelEvent']);
+$r->post('/events/cancel/{token}', [Book::class, 'cancelEventConfirm']);
 
 // --- Tableaux de bord
 $r->get('/dashboard', [Dash::class, 'index']);
@@ -95,6 +98,19 @@ $r->get('/api/v1/programs', [Api::class, 'programs']);
 $r->get('/api/v1/teachers', [Api::class, 'teachers']);
 $r->get('/api/v1/sessions', [Api::class, 'sessions']);
 $r->get('/api/v1/events', [Api::class, 'events']);
+
+// --- Declencheur de secours des taches minutees, si le cron en ligne de
+//     commande n'est pas disponible. L'adresse ne peut pas commencer par
+//     /cron : ce dossier existe vraiment et Apache le servirait directement.
+$r->get('/tasks/{key}', function (string $key) {
+    $attendue = (string)setting('cron_key', '');
+    if ($attendue === '' || !hash_equals($attendue, $key)) abort(404, 'Not found');
+    \App\Core\Migrator::run();
+    $bilan = \App\Core\Reminders::run();
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "envoyes: {$bilan['sent']}\ndepasses: {$bilan['skipped']}\n", implode("\n", $bilan['lines']), "\n";
+    exit;
+});
 $r->get('/api/v1/books', [Api::class, 'books']);
 $r->post('/api/v1/auth/token', [Api::class, 'token']);
 $r->get('/api/v1/me', [Api::class, 'me']);

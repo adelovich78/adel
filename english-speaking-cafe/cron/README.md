@@ -24,6 +24,23 @@ Extension requests appear in **Bookings**, column *Extension*. Filter on
 **Confirmed** or **Not possible**. The extra lesson is invoiced directly by the
 academy: there is no online payment on the website.
 
+### Event reminders
+
+The same scheduled task also emails everyone registered for an event, **24 h,
+2 h, 1 h and 10 minutes before it starts**. Nothing to configure: it works as
+soon as the job above runs every 5 minutes.
+
+Each of those emails — and the first confirmation too — carries a link that
+cancels the place and stops the reminders. The seat is freed straight away and
+the registration shows as *cancelled* in **Event guests**.
+
+Someone who registers at the last minute only gets the reminders still ahead of
+them, never the ones already past.
+
+If the cPanel cron job cannot be set up, open **/tasks/KEY** instead, where KEY
+is the *Reminder key* in Admin → Settings. Any uptime monitor can call it every
+5 minutes.
+
 ## 2. End-of-year campaign: discount code + welcome popup
 
 Everything is ready but **switched off**, waiting for you to confirm the
