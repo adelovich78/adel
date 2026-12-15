@@ -28,7 +28,7 @@ $me     = Auth::user();
 // La fenêtre se réaffiche si l'événement change, pas à chaque visite.
 $evKey  = 'xy-event-' . (int)$ev['id'] . '-' . substr(md5((string)$ev['starts_at']), 0, 6);
 ?>
-<div class="promo_overlay" data-promo data-promo-key="<?= e($evKey) ?>" hidden>
+<div class="promo_overlay" data-promo data-promo-scope="session" data-promo-key="<?= e($evKey) ?>" hidden>
   <div class="promo_backdrop" data-promo-close></div>
   <div class="promo_card" role="dialog" aria-modal="true" aria-labelledby="event-popup-title">
     <button type="button" class="promo_close" data-promo-close aria-label="<?= t('Close') ?>"><?= icon('x') ?></button>

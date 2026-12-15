@@ -454,14 +454,19 @@
   var box = document.querySelector('[data-promo]');
   if (!box) return;
   var key = box.dataset.promoKey;
+  // L'annonce d'un événement revient à chaque visite (data-promo-scope="session") :
+  // c'est une date qui approche, pas une promotion qu'on voit une fois pour toutes.
+  // Fermée, elle ne revient pas tant que l'onglet reste ouvert.
+  var store;
+  try { store = box.dataset.promoScope === 'session' ? sessionStorage : localStorage; } catch (e) {}
   var seen = false;
-  try { seen = localStorage.getItem(key) === '1'; } catch (e) {}
+  try { seen = store && store.getItem(key) === '1'; } catch (e) {}
   if (seen) return;
 
   function close() {
     box.hidden = true;
     document.documentElement.style.overflow = '';
-    try { localStorage.setItem(key, '1'); } catch (e) {}
+    try { if (store) store.setItem(key, '1'); } catch (e) {}
   }
 
   setTimeout(function () {
