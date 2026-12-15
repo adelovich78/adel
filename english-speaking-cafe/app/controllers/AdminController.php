@@ -484,6 +484,7 @@ final class AdminController
         'online_duration_to' => ['Online lesson — minutes (maximum)', '50'],
         'extension_notice_min' => ['Extension reminder — minutes before the end (0 = off)', '10'],
         'hero_tagline' => ['Hero tagline', 'Speak English with confidence.'],
+        'event_popup' => ['Next event popup: show it (1 = yes, 0 = no)', '1'],
         'promo_enabled' => ['Welcome popup: show it (1 = yes, 0 = no)', '0'],
         'promo_title' => ['Welcome popup: title (English)', ''],
         'promo_title_tr' => ['Welcome popup: title (Turkish)', ''],

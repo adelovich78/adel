@@ -169,7 +169,7 @@ final class BookingController
             redirect('/contact?topic=Speaking events');
         }
         try {
-            DB::tx(function () use ($id, $name, $email) {
+            [$userId, $regId] = DB::tx(function () use ($id, $name, $email) {
                 $e = DB::one('SELECT * FROM events WHERE id = ? AND is_published = 1 FOR UPDATE', [(int)$id]);
                 if (!$e || strtotime($e['starts_at']) < time()) throw new \DomainException(__('This event is not available.'));
                 $userId = Booking::learnerFor($name, $email);
@@ -177,10 +177,32 @@ final class BookingController
                 if ($ex && $ex['status'] !== 'cancelled') throw new \DomainException(__('You already have a request for this event.'));
                 $taken = (int)DB::val("SELECT COUNT(*) FROM event_registrations WHERE event_id = ? AND status IN ('pending','confirmed','attended')", [$e['id']]);
                 $status = $taken >= (int)$e['capacity'] ? 'waitlist' : 'pending';
-                if ($ex) DB::update('event_registrations', ['status' => $status], 'id = ?', [$ex['id']]);
-                else DB::insert('event_registrations', ['event_id' => $e['id'], 'user_id' => $userId, 'status' => $status]);
+                if ($ex) { DB::update('event_registrations', ['status' => $status], 'id = ?', [$ex['id']]); $regId = (int)$ex['id']; }
+                else $regId = DB::insert('event_registrations', ['event_id' => $e['id'], 'user_id' => $userId, 'status' => $status]);
+                return [$userId, $regId];
             });
-            flash('success', __('Request received. We will confirm your place by email.'));
+
+            // Compte ouvert dans la foulee : la personne repart connectee et n'a plus
+            // rien a ressaisir sur les pages Dersler / Etkinlikler. On ne connecte que
+            // les comptes sans mot de passe, ceux que nous venons de creer : sinon il
+            // suffirait de taper l'adresse d'autrui pour entrer chez lui.
+            $setupToken = null;
+            if (!$u) {
+                $acc = DB::one('SELECT id, password_hash, is_active FROM users WHERE id = ?', [$userId]);
+                if ($acc && !$acc['password_hash'] && (int)$acc['is_active'] === 1) {
+                    $setupToken = bin2hex(random_bytes(24));
+                    DB::update('users', [
+                        'reset_token'   => hash('sha256', $setupToken),
+                        'reset_expires' => date('Y-m-d H:i:s', time() + 7 * 86400),
+                    ], 'id = ?', [$userId]);
+                    Auth::login((int)$userId);
+                }
+            }
+
+            Mailer::eventRegistered($regId, $setupToken);
+            flash('success', $setupToken
+                ? __('Request received. We have opened an account for you — check your email.')
+                : __('Request received. We will confirm your place by email.'));
         } catch (\DomainException $ex) {
             flash('error', $ex->getMessage());
         }

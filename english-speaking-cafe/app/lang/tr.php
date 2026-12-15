@@ -1160,4 +1160,20 @@ return [
     'This week' => 'Bu hafta',
     'Available' => 'Yer var',
     ':taken of :cap taken · :n left' => ':cap kişiden :taken dolu · :n yer kaldı',
+    // --- Fenêtre du prochain événement ---------------------------------------
+    'Next event' => 'Yaklaşan etkinlik',
+    'Save me a place' => 'Bana yer ayır',
+    'Lessons' => 'Dersler',
+    'Events' => 'Etkinlikler',
+    // Inscription a un evenement : compte ouvert dans la foulee + mail de confirmation
+    'Where' => 'Yer',
+    'Free' => 'Ücretsiz',
+    'Your place — :title' => ':title — yeriniz',
+    'Your place is reserved, pending our confirmation. We will write to you shortly.' => 'Yeriniz ayrıldı, onayımızı bekliyor. Kısa süre içinde size yazacağız.',
+    'The event is full, so you are on the waiting list. We will write to you as soon as a place opens.' => 'Etkinlik dolu, bu yüzden yedek listesindesiniz. Yer açılır açılmaz size yazacağız.',
+    'We have opened an account for you so you can follow your bookings.' => 'Rezervasyonlarınızı takip edebilmeniz için size bir hesap açtık.',
+    'Choose my password' => 'Şifremi belirle',
+    'this link is valid for 7 days.' => 'bu bağlantı 7 gün geçerlidir.',
+    'New event registration' => 'Yeni etkinlik kaydı',
+    'Request received. We have opened an account for you — check your email.' => 'Talebiniz alındı. Size bir hesap açtık — e-postanızı kontrol edin.',
 ];

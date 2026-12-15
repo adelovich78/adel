@@ -19,6 +19,7 @@
   </main>
   <?php require APP . '/views/partials/footer.php'; ?>
   <?php require APP . '/views/partials/promo.php'; ?>
+  <?php require APP . '/views/partials/event-popup.php'; ?>
 </div>
 <?php require APP . '/views/partials/flash.php'; ?>
 <?php require APP . '/views/partials/scripts.php'; ?>

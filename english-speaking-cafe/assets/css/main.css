@@ -269,12 +269,6 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .navbar_menu { display: flex; align-items: center; gap: .3rem; }
 /* Doublons du bouton principal : visibles seulement dans le menu plein écran */
 .navbar_link.is-menu-only { display: none; }
-/* Entre 1180 et 1440 px, le turc allonge les libellés : on resserre le menu */
-@media (min-width: 1181px) and (max-width: 1440px) {
-  .navbar_menu { gap: .05rem; }
-  .navbar_menu .navbar_link { padding-left: .5rem; padding-right: .5rem; font-size: .92rem; }
-  .navbar_button-wrapper .button.hide-tablet-nav { display: none; }
-}
 .navbar_link { position: relative; padding: .55rem .8rem; font-size: .9rem; font-weight: 600; border-radius: var(--radius-round); transition: background-color .3s, color .3s; }
 .navbar_link::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .3rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease-out); }
 .navbar_link:hover::after, .navbar_link.w--current::after { transform: scaleX(1); transform-origin: left; }
@@ -290,7 +284,7 @@ html:not(.js) .preloader_component, html.is-loaded .preloader_component { displa
 .is-home .navbar_component:not(.is-scrolled), .has-dark-hero .navbar_component:not(.is-scrolled) { color: var(--cream); --logo-primary: var(--cream); --logo-accent: var(--amber-2); --logo-dots: var(--espresso-ink); }
 .is-home .navbar_component:not(.is-scrolled) .navbar_icon-button, .has-dark-hero .navbar_component:not(.is-scrolled) .navbar_icon-button { border-color: rgba(247,243,234,.3); }
 .is-home .navbar_component:not(.is-scrolled) .button.is-secondary, .has-dark-hero .navbar_component:not(.is-scrolled) .button.is-secondary { --btn-text: var(--cream); border-color: rgba(247,243,234,.35); }
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .navbar_link.is-menu-only { display: block; }
   .navbar_menu { position: fixed; inset: 0; z-index: -1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 6rem 1.5rem 2rem; background: var(--espresso-ink); color: var(--cream); clip-path: inset(0 0 100% 0); transition: clip-path .8s var(--ease-in-out); }
   .navbar_menu.is-open { clip-path: inset(0 0 0 0); }
@@ -738,8 +732,9 @@ body, [class*="heading-style"], .text-style-serif, .serif-italic { font-variant-
 .navbar_menu { gap: .1rem; }
 .navbar_link { padding: .5rem .55rem; font-size: .86rem; }
 .navbar_link::after { left: .55rem; right: .55rem; }
-@media (min-width: 1181px) and (max-width: 1520px) {
-  .navbar_link { padding: .45rem .4rem; font-size: .8rem; }
+@media (min-width: 1281px) and (max-width: 1620px) {
+  .navbar_link { padding: .45rem .28rem; font-size: .78rem; letter-spacing: -.01em; }
+  .navbar_link::after { left: .28rem; right: .28rem; }
   .navbar_button-wrapper .button.hide-tablet-nav { display: none; }
 }
 

@@ -146,6 +146,56 @@ final class Mailer
             . ($q['message'] !== '' ? '<p>' . nl2br(e((string)$q['message'])) . '</p>' : ''));
     }
 
+    /**
+     * Inscription a un evenement : confirmation a la personne, alerte a l'academie.
+     * $setupToken, quand il est fourni, ouvre le lien de creation de mot de passe
+     * du compte qui vient d'etre cree pour elle.
+     */
+    public static function eventRegistered(int $regId, ?string $setupToken = null): void
+    {
+        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price,
+                             u.first_name, u.last_name, u.email
+                      FROM event_registrations r
+                      JOIN events e ON e.id = r.event_id
+                      JOIN users  u ON u.id = r.user_id
+                      WHERE r.id = ?', [$regId]);
+        if (!$r || !$r['email']) return;
+
+        $name  = trim($r['first_name'] . ' ' . $r['last_name']);
+        $title = tf($r, 'title');
+        $when  = date('d.m.Y · H:i', strtotime((string)$r['starts_at']));
+        $price = (float)$r['price'] > 0 ? money((float)$r["price"]) : __('Free');
+
+        $detail = '<p>' . e(__('Event')) . ': <b>' . e($title) . '</b><br>'
+            . e(__('Date')) . ': <b>' . e($when) . '</b>'
+            . ($r['location'] ? '<br>' . e(__('Where')) . ': <b>' . e((string)$r['location']) . '</b>' : '')
+            . '<br>' . e(__('Price')) . ': <b>' . e($price) . '</b></p>';
+
+        $lead = $r['status'] === 'waitlist'
+            ? __('The event is full, so you are on the waiting list. We will write to you as soon as a place opens.')
+            : __('Your place is reserved, pending our confirmation. We will write to you shortly.');
+
+        // Le compte vient d'etre cree : on lui donne le lien pour choisir son mot de passe,
+        // sinon il ne pourra jamais se reconnecter a son espace.
+        $account = '';
+        if ($setupToken) {
+            $account = '<p>' . e(__('We have opened an account for you so you can follow your bookings.')) . '</p>'
+                . '<p><a href="' . e(full_url('reset/' . $setupToken)) . '">'
+                . e(__('Choose my password')) . '</a> — ' . e(__('this link is valid for 7 days.')) . '</p>';
+        }
+
+        self::send((string)$r['email'], __('Your place — :title', ['title' => $title]),
+            '<p>' . e(__('Hello :name,', ['name' => $name])) . '</p>'
+            . '<p>' . e($lead) . '</p>'
+            . $detail
+            . $account
+            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>');
+
+        self::notifyAdmin(__('New event registration'),
+            '<p><b>' . e($name) . '</b> — ' . e((string)$r['email']) . '</p>' . $detail
+            . '<p>' . e(__('Status')) . ': <b>' . e($r['status']) . '</b></p>');
+    }
+
     private static function notifyAdmin(string $subject, string $html): void
     {
         $to = (string)setting('contact_email', (string)config('mail.from', ''));

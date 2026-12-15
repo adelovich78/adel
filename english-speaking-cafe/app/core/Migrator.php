@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 27;
+    public const VERSION = 28;
 
     public static function run(): void
     {
@@ -41,6 +41,7 @@ final class Migrator
         if ($v < 25) self::v25();
         if ($v < 26) self::v26();
         if ($v < 27) self::v27();
+        if ($v < 28) self::v28();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -815,5 +816,11 @@ final class Migrator
             KEY idx_status (status),
             KEY idx_created (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    /** v28 — Fenêtre d'accueil annonçant le prochain événement programmé. */
+    private static function v28(): void
+    {
+        DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('event_popup', '1', 'Next event popup')
+               ON DUPLICATE KEY UPDATE `key` = `key`");
     }
 }
