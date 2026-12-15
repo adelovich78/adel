@@ -1185,4 +1185,9 @@ return [
     // Fiche evenement : liste des inscrits
     'Guests' => 'Katılımcılar',
     'No one has registered yet.' => 'Henüz kimse kaydolmadı.',
+    // Accuse de reception du formulaire de contact
+    'We have your message — XY Academy' => 'Mesajınızı aldık — XY Academy',
+    'We have your message and will reply by email, usually within one working day.' => 'Mesajınızı aldık. Genellikle bir iş günü içinde e-posta ile yanıtlayacağız.',
+    'Your message' => 'Mesajınız',
+    'New contact message' => 'Yeni iletişim mesajı',
 ];

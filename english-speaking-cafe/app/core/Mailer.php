@@ -130,6 +130,33 @@ final class Mailer
         self::notifyAdmin(__('New lesson request'), '<p>' . e($r['name'] . ' — ' . $r['email'] . ' — ' . $r['phone']) . '</p>' . $detail . '<p>' . nl2br(e((string)$r['message'])) . '</p>', 'booking');
     }
 
+    /**
+     * Message du formulaire de contact : accuse de reception a la personne,
+     * message complet a l'academie. Sans l'accuse, le visiteur ne sait pas si
+     * son message est parti.
+     */
+    public static function contactMessage(array $d): void
+    {
+        $nom     = trim((string)($d['name'] ?? ''));
+        $email   = (string)($d['email'] ?? '');
+        // Le sujet est stocke en anglais : on le traduit pour l'affichage
+        $sujet   = __(trim((string)($d['topic'] ?? '')) ?: 'General');
+        $message = (string)($d['message'] ?? '');
+
+        $copie = '<p style="color:#8a7f72;font-size:13px">' . e(__('Your message')) . ' — <b>' . e($sujet) . '</b></p>'
+            . '<blockquote style="margin:0;padding:12px 16px;border-left:3px solid #e6ddcc;color:#5a5048">'
+            . nl2br(e($message)) . '</blockquote>';
+
+        self::send($email, __('We have your message — XY Academy'),
+            '<p>' . e(__('Hello :name,', ['name' => $nom])) . '</p>'
+            . '<p>' . e(__('We have your message and will reply by email, usually within one working day.')) . '</p>'
+            . $copie
+            . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>');
+
+        self::notifyAdmin(__('New contact message') . ' — ' . $sujet,
+            '<p><b>' . e($nom) . '</b> — ' . e($email) . '</p><p>' . nl2br(e($message)) . '</p>');
+    }
+
     /** Demande de devis : accusé de réception au demandeur, détail complet à l'académie. */
     public static function quoteRequested(int $id): void
     {

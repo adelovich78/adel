@@ -141,8 +141,9 @@ final class SiteController
             flash('error', __('Please fill in :fields.', ['fields' => implode(', ', $manque)]));
             redirect('/contact');
         }
-        DB::insert('contact_messages', array_map(fn($v) => mb_substr((string)$v, 0, 5000), $d));
-        Mailer::send((string)setting('contact_email', config('mail.from')), 'New contact message — ' . $d['topic'], '<p><b>' . e($d['name']) . '</b> (' . e($d['email']) . ')</p><p>' . nl2br(e($d['message'])) . '</p>');
+        $d = array_map(fn($v) => mb_substr((string)$v, 0, 5000), $d);
+        DB::insert('contact_messages', $d);
+        Mailer::contactMessage($d);
         clear_old();
         flash('success', __('Thank you! We will get back to you as soon as possible.'));
         redirect('/contact');
