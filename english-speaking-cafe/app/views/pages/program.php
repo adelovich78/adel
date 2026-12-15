@@ -40,8 +40,15 @@ $formats = array_filter(explode(',', (string)$p['formats']));
     <div class="section-header_component"><h2 class="heading-style-h3" data-split><?= t('Next available times') ?></h2><a class="text-link" href="<?= url('book?program=' . e($p['slug'])) ?>"><?= t('See all times') ?> <?= icon('arrow') ?></a></div>
     <?php foreach ($sessions as $s): ?>
     <div class="session_mini" data-reveal>
-      <div><b><?= e(fmt_date($s['starts_at'], 'l j M')) ?> · <?= e(fmt_time($s['starts_at'])) ?></b><br><span class="text-size-small text-color-muted"><?= e($s['mode'] === 'online' ? __('Online') : __('Face-to-face')) ?><?= $s['teacher_name'] ? ' · ' . t('with :name', ['name' => $s['teacher_name']]) : '' ?></span></div>
-      <a class="button is-small <?= $s['seats_left'] ? '' : 'is-secondary' ?>" href="<?= url('book?program=' . e($p['slug']) . '&session=' . (int)$s['id']) ?>"><?= $s['seats_left'] ? t('Request this time') : t('Join waitlist') ?></a>
+      <?php
+        // Ce qui reste : sans cela on ne sait pas si le groupe est encore ouvert.
+        $left = (int)$s['seats_left']; $cap = (int)$s['capacity']; $taken = max(0, $cap - $left);
+        $places = $left <= 0 ? t('Fully booked')
+                : ($cap > 1 ? ($taken ? t(':taken of :cap taken · :n left', ['taken' => $taken, 'cap' => $cap, 'n' => $left]) : t(':n seats left', ['n' => $left]))
+                            : t('Available'));
+      ?>
+      <div><b><?= e(fmt_date($s['starts_at'], 'l j M')) ?> · <?= e(fmt_time($s['starts_at'])) ?></b><br><span class="text-size-small text-color-muted"><?= e($s['mode'] === 'online' ? __('Online') : __('Face-to-face')) ?><?= $s['teacher_name'] ? ' · ' . t('with :name', ['name' => $s['teacher_name']]) : '' ?> · <?= $places ?></span></div>
+      <a class="button is-small <?= $s['seats_left'] ? '' : 'is-secondary' ?>" href="<?= url('book?program=' . e($p['slug']) . '&format=' . ($s['mode'] === 'online' ? 'online' : 'in_person') . '&session=' . (int)$s['id']) ?>"><?= $s['seats_left'] ? t('Request this time') : t('Join waitlist') ?></a>
     </div>
     <?php endforeach; ?>
   </div></div></div>

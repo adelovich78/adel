@@ -40,6 +40,53 @@ $subtitle = (string)setting_t('hero_subtitle', '');
   </div>
 </section>
 
+<!-- Ce qui est ouvert maintenant : les créneaux publiés, avec les places qui restent -->
+<section style="background:var(--color-surface-2)">
+  <div class="padding-global"><div class="container-large"><div class="padding-section-large">
+    <div class="section-header_component">
+      <div class="max-width-large">
+        <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Open now') ?></div>
+        <h2 class="heading-style-h2" data-split><?= t('Next lessons') ?> <span class="serif-italic"><?= t('with places left') ?></span></h2>
+        <p class="text-size-large text-color-muted margin-top margin-small" data-reveal><?= t('Published dates with the places still free. Pick one and we confirm it by email.') ?></p>
+      </div>
+      <a href="<?= url('book') ?>" class="button is-secondary" data-reveal><?= t('All available times') ?> <?= icon('arrow', 'button_arrow') ?></a>
+    </div>
+    <div class="events_list">
+      <?php foreach ($sessions as $s) include APP . '/views/partials/session-row.php'; ?>
+      <?php if (!$sessions): ?>
+      <div class="empty_state">
+        <p style="margin:0 0 .5rem"><b><?= t('No date is published right now') ?></b></p>
+        <p class="text-size-small" style="margin:0"><?= t('Tell us when suits you and we propose a time — usually within one working day.') ?></p>
+        <a class="button is-small margin-top margin-small" href="<?= url('book') ?>"><?= t('Ask for a time') ?> <?= icon('arrow', 'button_arrow') ?></a>
+      </div>
+      <?php endif; ?>
+    </div>
+  </div></div></div>
+</section>
+
+<section>
+  <div class="padding-global"><div class="container-large"><div class="padding-section-large">
+    <div class="section-header_component">
+      <div class="max-width-large">
+        <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Speaking events') ?></div>
+        <h2 class="heading-style-h2" data-split><?= t('Occasional meetups') ?> <span class="serif-italic"><?= t('announced in advance') ?></span></h2>
+        <p class="text-size-large text-color-muted margin-top margin-small" data-reveal><?= t('Speaking meetups, conversation tables, quiz and film evenings. Each event is published here only once the date, venue and number of places are confirmed.') ?></p>
+      </div>
+      <a href="<?= url('events') ?>" class="button is-secondary" data-reveal><?= t('All events') ?> <?= icon('arrow', 'button_arrow') ?></a>
+    </div>
+    <div class="events_list">
+      <?php foreach ($events as $ev) include APP . '/views/partials/event-row.php'; ?>
+      <?php if (!$events): ?>
+      <div class="empty_state">
+        <p style="margin:0 0 .5rem"><b><?= t('No event is scheduled at the moment') ?></b></p>
+        <p class="text-size-small" style="margin:0"><?= t('New dates are announced here and by email. Contact us to be informed of the next meetup.') ?></p>
+        <a class="button is-small is-secondary margin-top margin-small" href="<?= url('contact?topic=Speaking events') ?>"><?= t('Keep me informed') ?></a>
+      </div>
+      <?php endif; ?>
+    </div>
+  </div></div></div>
+</section>
+
 <!-- Promesse -->
 <section>
   <div class="padding-global"><div class="container-medium"><div class="padding-section-large">
@@ -135,27 +182,5 @@ $subtitle = (string)setting_t('hero_subtitle', '');
 </section>
 
 <!-- Événements de conversation (uniquement si confirmés) -->
-<section>
-  <div class="padding-global"><div class="container-large"><div class="padding-section-large">
-    <div class="section-header_component">
-      <div class="max-width-large">
-        <div class="eyebrow margin-bottom margin-small" data-reveal><?= t('Speaking events') ?></div>
-        <h2 class="heading-style-h2" data-split><?= t('Occasional meetups') ?> <span class="serif-italic"><?= t('announced in advance') ?></span></h2>
-        <p class="text-size-large text-color-muted margin-top margin-small" data-reveal><?= t('Speaking meetups, conversation tables, quiz and film evenings. Each event is published here only once the date, venue and number of places are confirmed.') ?></p>
-      </div>
-      <a href="<?= url('events') ?>" class="button is-secondary" data-reveal><?= t('All events') ?> <?= icon('arrow', 'button_arrow') ?></a>
-    </div>
-    <div class="events_list">
-      <?php foreach ($events as $ev) include APP . '/views/partials/event-row.php'; ?>
-      <?php if (!$events): ?>
-      <div class="empty_state">
-        <p style="margin:0 0 .5rem"><b><?= t('No event is scheduled at the moment') ?></b></p>
-        <p class="text-size-small" style="margin:0"><?= t('New dates are announced here and by email. Contact us to be informed of the next meetup.') ?></p>
-        <a class="button is-small is-secondary margin-top margin-small" href="<?= url('contact?topic=Speaking events') ?>"><?= t('Keep me informed') ?></a>
-      </div>
-      <?php endif; ?>
-    </div>
-  </div></div></div>
-</section>
 
 <?php require APP . '/views/partials/cta.php'; ?>

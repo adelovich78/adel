@@ -42,6 +42,12 @@ final class SiteController
             'programs' => self::programsAll(),
             'teacher' => DB::one('SELECT * FROM teachers WHERE is_active = 1 ORDER BY sort_order LIMIT 1'),
             'events' => self::eventsUpcoming(3),
+            // Les créneaux publiés passent avant tout le reste : c'est ce qu'un
+            // visiteur vient chercher, et ce qui se périme.
+            'sessions' => array_slice(array_values(array_filter(
+                Booking::availableSessions(['limit' => 12]),
+                fn($s) => (int)$s['seats_left'] > 0
+            )), 0, 4),
             'bodyClass' => 'is-home',
         ]);
     }

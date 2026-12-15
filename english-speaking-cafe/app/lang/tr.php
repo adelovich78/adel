@@ -1147,4 +1147,17 @@ return [
     'Quoted' => 'Teklif verildi',
     'Accepted' => 'Kabul edildi',
     'Learners' => 'Katılımcı',
+    // --- Accueil : les créneaux ouverts, mis devant le reste ------------------
+    'Open now' => 'Şu an açık',
+    'Next lessons' => 'Yaklaşan dersler',
+    'with places left' => 've kalan yerler',
+    'Published dates with the places still free. Pick one and we confirm it by email.' => 'Yayımlanan tarihler ve kalan kontenjanlar. Birini seçin, e-posta ile teyit edelim.',
+    'All available times' => 'Tüm uygun saatler',
+    'No date is published right now' => 'Şu anda yayımlanmış bir tarih yok',
+    'Tell us when suits you and we propose a time — usually within one working day.' => 'Size uyan zamanları yazın, bir saat önerelim — genellikle bir iş günü içinde.',
+    'Ask for a time' => 'Saat talep edin',
+    'Choose this time' => 'Bu saati seçin',
+    'This week' => 'Bu hafta',
+    'Available' => 'Yer var',
+    ':taken of :cap taken · :n left' => ':cap kişiden :taken dolu · :n yer kaldı',
 ];
