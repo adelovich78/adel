@@ -7,10 +7,26 @@ function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(16))
 function csrf_field(): string { return '<input type="hidden" name="csrf" value="' . csrf() . '">'; }
 function check_csrf(): void
 {
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) {
-        http_response_code(400);
-        exit('Geçersiz istek. Sayfayı yenileyip tekrar deneyin.');
-    }
+    if (hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) return;
+    http_response_code(400);
+    header('Content-Type: text/html; charset=utf-8');
+    // Oturum boşsa sorun jeton değil, çerezin saklanmamasıdır: ayrı mesaj verilir.
+    $lost = empty($_SESSION['csrf']);
+    $msg = $lost
+        ? 'Oturum çerezi tarayıcınızda saklanamadı, bu yüzden giriş tamamlanamıyor.'
+        : 'Geçersiz istek. Sayfayı yenileyip tekrar deneyin.';
+    $tip = $lost
+        ? '<ul style="line-height:1.8">'
+          . '<li>Tarayıcınızda çerezleri açın (gizli sekme veya çerez engelleyici kullanmayın).</li>'
+          . '<li>Siteye her zaman aynı adresten girin: <b>www</b> ile ve <b>www</b> olmadan karışık kullanmayın.</li>'
+          . '<li>Sitede SSL (https) varsa adresi <b>https://</b> ile açın.</li>'
+          . '<li>Sorun sürerse cPanel Dosya Yöneticisi\'nden <code>shop-data/sessions</code> klasörünü silin.</li>'
+          . '</ul>'
+        : '';
+    exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<div style="max-width:620px;margin:60px auto;padding:0 20px;font:16px/1.6 system-ui,sans-serif;color:#1b2335">'
+        . '<h1 style="font-size:20px;margin:0 0 12px">' . $msg . '</h1>' . $tip
+        . '<p><a href="./" style="color:#1f4f9c">Giriş sayfasına dön</a></p></div>');
 }
 function flash(string $msg, string $type = 'ok'): void { $_SESSION['flash'][] = [$type, $msg]; }
 function go(string $q = ''): never { header('Location: ./' . ($q !== '' ? (str_starts_with($q, '?') ? $q : '?' . $q) : ''), true, 303); exit; }

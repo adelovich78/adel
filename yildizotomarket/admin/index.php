@@ -11,8 +11,21 @@ $CFG = require __DIR__ . '/config.php';
 
 // ---------- Session sécurisée ----------
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+// Certains hébergements cPanel ont un session.save_path inutilisable : dans ce cas
+// les sessions sont stockées dans shop-data/sessions (dossier fermé au web).
+$sp = (string)ini_get('session.save_path');
+if ($sp === '' || !is_dir($sp) || !is_writable($sp)) {
+    $own = dirname(__DIR__) . '/shop-data/sessions';
+    if (!is_dir($own)) @mkdir($own, 0700, true);
+    if (is_dir($own) && !is_file($own . '/.htaccess')) {
+        @file_put_contents($own . '/.htaccess', "Require all denied\nDeny from all\n");
+    }
+    if (is_dir($own) && is_writable($own)) session_save_path($own);
+}
 session_name('yoe_admin');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/admin', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $https]);
+// SameSite=Lax : Strict empêche l'envoi du cookie quand on arrive d'un lien externe,
+// ce qui faisait échouer le jeton CSRF dès la première connexion.
+session_set_cookie_params(['lifetime' => 0, 'path' => '/admin', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
 session_start();
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
