@@ -45,6 +45,25 @@ function handle_settings(array $CFG): void
     if ($s['payment']['iban'] !== '' && !preg_match('/^TR[0-9]{24}$/', $s['payment']['iban'])) throw new RuntimeException('IBAN “TR” ile başlamalı ve 26 karakter olmalıdır.');
     if (!$s['payment']['transfer'] && !$s['payment']['cod'] && !$s['payment']['store']) throw new RuntimeException('En az bir ödeme yöntemi açık olmalı.');
 
+    // ---- Kart ile ödeme (sanal POS) ----
+    $keep = fn(string $k) => (string)cfg('card.' . $k);      // boş bırakılan gizli alanlar korunur
+    $s['card']['enabled']    = !empty($_POST['card_enabled']);
+    $s['card']['gateway']    = isset(pay_gateways()[(string)($_POST['card_gateway'] ?? '')]) ? (string)$_POST['card_gateway'] : 'vakifbank';
+    $s['card']['test_mode']  = !empty($_POST['card_test_mode']);
+    foreach (['merchant_id', 'terminal_no', 'merchant_type', 'enrollment_url', 'currency', 'success_codes', 'note'] as $k) {
+        $s['card'][$k] = $txt('card_' . $k, 300);
+    }
+    foreach (['merchant_password', 'merchant_key', 'merchant_salt'] as $k) {   // sırlar
+        $v = trim((string)($_POST['card_' . $k] ?? ''));
+        $s['card'][$k] = ($v === '' || $v === '********') ? $keep($k) : mb_substr($v, 0, 200);
+    }
+    $s['card']['max_installment'] = max(0, min(12, (int)($_POST['card_max_installment'] ?? 0)));
+    if ($s['card']['currency'] === '') $s['card']['currency'] = '949';
+    if ($s['card']['success_codes'] === '') $s['card']['success_codes'] = '0000,00';
+    if ($s['card']['enrollment_url'] !== '' && !preg_match('#^https://#i', $s['card']['enrollment_url'])) {
+        throw new RuntimeException('Banka adresi https:// ile başlamalıdır.');
+    }
+
     $s['store']['open']              = !empty($_POST['store_open']);
     $s['store']['closed_note']       = $txt('store_closed_note', 300);
     $s['store']['min_order']         = max(0, $num('store_min_order'));
@@ -141,6 +160,54 @@ function render_settings(array $CFG): void
             'Sanal POS (iyzico, PayTR, banka POS) eklendiğinde bu not güncellenmelidir.') . '</div>'
         . '</fieldset>';
 
+    // ---- Kart ile ödeme ----
+    $cd = $s['card'];
+    $mask = fn(string $k) => trim((string)$cd[$k]) !== '' ? '********' : '';
+    $missing = pay_config_missing();
+    echo '<fieldset><legend>Kart ile ödeme (sanal POS)</legend>';
+    if ($cd['enabled'] && $missing) {
+        echo '<div class="flash err">Kart ile ödeme açık ama şu bilgiler eksik: <b>' . h(implode(', ', $missing)) . '</b>. Eksikler tamamlanana kadar müşterilere kart seçeneği gösterilmez.</div>';
+    } elseif ($cd['enabled'] && $cd['test_mode']) {
+        echo '<div class="flash info">Kart ile ödeme <b>TEST modunda</b> çalışıyor. Banka ile testleri tamamladıktan sonra test modunu kapatın; aksi hâlde gerçek tahsilat yapılmaz.</div>';
+    } elseif ($cd['enabled']) {
+        echo '<div class="flash ok">Kart ile ödeme <b>canlı</b> modda açık.</div>';
+    } else {
+        echo '<div class="flash info">Banka sanal POS başvurunuz onaylandığında bu bölümü doldurup kutuyu işaretlemeniz yeterli — sipariş sayfasında kart seçeneği otomatik görünür.</div>';
+    }
+    echo '<label class="chk"><input type="checkbox" name="card_enabled" value="1" ' . ($cd['enabled'] ? 'checked' : '') . '> Kredi / banka kartı ile online ödemeyi aç</label>'
+        . '<label class="chk"><input type="checkbox" name="card_test_mode" value="1" ' . ($cd['test_mode'] ? 'checked' : '') . '> Test modu (bankanın test ortamı)</label>'
+        . '<div class="grid g3" style="margin-top:12px">'
+        . '<div><label>Sanal POS sağlayıcısı</label><select name="card_gateway">';
+    foreach (pay_gateways() as $k => $label) echo '<option value="' . h($k) . '"' . ($cd['gateway'] === $k ? ' selected' : '') . '>' . h($label) . '</option>';
+    echo '</select></div>'
+        . $in('Taksit sınırı (0 = tek çekim)', (string)$cd['max_installment'], 'number', 'card_max_installment')
+        . $in('Para birimi kodu', $cd['currency'], 'text', 'card_currency', 'TL için 949.')
+        . '</div>'
+        . '<h3>VakıfBank bilgileri</h3><div class="grid g4">'
+        . $in('MerchantId (üye işyeri no)', $cd['merchant_id'], 'text', 'card_merchant_id')
+        . $in('MerchantPassword', $mask('merchant_password'), 'text', 'card_merchant_password', 'Değiştirmeyecekseniz boş bırakın.')
+        . $in('TerminalNo', $cd['terminal_no'], 'text', 'card_terminal_no')
+        . $in('MerchantType', $cd['merchant_type'], 'text', 'card_merchant_type', 'Bankanın belgesinde belirtilmemişse 0.')
+        . '</div>'
+        . '<div style="margin-top:12px">' . $in('Banka 3D adresi (Enrollment URL)', $cd['enrollment_url'], 'text', 'card_enrollment_url',
+            'Boş bırakın: test modunda <code>3dsecuretest.vakifbank.com.tr</code>, canlıda <code>3dsecure.vakifbank.com.tr</code> kullanılır. Bankanın gönderdiği belgede farklı bir adres varsa buraya yazın.') . '</div>'
+        . '<h3>PayTR bilgileri (yalnızca sağlayıcı olarak PayTR seçiliyse)</h3>'
+        . '<p class="muted" style="margin:0 0 10px">PayTR’de <code>merchant_id</code> olarak yukarıdaki <b>MerchantId</b> alanı kullanılır.</p>'
+        . '<div class="grid g2">'
+        . $in('merchant_key', $mask('merchant_key'), 'text', 'card_merchant_key', 'Değiştirmeyecekseniz boş bırakın.')
+        . $in('merchant_salt', $mask('merchant_salt'), 'text', 'card_merchant_salt', 'Değiştirmeyecekseniz boş bırakın.')
+        . '</div>'
+        . '<div class="grid g2" style="margin-top:12px">'
+        . $in('Başarılı işlem kodları', $cd['success_codes'], 'text', 'card_success_codes', 'Bankanın başarı kodu farklıysa virgülle ekleyin (varsayılan 0000,00).')
+        . $in('Müşteriye gösterilecek güvenlik notu', $cd['note'], 'text', 'card_note')
+        . '</div>'
+        . '<div class="hint" style="margin-top:12px"><b>Banka ile paylaşmanız gereken adresler:</b><br>'
+        . 'Başarılı dönüş (OkUrl / SuccessUrl): <code>' . h(site_url('/odeme/sonuc.php')) . '</code><br>'
+        . 'Başarısız dönüş (FailUrl / FailureUrl): <code>' . h(site_url('/odeme/sonuc.php')) . '</code><br>'
+        . 'PayTR bildirim URL’si: <code>' . h(site_url('/odeme/bildirim.php')) . '</code><br>'
+        . 'Sunucu IP adresinizin bankada tanımlı olması ve sitede SSL’in açık olması gerekir.</div>'
+        . '</fieldset>';
+
     echo '<fieldset><legend>Mağaza</legend>'
         . '<label class="chk"><input type="checkbox" name="store_open" value="1" ' . ($st['open'] ? 'checked' : '') . '> Mağaza sipariş alıyor</label>'
         . '<div>' . $in('Kapalıyken gösterilecek mesaj', $st['closed_note'], 'text', 'store_closed_note') . '</div>'
@@ -172,6 +239,8 @@ function render_settings(array $CFG): void
         . '<tr><th>Fotoğraf işleme (GD)</th><td>' . (function_exists('imagewebp') ? '✔ WEBP desteği var' : '△ WEBP yok, fotoğraflar orijinal biçimde kaydedilir') . '</td></tr>'
         . '<tr><th>E-posta gönderimi</th><td>' . (function_exists('mail') ? '✔ mail() kullanılabilir' : '✖ mail() kapalı — hosting desteğine yazın') . '</td></tr>'
         . '<tr><th>HTTPS</th><td>' . ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? '✔ etkin' : '✖ kapalı — cPanel’de AutoSSL’i açın ve .htaccess’teki yönlendirmeyi etkinleştirin') . '</td></tr>'
+        . '<tr><th>Kart ile ödeme</th><td>' . ($cd['enabled'] ? (pay_enabled() ? ('✔ açık · ' . h(pay_gateways()[$cd['gateway']] ?? $cd['gateway']) . ($cd['test_mode'] ? ' · TEST modu' : ' · canlı')) : '✖ açık ama bilgiler eksik') : '○ kapalı') . '</td></tr>'
+        . '<tr><th>Ödeme kayıtları</th><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;max-height:200px;overflow:auto">' . h(implode("\n", pay_log_tail(12)) ?: 'kayıt yok') . '</td></tr>'
         . '<tr><th>Son e-posta kayıtları</th><td class="muted">' . h(implode(' · ', array_slice(array_reverse(array_filter(explode("\n", (string)@file_get_contents(MAIL_LOG)))), 0, 3)) ?: 'kayıt yok') . '</td></tr>'
         . '</table></div>';
 }

@@ -230,9 +230,26 @@ function render_order(array $CFG): void
         . (trim((string)($o['note'] ?? '')) !== '' ? '<p><b>Müşteri notu</b><br>' . nl2br(h((string)$o['note'])) . '</p>' : '')
         . '</div>';
 
-    echo '<div class="card"><h2>Ödeme</h2><p>' . h(payment_label((string)$o['payment']['method'])) . '</p>'
-        . '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="paid"><input type="hidden" name="no" value="' . h($o['no']) . '">'
-        . '<button class="btn ' . (!empty($o['payment']['paid']) ? 'ghost' : 'amber') . ' sm">' . (!empty($o['payment']['paid']) ? 'Ödeme işaretini kaldır' : 'Ödeme alındı olarak işaretle') . '</button></form></div>';
+    $pm = (array)$o['payment'];
+    echo '<div class="card"><h2>Ödeme</h2><p>' . h(payment_label((string)$pm['method']))
+        . ' · ' . (!empty($pm['paid']) ? '<b style="color:#11602f">ödendi</b>' : '<b style="color:#b45309">bekliyor</b>') . '</p>';
+    if (($pm['method'] ?? '') === 'kart') {              // sanal POS ayrıntıları
+        $states = ['awaiting' => 'banka sayfasına yönlendirildi', 'paid' => 'tahsil edildi', 'failed' => 'başarısız'];
+        echo '<table><tbody>'
+            . '<tr><th>Sağlayıcı</th><td>' . h(pay_gateways()[(string)($pm['gateway'] ?? '')] ?? (string)($pm['gateway'] ?? '—')) . '</td></tr>'
+            . '<tr><th>Durum</th><td>' . h($states[(string)($pm['state'] ?? '')] ?? (string)($pm['state'] ?? '—')) . '</td></tr>'
+            . (trim((string)($pm['txn'] ?? '')) !== '' ? '<tr><th>İşlem no</th><td>' . h((string)$pm['txn']) . '</td></tr>' : '')
+            . (trim((string)($pm['auth'] ?? '')) !== '' ? '<tr><th>Onay kodu</th><td>' . h((string)$pm['auth']) . '</td></tr>' : '')
+            . (trim((string)($pm['code'] ?? '')) !== '' ? '<tr><th>Banka kodu</th><td>' . h((string)$pm['code']) . '</td></tr>' : '')
+            . (trim((string)($pm['at'] ?? '')) !== '' ? '<tr><th>Tahsilat zamanı</th><td>' . h(date('d.m.Y H:i', strtotime((string)$pm['at']))) . '</td></tr>' : '')
+            . (trim((string)($pm['error'] ?? '')) !== '' ? '<tr><th>Hata</th><td style="color:#9b1c1c">' . h((string)$pm['error']) . '</td></tr>' : '')
+            . '</tbody></table>';
+        if (($o['status'] ?? '') === 'payment') {
+            echo '<p class="muted">Müşteri banka sayfasında ödemeyi tamamlamadı. Bu siparişte <b>stok düşülmemiştir</b> ve müşteriye onay e-postası gönderilmemiştir; ödeme tamamlanırsa her ikisi de otomatik yapılır.</p>';
+        }
+    }
+    echo '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="paid"><input type="hidden" name="no" value="' . h($o['no']) . '">'
+        . '<button class="btn ' . (!empty($pm['paid']) ? 'ghost' : 'amber') . ' sm">' . (!empty($pm['paid']) ? 'Ödeme işaretini kaldır' : 'Ödeme alındı olarak işaretle') . '</button></form></div>';
 
     $cs = (array)($o['consents'] ?? []);
     echo '<div class="card"><h2>Onay kayıtları</h2><p class="muted">Mesafeli Sözleşmeler Yönetmeliği ve KVKK uyarınca ispat amacıyla saklanır.</p><ul class="muted">'

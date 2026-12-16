@@ -43,6 +43,22 @@ function default_settings(): array
             'store'         => true,          // Mağazada ödeme
             'card_note'     => 'Kredi kartı ile online ödeme yakında eklenecektir.',
         ],
+        'card' => [
+            'enabled'          => false,                       // Kredi/banka kartı ile ödeme
+            'gateway'          => 'vakifbank',
+            'test_mode'        => true,
+            'merchant_id'      => '',                          // VakıfBank MerchantId / PayTR merchant_id
+            'merchant_password'=> '',                          // VakıfBank MerchantPassword
+            'terminal_no'      => '',                          // VakıfBank TerminalNo
+            'merchant_type'    => '0',
+            'merchant_key'     => '',                          // PayTR
+            'merchant_salt'    => '',                          // PayTR
+            'enrollment_url'   => '',                          // boş = VakıfBank varsayılan adresi
+            'currency'         => '949',
+            'max_installment'  => 0,
+            'success_codes'    => '0000,00',
+            'note'             => 'Kartınız bankanın güvenli 3D Secure sayfasında işlenir; kart bilgileriniz sitemize hiçbir zaman kaydedilmez.',
+        ],
         'store' => [
             'open'            => true,
             'closed_note'     => 'Mağaza geçici olarak sipariş almıyor. Lütfen bizi telefonla arayın.',

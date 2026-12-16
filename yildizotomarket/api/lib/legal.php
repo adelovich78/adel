@@ -83,6 +83,7 @@ function shipping_table(): string
         'Kargoya veriliş'         => e((string)$s['cutoff']),
         'Mağazadan teslim'        => !empty($s['pickup']) ? 'Mümkün · ' . e((string)$s['pickup_note']) : 'Sunulmuyor',
         'Kapıda ödeme'            => !empty($p['cod']) ? 'Mümkün · hizmet bedeli ' . money_tl((float)$p['cod_fee']) : 'Sunulmuyor',
+        'Kart ile online ödeme'   => pay_enabled() ? 'Mümkün · banka 3D Secure sayfası üzerinden' . ((int)cfg('card.max_installment') > 0 ? ' · en fazla ' . (int)cfg('card.max_installment') . ' taksit' : ' · tek çekim') : 'Sunulmuyor',
     ];
     $h = '<table class="ltable"><tbody>';
     foreach ($rows as $k => $v) $h .= '<tr><th>' . e($k) . '</th><td>' . $v . '</td></tr>';
@@ -171,7 +172,10 @@ function legal_html(string $slug, ?array $o = null): array
             . shipping_table()
             . '<p>Ödeme seçenekleri: ' . e(implode(', ', payment_methods())) . '. '
             . (!empty($pay['transfer']) ? 'Havale/EFT ile ödemede sipariş, ödemenin hesabımıza geçmesiyle işleme alınır; 3 iş günü içinde ödemesi ulaşmayan siparişler iptal edilir. ' : '')
-            . e((string)$pay['card_note']) . '</p>'
+            . (pay_enabled()
+                ? 'Kredi/banka kartı ile ödemede, sipariş onayının ardından bankanın <b>3D Secure</b> sayfasına yönlendirilirsiniz; kart bilgileriniz doğrudan bankaya iletilir, tarafımızca görülmez ve saklanmaz. Sipariş, tahsilatın banka tarafından onaylanmasıyla kurulur; onaylanmayan ödemelerde sipariş oluşmaz ve bedel tahsil edilmez. Taksitli ödemelerde banka tarafından uygulanan vade farkı kart hesabınıza yansıtılır. '
+                : e((string)$pay['card_note']) . ' ')
+            . '</p>'
             . '<p>Teslimat, alıcının beyan ettiği adrese ' . e((string)$s['carrier']) . ' ile yapılır. Yasal teslim süresi, siparişin kurulmasından itibaren <b>en geç 30 gündür</b>; öngörülen süre ' . e((string)$s['eta']) . '’dür. '
             . 'Kargo firmasının teslimat yapmadığı yerlerde teslimat, alıcının bildireceği en yakın şubeye yapılır. Teslimat sırasında paketin hasarlı olması hâlinde, kargo görevlisine tutanak tutturulması ve ürünün teslim alınmaması gerekir.</p>'
             . '<h3>5. Cayma hakkı</h3>'
@@ -361,7 +365,7 @@ function legal_html(string $slug, ?array $o = null): array
             . '<li><b>Teknik veriler:</b> IP adresi, tarayıcı ve cihaz bilgisi, işlem zamanı (güvenlik ve kötüye kullanımın önlenmesi amacıyla).</li>'
             . '<li><b>Tarayıcı depolaması:</b> sepetiniz ve dil tercihiniz cihazınızın yerel deposunda (localStorage) tutulur; bu veriler sunucularımıza gönderilmez, siparişi tamamladığınızda yalnızca sipariş içeriği iletilir.</li></ul>'
             . '<h3>Ödeme güvenliği</h3>'
-            . '<p>Sitemizde kredi kartı bilgisi istenmez ve saklanmaz. Havale/EFT ile ödemelerde yalnızca ödemenin doğrulanması için gerekli bilgiler işlenir; kapıda ödeme tahsilatı kargo firması tarafından yapılır.</p>'
+            . '<p>Kart bilgileriniz (kart numarası, son kullanma tarihi, CVV) <b>hiçbir aşamada sitemize girilmez ve saklanmaz</b>. Kart ile ödeme seçildiğinde, bankanın 3D Secure ile korunan ortak ödeme sayfasına yönlendirilirsiniz; kart bilgileri yalnızca banka ve kart kuruluşu arasında işlenir. Bize yalnızca işlemin başarılı olup olmadığı, banka işlem/onay numarası ve tutar bilgisi döner. Havale/EFT ile ödemelerde yalnızca ödemenin doğrulanması için gerekli bilgiler işlenir; kapıda ödeme tahsilatı kargo firması tarafından yapılır.</p>'
             . '<h3>Veri güvenliği</h3>'
             . '<ul><li>Site trafiği SSL/TLS ile şifrelenir.</li><li>Yönetim paneline erişim şifre ile korunur, hatalı giriş denemeleri sınırlandırılır.</li>'
             . '<li>Sipariş ve abone kayıtlarına yalnızca yetkili personel erişir.</li><li>Veriler düzenli olarak yedeklenir ve saklama süresi dolanlar imha edilir.</li></ul>'

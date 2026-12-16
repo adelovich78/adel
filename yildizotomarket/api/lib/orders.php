@@ -5,6 +5,7 @@ defined('YOM_LIB') || exit;
 function order_statuses(): array
 {
     return [
+        'payment'   => ['Ödeme bekleniyor',    '#b45309'],
         'new'       => ['Yeni sipariş',        '#2c4178'],
         'confirmed' => ['Onaylandı',           '#1d4ed8'],
         'preparing' => ['Hazırlanıyor',        '#b45309'],
@@ -22,12 +23,17 @@ function payment_methods(): array
 {
     $p = cfg('payment');
     $out = [];
+    if (pay_enabled())          $out['kart']   = 'Kredi / banka kartı ile online ödeme (3D Secure)';
     if (!empty($p['transfer'])) $out['havale'] = 'Havale / EFT ile ödeme';
     if (!empty($p['cod']))      $out['kapida'] = 'Kapıda ödeme (nakit / kart)';
     if (!empty($p['store']))    $out['magaza'] = 'Mağazadan teslim alırken ödeme';
     return $out;
 }
-function payment_label(string $m): string { return payment_methods()[$m] ?? ($m === 'havale' ? 'Havale / EFT' : ($m === 'kapida' ? 'Kapıda ödeme' : 'Mağazada ödeme')); }
+function payment_label(string $m): string
+{
+    $known = ['kart' => 'Kredi / banka kartı (3D Secure)', 'havale' => 'Havale / EFT', 'kapida' => 'Kapıda ödeme', 'magaza' => 'Mağazada ödeme'];
+    return payment_methods()[$m] ?? ($known[$m] ?? $m);
+}
 function delivery_label(string $m): string { return $m === 'pickup' ? 'Mağazadan teslim alma (Kepez / Antalya)' : (string)cfg('shipping.carrier') . ' ile adrese teslim'; }
 
 function orders_load(): array
@@ -115,21 +121,27 @@ function order_create(array $data): array
             'no'        => order_new_no(),
             'token'     => new_token(16),
             'created'   => date('c'),
-            'status'    => 'new',
+            'status'    => (string)($data['status'] ?? 'new'),
             'items'     => $data['items'],
             'totals'    => $data['totals'],
             'customer'  => $data['customer'],
             'delivery'  => $data['delivery'],
             'payment'   => $data['payment'],
             'shipment'  => ['carrier' => (string)cfg('shipping.carrier'), 'tracking' => '', 'sent_at' => ''],
+            'stock_done'=> empty($data['defer_stock']),
             'consents'  => $data['consents'],
             'note'      => (string)($data['note'] ?? ''),
             'admin_note'=> '',
-            'history'   => [['at' => date('c'), 'status' => 'new', 'note' => 'Sipariş internet sitesinden alındı.']],
+            'history'   => [['at' => date('c'), 'status' => (string)($data['status'] ?? 'new'), 'note' => 'Sipariş internet sitesinden alındı.']],
         ];
         $list = orders_load();
         array_unshift($list, $order);
         orders_save($list);
+
+        if (!empty($data['defer_stock'])) {      // carte : le stock est décrémenté après paiement
+            log_event('order', $order['no'] . ' · kart ödemesi bekleniyor');
+            return $order;
+        }
 
         // Décrémentation du stock suivi
         $products = load_products();
@@ -175,7 +187,7 @@ function order_set_status(string $no, string $status, string $note = ''): ?array
 function order_restock(string $no): void
 {
     $o = order_find($no);
-    if (!$o || !empty($o['restocked'])) return;
+    if (!$o || !empty($o['restocked']) || ($o['stock_done'] ?? true) === false) return;
     $products = load_products();
     $changed = false;
     foreach ((array)($o['items'] ?? []) as $it) {

@@ -65,13 +65,88 @@ Ad (TR/EN), marka, hacim, stok kodu, barkod, açıklama (TR/EN), kategori + alt 
    “kalıcı veri saklayıcısı ile gönderimi” yükümlülüğünü karşılar.
 6. Müşteri `/siparis-takip/` sayfasından sipariş no + e-posta/telefon ile durumu izler.
 
-Ödeme yöntemleri: **Havale/EFT**, **kapıda ödeme** (hizmet bedelli), **mağazada ödeme**.
-Kredi kartı ile online ödeme için sanal POS (iyzico, PayTR veya banka POS’u) anlaşması gerekir;
-anlaşma yapıldığında entegrasyon eklenebilir.
+Ödeme yöntemleri: **kredi/banka kartı (3D Secure)**, **havale/EFT**, **kapıda ödeme**
+(hizmet bedelli), **mağazada ödeme**. Kart ile ödeme, banka bilgileri girilene kadar
+müşterilere gösterilmez (bkz. bölüm 4).
+
+Kart ile ödemede akış: sipariş kaydedilir ve durumu **“Ödeme bekleniyor”** olur →
+müşteri bankanın 3D Secure sayfasına yönlendirilir → banka onayı döndüğünde sipariş
+**“Yeni sipariş”** olur, **stok o anda düşülür** ve e-postalar o anda gider. Ödeme
+tamamlanmazsa stok düşmez, e-posta gitmez; sipariş panelde “Ödeme bekleniyor” olarak
+kalır ve müşteri `/odeme/` bağlantısından tekrar deneyebilir.
 
 ---
 
-## 4. Kargo (Yurtiçi Kargo)
+## 4. Kart ile ödeme — VakıfBank Sanal POS
+
+Kart bilgileri **hiçbir zaman sitenize girilmez**: müşteri bankanın kendi 3D Secure
+“Ortak Ödeme Sayfası”na gider, siteye yalnızca sonuç döner. Bu nedenle sitede kart
+verisi saklanmaz (PCI yükümlülüğü bankadadır).
+
+### 4.1 Bankadan isteyecekleriniz
+
+VakıfBank sanal POS başvurunuz onaylandığında şube/çağrı merkezinden şunları isteyin:
+
+- **MerchantId** (üye işyeri numarası)
+- **MerchantPassword**
+- **TerminalNo**
+- **MerchantType** (belgede yoksa `0`)
+- Test ve canlı **3D adresleri** (MPI_Enrollment)
+
+Bankaya bildirmeniz gerekenler:
+
+- Başarılı dönüş adresi (OkUrl / SuccessUrl): `https://www.yildizotomarket.com/odeme/sonuc.php`
+- Başarısız dönüş adresi (FailUrl / FailureUrl): `https://www.yildizotomarket.com/odeme/sonuc.php`
+- **Sunucunuzun IP adresi** — bankanın beyaz listesine eklenmelidir
+  (cPanel ana sayfasında “Shared IP Address” / “Dedicated IP” olarak görünür).
+- Sitede **SSL (https)** açık olmalıdır: cPanel → *SSL/TLS Status* → AutoSSL.
+
+### 4.2 Panele girme
+
+**Ayarlar → Kart ile ödeme (sanal POS)** bölümüne bilgileri yazın:
+
+1. Sağlayıcı: **VakıfBank Sanal POS**.
+2. MerchantId, MerchantPassword, TerminalNo, MerchantType alanlarını doldurun.
+3. **Test modu** işaretliyken bankanın test ortamı kullanılır — önce burada deneyin.
+4. “Kredi / banka kartı ile online ödemeyi aç” kutusunu işaretleyin ve kaydedin.
+5. Banka adresi alanı **boş bırakılabilir**: test modunda `3dsecuretest.vakifbank.com.tr`,
+   canlıda `3dsecure.vakifbank.com.tr` kullanılır. Bankanın belgesinde başka bir adres
+   varsa onu yazın.
+6. Bilgilerden biri eksikse panel uyarır ve kart seçeneği müşterilere **gösterilmez**.
+
+Şifre alanları panelde `********` olarak görünür; değiştirmek istemiyorsanız boş bırakın.
+
+### 4.3 Test ve canlıya geçiş
+
+1. Test modunda bankanın verdiği test kartıyla bir sipariş verin.
+2. **Ayarlar → Sistem durumu → Ödeme kayıtları** bölümünden bankayla yapılan
+   görüşmenin kaydını görebilirsiniz (kart ve şifre bilgileri maskelenir).
+3. Sipariş detayında sağlayıcı, işlem no, onay kodu ve banka kodu görünmelidir.
+4. Testler bittiğinde **test modunu kapatın** — aksi hâlde gerçek tahsilat yapılmaz.
+5. Canlıda ilk siparişi kendi kartınızla düşük tutarlı deneyip iade alın.
+
+### 4.4 Taksit
+
+“Taksit sınırı” alanı 0 ise tek çekim uygulanır. Taksit açacaksanız bankanızın
+taksit tablosunu da aktif ettirmeniz gerekir; vade farkı müşterinin kart hesabına
+banka tarafından yansıtılır.
+
+### 4.5 İade
+
+Kart ile ödenen siparişlerin iadesi **bankanın sanal POS ekranından** yapılır
+(panelde otomatik iade yoktur). Mevzuat gereği iade, cayma bildiriminden itibaren
+**14 gün içinde** aynı ödeme yöntemiyle yapılmalıdır. İadeyi yaptıktan sonra sipariş
+durumunu panelden “İade edildi / Bedel iade edildi” olarak güncelleyin.
+
+### 4.6 PayTR ile çalışmak isterseniz
+
+Sağlayıcı olarak **PayTR** seçilirse `merchant_id` (yukarıdaki MerchantId alanı),
+`merchant_key` ve `merchant_salt` gerekir; PayTR paneline bildirim adresi olarak
+`https://www.yildizotomarket.com/odeme/bildirim.php` yazılmalıdır.
+
+---
+
+## 5. Kargo (Yurtiçi Kargo)
 
 - Kargo ücreti, ücretsiz kargo limiti ve tahmini teslim süresi Ayarlar’dan değiştirilir.
 - Sipariş detayında **takip numarasını** girip kaydettiğinizde sipariş “Kargoya verildi” olur
@@ -81,7 +156,7 @@ anlaşma yapıldığında entegrasyon eklenebilir.
 
 ---
 
-## 5. Aboneler ve ticari elektronik ileti (6563 / İYS)
+## 6. Aboneler ve ticari elektronik ileti (6563 / İYS)
 
 - Sitenin alt kısmındaki bülten formu **çift onaylıdır**: kayıt sonrası e-postadaki bağlantıya
   tıklanmadan abone “onaylı” sayılmaz.
@@ -92,7 +167,7 @@ anlaşma yapıldığında entegrasyon eklenebilir.
 
 ---
 
-## 6. Yasal metinler (`/yasal/`)
+## 7. Yasal metinler (`/yasal/`)
 
 Otomatik üretilen ve sitenin altından erişilebilen belgeler:
 
@@ -111,10 +186,13 @@ Ayrıca sitede **çerez/KVKK onay bandı** vardır; ziyaretçi “Kabul ediyorum
 3. Metinleri **bir hukuk danışmanına kontrol ettirin** — bunlar mevzuata göre hazırlanmış şablonlardır.
 4. Satışlarınız için **e-arşiv fatura** düzenleme yükümlülüğünüzü mali müşavirinizle netleştirin.
 5. Ticari elektronik ileti gönderecekseniz **İYS kaydı** yapın.
+6. Kart ile ödeme açtığınızda yasal metinler otomatik güncellenir (3D Secure, kart
+   bilgisinin saklanmaması, taksit vade farkı). Bankanızla imzaladığınız üye işyeri
+   sözleşmesindeki ek yükümlülükleri (logo kullanımı, iade süreleri) ayrıca kontrol edin.
 
 ---
 
-## 7. E-posta gönderimi
+## 8. E-posta gönderimi
 
 Sistem cPanel’in `mail()` fonksiyonunu kullanır. Spam’e düşmemesi için:
 
@@ -125,16 +203,17 @@ Sistem cPanel’in `mail()` fonksiyonunu kullanır. Spam’e düşmemesi için:
 
 ---
 
-## 8. Dosya yapısı
+## 9. Dosya yapısı
 
 ```
 index.html             Vitrin (React) — değiştirilmedi, yalnızca <head>’e eklenti yapıldı
 site-extras.js         Çerez bandı, yasal alt bant, bülten formu, "Siparişi tamamla" düğmesi
 api/lib.php            Ortak çekirdek
-api/lib/               settings · products · orders · subscribers · mailer · legal · page
+api/lib/               settings · products · orders · subscribers · mailer · payment · legal · page
 api/products.php       Mağaza kataloğu (JSON)
 api/subscribe.php      Bülten kaydı
 siparis/               Sipariş tüneli (sepet → bilgiler → onay)
+odeme/                 Kart ile ödeme (banka yönlendirme, sonuç, bildirim)
 siparis-takip/         Müşteri sipariş takibi
 abonelik/              Abonelik onay / çıkış
 yasal/                 Yasal metinler
@@ -142,7 +221,10 @@ admin/                 Yönetim paneli (index.php + pages/)
 shop-data/             VERİLER — yedekleyin, silmeyin (web’den erişime kapalıdır)
 ```
 
-## 9. Yedekleme
+## 10. Yedekleme
 
 Haftada bir cPanel Dosya Yöneticisi’nden `shop-data/` klasörünü sıkıştırıp indirin.
 Bu klasörde ürünler, siparişler, aboneler, ayarlar ve yüklenen fotoğraflar bulunur.
+
+> `shop-data/settings.json` içinde **banka sanal POS şifreniz** bulunur. Yedeği
+> başkasıyla paylaşmayın; sunucu dışına çıkardığınız kopyaları şifreli saklayın.

@@ -167,5 +167,6 @@ require __DIR__ . '/lib/products.php';
 require __DIR__ . '/lib/orders.php';
 require __DIR__ . '/lib/subscribers.php';
 require __DIR__ . '/lib/mailer.php';
+require __DIR__ . '/lib/payment.php';
 require __DIR__ . '/lib/legal.php';
 require __DIR__ . '/lib/page.php';

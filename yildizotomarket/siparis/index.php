@@ -181,7 +181,10 @@ if ($do === 'order') {
                 'no_return' => $l['p']['no_return'],
             ];
         }
+        $isCard = $f['payment'] === 'kart';
         $order = order_create([
+            'status' => $isCard ? 'payment' : 'new',
+            'defer_stock' => $isCard,
             'items'  => $items,
             'totals' => $totals,
             'customer' => [
@@ -193,7 +196,9 @@ if ($do === 'order') {
                 'method' => $f['delivery'], 'address' => $f['address'], 'city' => $f['city'],
                 'district' => $f['district'], 'zip' => $f['zip'],
             ],
-            'payment' => ['method' => $f['payment'], 'paid' => false],
+            'payment' => ['method' => $f['payment'], 'paid' => false,
+                'gateway' => $f['payment'] === 'kart' ? (string)cfg('card.gateway') : '',
+                'state' => $f['payment'] === 'kart' ? 'awaiting' : ''],
             'consents' => [
                 'preinfo' => true, 'contract' => true, 'kvkk' => true,
                 'marketing' => $f['marketing'],
@@ -214,10 +219,14 @@ if ($do === 'order') {
             log_event('subscribe', $s['email'] . ' (sipariş)');
         }
 
-        mail_order_customer($order);
-        mail_order_shop($order);
         $_SESSION['cart'] = [];
         $_SESSION['form'] = [];
+        if ($isCard) {       // la carte est saisie sur la page sécurisée de la banque
+            header('Location: /odeme/?no=' . rawurlencode($order['no']) . '&t=' . rawurlencode($order['token']), true, 303);
+            exit;
+        }
+        mail_order_customer($order);
+        mail_order_shop($order);
         redir('?tamam=' . rawurlencode($order['no']) . '&t=' . rawurlencode($order['token']));
     }
 }
@@ -340,13 +349,14 @@ foreach ($methods as $k => $label) {
     if ($delivery === 'pickup' && $k === 'kapida') continue;
     if ($delivery !== 'pickup' && $k === 'magaza') continue;
     $hint = '';
+    if ($k === 'kart')   $hint = (string)cfg('card.note') . ' Ödemeyi onayladıktan sonra bankanızın 3D Secure sayfasına yönlendirilirsiniz.';
     if ($k === 'havale') $hint = 'Sipariş sonrası IBAN bilgilerimiz e-posta ile iletilir. Ödemesi 3 iş günü içinde ulaşmayan siparişler iptal edilir.';
     if ($k === 'kapida') $hint = 'Kargo görevlisine nakit veya kartla ödeme. Hizmet bedeli ' . money_tl((float)cfg('payment.cod_fee')) . '.';
     if ($k === 'magaza') $hint = 'Ürünü dükkânımızda teslim alırken nakit veya kartla ödersiniz.';
     echo '<label class="chk"><input type="radio" name="payment" value="' . e($k) . '" ' . ($payment === $k ? 'checked' : '') . ' onchange="this.form.do.value=\'\';this.form.submit()">'
         . '<span><b>' . e($label) . '</b>' . ($hint ? '<br><span class="muted">' . e($hint) . '</span>' : '') . '</span></label>';
 }
-if ((string)cfg('payment.card_note') !== '') echo '<p class="muted">' . e((string)cfg('payment.card_note')) . '</p>';
+if (!pay_enabled() && (string)cfg('payment.card_note') !== '') echo '<p class="muted">' . e((string)cfg('payment.card_note')) . '</p>';
 
 echo '<h2 style="margin-top:22px">Sipariş notu</h2>'
     . '<textarea name="note" maxlength="500" placeholder="Aracınızın marka/model bilgisi, kapı numarası, teslimat saati gibi notlarınız…">' . $v('note') . '</textarea>';
@@ -365,7 +375,8 @@ if (cfg('store.marketing_optin', true)) {
 }
 
 echo '<div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">'
-    . '<button class="btn amber" style="font-size:16px;padding:15px 26px">Siparişi onayla · ' . e(money_tl($totals['total'])) . '</button>'
+    . '<button class="btn amber" style="font-size:16px;padding:15px 26px">'
+    . ($payment === 'kart' ? 'Ödemeye geç · ' : 'Siparişi onayla · ') . e(money_tl($totals['total'])) . '</button>'
     . '<span class="muted">Bu düğmeye basmanız <b>ödeme yükümlülüğü</b> doğurur.</span></div>'
     . '</form>';
 
