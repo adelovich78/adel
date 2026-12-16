@@ -9,6 +9,7 @@ function render_dashboard(array $CFG): void
     $products = load_products();
     $orders = orders_load();
     $subs = subs_load();
+    $accs = acc_load();
 
     $open = array_values(array_filter($orders, fn($o) => in_array($o['status'] ?? '', ['new', 'confirmed', 'preparing'], true)));
     $today = array_filter($orders, fn($o) => date('Y-m-d', strtotime((string)$o['created'])) === date('Y-m-d'));
@@ -28,6 +29,7 @@ function render_dashboard(array $CFG): void
         . '<div class="kpi"><b>' . count($open) . '</b><span>İşlem bekleyen sipariş</span></div>'
         . '<div class="kpi"><b>' . count($today) . '</b><span>Bugünkü sipariş</span></div>'
         . '<div class="kpi"><b>' . h(money($revenue)) . ' ₺</b><span>Bu ayki ciro</span></div>'
+        . '<div class="kpi"><b>' . count($accs) . '</b><span>Üye müşteri</span></div>'
         . '<div class="kpi"><b>' . count(array_filter($subs, fn($s) => ($s['status'] ?? '') === 'confirmed')) . '</b><span>Onaylı abone</span></div>'
         . '</div>';
 

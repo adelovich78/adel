@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '5.1');
+define('YOM_VERSION', '6.0');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -18,6 +18,7 @@ define('PRODUCTS_FILE',    DATA_DIR . '/products.json');
 define('CUSTOM_CATS_FILE', DATA_DIR . '/categories.json');
 define('ORDERS_FILE',      DATA_DIR . '/orders.json');
 define('SUBSCRIBERS_FILE', DATA_DIR . '/subscribers.json');
+define('ACCOUNTS_FILE',    DATA_DIR . '/accounts.json');
 define('SETTINGS_FILE',    DATA_DIR . '/settings.json');
 define('COUNTERS_FILE',    DATA_DIR . '/counters.json');
 define('LEGAL_FILE',       DATA_DIR . '/legal.json');
@@ -166,6 +167,7 @@ require __DIR__ . '/lib/settings.php';
 require __DIR__ . '/lib/products.php';
 require __DIR__ . '/lib/orders.php';
 require __DIR__ . '/lib/subscribers.php';
+require __DIR__ . '/lib/accounts.php';
 require __DIR__ . '/lib/mailer.php';
 require __DIR__ . '/lib/payment.php';
 require __DIR__ . '/lib/legal.php';

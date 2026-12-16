@@ -1,8 +1,8 @@
-# Yıldız Oto Market — v5 kurulum ve kullanım kılavuzu
+# Yıldız Oto Market — v6 kurulum ve kullanım kılavuzu
 
 Bu sürümde siteye **gerçek bir sipariş sistemi**, **genişletilmiş yönetim paneli**,
-**VakıfBank sanal POS ile kart ödemesi**, **açık / koyu tema** ve **Türk mevzuatına uygun
-yasal altyapı** eklendi. Veritabanı gerekmez; her şey cPanel’deki dosyalar üzerinde çalışır.
+**VakıfBank sanal POS ile kart ödemesi**, **müşteri üyelik sistemi (hesabım)**,
+**açık / koyu tema** ve **Türk mevzuatına uygun yasal altyapı** eklendi. Veritabanı gerekmez; her şey cPanel’deki dosyalar üzerinde çalışır.
 
 ---
 
@@ -213,12 +213,14 @@ sitemap.php            /sitemap.xml olarak sunulur — tarihler otomatik güncel
 llms.php               /llms.txt olarak sunulur — yapay zekâ asistanları için mağaza künyesi
 robots.txt             Arama motoru ve yapay zekâ botları için kurallar
 api/lib.php            Ortak çekirdek
-api/lib/               settings · products · orders · subscribers · mailer · payment · legal · page
+api/lib/               settings · products · orders · subscribers · accounts · mailer · payment · legal · page
 api/products.php       Mağaza kataloğu (JSON)
 api/subscribe.php      Bülten kaydı
+api/me.php             Vitrindeki üyelik düğmesi için giriş durumu
 siparis/               Sipariş tüneli (sepet → bilgiler → onay)
 odeme/                 Kart ile ödeme (banka yönlendirme, sonuç, bildirim)
-siparis-takip/         Müşteri sipariş takibi
+siparis-takip/         Müşteri sipariş takibi (üyelik gerektirmez)
+hesap/                 Müşteri üyeliği: giriş, kayıt, siparişlerim, adreslerim, KVKK
 abonelik/              Abonelik onay / çıkış
 yasal/                 Yasal metinler
 admin/                 Yönetim paneli (index.php + pages/)
@@ -227,9 +229,42 @@ shop-data/             VERİLER — yedekleyin, silmeyin (web’den erişime kap
 
 ---
 
-## 10. Açık / koyu tema, mobil ve arama motorları
+## 10. Müşteri üyeliği (hesabım)
 
-**Tema.** Sitenin her sayfasında (vitrin, sipariş, yasal metinler ve yönetim paneli)
+Müşteriler `/hesap/` adresinden **ücretsiz** üye olur. Üyelik **zorunlu değildir**:
+üye olmadan da sipariş verilebilir, sipariş `/siparis-takip/` üzerinden sorgulanabilir.
+
+**Müşteri ne yapabilir?**
+
+- Üye olur (ad soyad, e-posta, şifre; telefon isteğe bağlı), e-posta doğrulaması yapar.
+- Şifresini unutursa e-postasına gelen, **2 saat geçerli, tek kullanımlık** bağlantıyla yeniler.
+- Siparişlerini ve geçmiş siparişlerini görür. **Üyelikten önce aynı e-posta ile verdiği
+  siparişler de hesabında görünür.**
+- Adres defteri tutar (en fazla 10 adres); sipariş formunda tek tıkla doldurur.
+- Bilgilerini ve kurumsal fatura bilgilerini günceller, şifresini değiştirir.
+- Kampanya e-postası tercihini açıp kapatır (işlem e-postaları her zaman gönderilir).
+- KVKK kapsamında **verilerini JSON olarak indirir** ve **hesabını kendisi siler**.
+
+**Sizin tarafınızda (Yönetim paneli → Müşteriler):**
+
+- Üye listesi, sipariş sayısı ve toplam harcama; e-posta, ad, telefon veya firmaya göre arama.
+- Müşterinin siparişlerine tek tıkla geçiş; CSV olarak dışa aktarma.
+- Şifre sıfırlama bağlantısı gönderme ve doğrulama e-postasını yeniden gönderme.
+- Hesabı **askıya alma** (giriş yapamaz) veya KVKK talebi üzerine **silme**.
+
+> **Şifreler panelde görünmez ve görünemez.** Bcrypt ile tek yönlü saklanır; siz de dâhil
+> kimse okuyamaz. Müşteriye yalnızca kendi belirleyeceği şekilde sıfırlama bağlantısı
+> gönderebilirsiniz. Hesap silinse bile fatura ve sipariş kayıtları yasal saklama süresi
+> boyunca (10 yıl) durmaya devam eder.
+
+Üyelik verileri `shop-data/accounts.json` dosyasındadır; oturum dosyaları gerekirse
+`shop-data/sessions/` klasöründe tutulur (her ikisi de web'e kapalıdır).
+
+---
+
+## 11. Açık / koyu tema, mobil ve arama motorları
+
+**Tema.** Sitenin her sayfasında (vitrin, sipariş, üyelik, yasal metinler ve yönetim paneli)
 başlıktaki ay / güneş düğmesi koyu ile açık tema arasında geçiş yapar. Seçim tarayıcıda
 `yom-theme` anahtarıyla saklanır, sayfa yenilense de korunur. Varsayılan **koyu** temadır.
 Açık temanın renkleri `assets/theme.css` dosyasındadır; yönetim panelininkiler
@@ -259,10 +294,11 @@ Telefonda üst menü sadeleşir, mağaza ve sipariş takibi bağlantıları baş
 
 ---
 
-## 11. Yedekleme
+## 12. Yedekleme
 
 Haftada bir cPanel Dosya Yöneticisi’nden `shop-data/` klasörünü sıkıştırıp indirin.
-Bu klasörde ürünler, siparişler, aboneler, ayarlar ve yüklenen fotoğraflar bulunur.
+Bu klasörde ürünler, siparişler, müşteri hesapları, aboneler, ayarlar ve yüklenen
+fotoğraflar bulunur.
 
 > `shop-data/settings.json` içinde **banka sanal POS şifreniz** bulunur. Yedeği
 > başkasıyla paylaşmayın; sunucu dışına çıkardığınız kopyaları şifreli saklayın.

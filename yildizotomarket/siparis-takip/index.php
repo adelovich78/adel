@@ -46,55 +46,14 @@ if (!$order) {
 }
 
 $o = $order;
-$steps = ['new', 'confirmed', 'preparing', 'shipped', 'delivered'];
-$idx = array_search($o['status'], $steps, true);
-echo '<div class="card"><h1>Sipariş ' . e($o['no']) . '</h1>'
-    . '<p class="muted">' . e(date('d.m.Y H:i', strtotime($o['created']))) . ' · '
-    . '<span class="badge" style="background:' . e(status_color($o['status'])) . ';color:#fff">' . e(status_label($o['status'])) . '</span></p>';
+echo order_detail_html($o);
 
-if ($idx !== false) {
-    echo '<ol class="steps">';
-    foreach ($steps as $i => $st) echo '<li class="' . ($i < $idx ? 'done' : ($i === $idx ? 'on' : '')) . '">' . e(status_label($st)) . '</li>';
-    echo '</ol>';
+// Raccourci vers l'espace client : les commandes y sont rassemblées.
+if (!acc_current_soft()) {
+    echo '<div class="card"><h3 style="margin-top:0">Tüm siparişleriniz tek yerde</h3>'
+        . '<p class="muted">Ücretsiz üyelik oluşturursanız bu ve önceki siparişlerinizi (aynı e-posta adresiyle verilenleri) '
+        . 'tek sayfadan takip eder, adreslerinizi kaydeder ve daha hızlı sipariş verirsiniz.</p>'
+        . '<p><a class="btn amber" href="/hesap/?p=kayit">Ücretsiz üye ol</a> '
+        . '<a class="btn ghost" href="/hesap/?p=giris">Giriş yap</a></p></div>';
 }
-
-$track = trim((string)($o['shipment']['tracking'] ?? ''));
-if ($track !== '') {
-    $link = tracking_link($track);
-    echo '<div class="flash info"><b>' . e((string)$o['shipment']['carrier']) . ' takip no:</b> ' . e($track)
-        . ($link ? ' · <a href="' . e($link) . '" target="_blank" rel="noopener">Gönderiyi sorgula ↗</a>' : '') . '</div>';
-}
-
-echo '<table class="items">';
-foreach ((array)$o['items'] as $it) {
-    echo '<tr><td><b>' . e($it['name']) . '</b>' . ($it['size'] !== '' ? '<div class="muted">' . e($it['size']) . '</div>' : '') . '</td>'
-        . '<td style="text-align:center">' . (int)$it['qty'] . ' adet</td>'
-        . '<td style="text-align:right"><b>' . e(money_tl((float)$it['line'])) . '</b></td></tr>';
-}
-echo '</table>';
-$t = $o['totals'];
-echo '<div style="max-width:360px;margin-left:auto;margin-top:12px">'
-    . '<div class="sum"><span>Ara toplam</span><span>' . e(money_tl((float)((($t['discount'] ?? 0) > 0) ? ($t['items_list'] ?? $t['items']) : $t['items']))) . '</span></div>'
-    . ((($t['discount'] ?? 0) > 0) ? '<div class="sum" style="color:#11602f"><span>İndirim</span><span>−' . e(money_tl((float)$t['discount'])) . '</span></div>' : '')
-    . '<div class="sum"><span>Kargo</span><span>' . ((float)$t['shipping'] > 0 ? e(money_tl((float)$t['shipping'])) : 'Ücretsiz') . '</span></div>'
-    . ((float)($t['cod_fee'] ?? 0) > 0 ? '<div class="sum"><span>Kapıda ödeme</span><span>' . e(money_tl((float)$t['cod_fee'])) . '</span></div>' : '')
-    . '<div class="sum" style="border-top:1px solid var(--line);padding-top:10px"><b>Toplam</b><b>' . e(money_tl((float)$t['total'])) . '</b></div></div>';
-
-echo '<div class="grid g2" style="margin-top:20px">'
-    . '<div><h3 style="margin-top:0">Teslimat</h3><p class="muted">' . e(delivery_label((string)$o['delivery']['method'])) . '<br>'
-    . ($o['delivery']['method'] === 'pickup' ? e((string)cfg('company.address'))
-        : e((string)$o['delivery']['address']) . '<br>' . e($o['delivery']['district'] . ' / ' . $o['delivery']['city']))
-    . '</p></div>'
-    . '<div><h3 style="margin-top:0">Ödeme</h3><p class="muted">' . e(payment_label((string)$o['payment']['method'])) . '</p></div>'
-    . '</div>';
-
-echo '<h3>Sipariş geçmişi</h3><ul class="muted">';
-foreach (array_reverse((array)$o['history']) as $h) {
-    echo '<li>' . e(date('d.m.Y H:i', strtotime((string)$h['at']))) . ' — ' . e(status_label((string)$h['status']))
-        . (trim((string)($h['note'] ?? '')) !== '' ? ' · ' . e((string)$h['note']) : '') . '</li>';
-}
-echo '</ul>';
-
-echo '<p class="muted">Siparişinizle ilgili her konuda ' . e((string)cfg('company.phone')) . ' veya ' . e((string)cfg('company.email')) . ' üzerinden bize ulaşabilirsiniz. '
-    . 'İade ve cayma hakkınız için <a href="/yasal/?s=iade">İptal, İade ve Cayma Hakkı</a> sayfasına bakın.</p></div>';
 page_foot();

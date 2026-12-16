@@ -52,8 +52,8 @@ Options -Indexes
 
 # Pages privées : jamais indexées
 <IfModule mod_setenvif.c>
-  SetEnvIf Request_URI "^/(admin|siparis|siparis-takip|abonelik|odeme|api)(/|$)" YOM_PRIVATE=1
-  SetEnvIf Request_URI "^/(admin|siparis|odeme)(/|$)" YOM_NOCACHE=1
+  SetEnvIf Request_URI "^/(admin|siparis|siparis-takip|abonelik|odeme|api|hesap)(/|$)" YOM_PRIVATE=1
+  SetEnvIf Request_URI "^/(admin|siparis|odeme|hesap)(/|$)" YOM_NOCACHE=1
 </IfModule>
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow" env=YOM_PRIVATE

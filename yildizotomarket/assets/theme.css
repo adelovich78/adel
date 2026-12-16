@@ -99,6 +99,29 @@ html[data-theme="light"] .yom-theme-btn .yom-ico-sun { display: block; }
 html[data-theme="light"] .yom-theme-btn .yom-ico-moon { display: none; }
 @media (prefers-reduced-motion: reduce) { .yom-theme-btn { transition: none; } }
 
+/* Üyelik (hesabım) düğmesi — tema düğmesiyle aynı görünüm */
+.yom-user-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex: none;
+  border-radius: .375rem;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  color: var(--foreground);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.yom-user-btn:hover { background: color-mix(in oklab, var(--foreground) 10%, transparent); border-color: color-mix(in oklab, var(--accent) 60%, transparent); }
+.yom-user-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.yom-user-btn svg { width: 1.15rem; height: 1.15rem; }
+.yom-user-btn.on { border-color: color-mix(in oklab, var(--primary) 70%, transparent); color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .yom-user-btn { transition: none; } }
+
 
 /* ------------------------------------------------------------------
    Mobil hero: metin fotoğrafın üstüne geldiği için görsel geri çekilir.
@@ -111,4 +134,22 @@ html[data-theme="light"] .yom-theme-btn .yom-ico-moon { display: none; }
   html[data-theme="light"] img[src*="/assets/hero-"] {
     opacity: .22;
   }
+}
+
+
+/* ------------------------------------------------------------------
+   Dar ekranlarda başlık: dört düğme (üyelik, tema, sepet, menü) yan yana
+   sığsın diye düğmeler ve aralıklar küçülür, logo yazısı daralır.
+   ------------------------------------------------------------------ */
+@media (max-width: 430px) {
+  header .ml-auto { gap: .25rem !important; }
+  header > div { gap: .5rem; padding-left: .75rem; padding-right: .75rem; }
+  .yom-user-btn, .yom-theme-btn { height: 2.1rem; width: 2.1rem; }
+  .yom-user-btn svg, .yom-theme-btn svg { width: 1rem; height: 1rem; }
+  header a[aria-label] img { height: 2.3rem; width: 2.3rem; }
+  header a[aria-label] .text-xl { font-size: 1.05rem; }
+  header a[aria-label] .tracking-\[0\.3em\] { letter-spacing: .2em; }
+}
+@media (max-width: 360px) {
+  .yom-user-btn, .yom-theme-btn { height: 1.95rem; width: 1.95rem; }
 }

@@ -27,11 +27,22 @@ function page_head(string $title, string $desc = '', bool $noindex = false): voi
         . '<header class="hd"><div class="wrap hdin">'
         . '<a class="brand" href="/"><img src="/assets/logo-vfdLcLwj.png" width="320" height="320" alt=""><span><b>YILDIZ</b><i>OTO MARKET</i></span></a>'
         . '<nav class="hdnav"><a href="/#store">Mağaza</a><a href="/siparis-takip/">Sipariş takibi</a>'
+        . account_button()
         . theme_button()
         . (trim((string)$c['phone']) !== '' ? '<a href="tel:' . e(preg_replace('/\s+/', '', (string)$c['phone'])) . '" class="tel">' . e($c['phone']) . '</a>' : '')
         . '</nav>'
-        . '<div class="hdsub"><a href="/#store">Mağaza</a><a href="/siparis-takip/">Sipariş takibi</a></div>'
+        . '<div class="hdsub"><a href="/#store">Mağaza</a><a href="/siparis-takip/">Sipariş takibi</a><a href="/hesap/">Hesabım</a></div>'
         . '</div></header><main class="wrap main">';
+}
+
+/** Üyelik (hesabım) düğmesi — giriş yapılmışsa baş harf rozeti gösterir. */
+function account_button(): string
+{
+    $me = function_exists('acc_current_soft') ? acc_current_soft() : null;
+    $label = $me ? 'Hesabım · ' . (string)($me['name'] ?: $me['email']) : 'Giriş yap / üye ol';
+    $ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+    return '<a class="yom-user-btn' . ($me ? ' on' : '') . '" href="/hesap/" aria-label="' . e($label) . '" title="' . e($label) . '">' . $ico . '</a>';
 }
 
 /** Açık / koyu tema düğmesi (site-extras.js tarafından çalıştırılır). */
@@ -116,7 +127,7 @@ a{color:var(--link)}
   .brand b{font-size:16px}
   .brand i{font-size:9px;letter-spacing:.22em}
   .hdnav{margin-left:auto;gap:10px;font-size:13px}
-  .hdnav a:not(.tel){display:none}
+  .hdnav a:not(.tel):not(.yom-user-btn){display:none}
   .hdnav .tel{padding:8px 12px}
 }
 @media(max-width:720px){
@@ -178,6 +189,33 @@ html[data-theme="dark"] .steps li.on{background:var(--amber);color:#1b1300;borde
 html[data-theme="dark"] .toc a.on{background:var(--amber);color:#1b1300;border-color:var(--amber)}
 .doc{font-size:15.5px}
 .doc h3{border-top:1px solid var(--line);padding-top:18px}
+.yom-user-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;width:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--chip-bg);color:var(--fg);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.yom-user-btn:hover{border-color:var(--link)}
+.yom-user-btn.on{border-color:var(--amber);color:var(--amber)}
+.yom-user-btn svg{width:19px;height:19px}
+.acc{display:grid;grid-template-columns:232px 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.acc{grid-template-columns:1fr}}
+.accnav{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;position:sticky;top:84px}
+@media(max-width:860px){.accnav{position:static;display:flex;flex-wrap:wrap;gap:6px}}
+.accnav a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--fg);font-weight:600;font-size:14.5px}
+.accnav a:hover{background:var(--zebra)}
+.accnav a.on{background:var(--navy);color:#fff}
+html[data-theme="dark"] .accnav a.on{background:var(--amber);color:#1b1300}
+.accnav a.out{color:var(--err)}
+.accnav hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:620px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:19px}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font:800 22px/1.2 Sora;margin-top:4px}
+.kpi span{font-size:13px;color:var(--muted)}
+.olist{width:100%;border-collapse:collapse;font-size:15px}
+.olist td,.olist th{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.olist th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.olist td:first-child a{white-space:nowrap}
+@media(max-width:620px){.olist{font-size:14px}.olist td,.olist th{padding:9px 5px}}
+.addrbox{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.addrbox.def{border-color:var(--amber)}
+.authbox{max-width:470px;margin:0 auto}
 .yom-theme-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;width:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--chip-bg);color:var(--fg);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 .yom-theme-btn:hover{border-color:var(--link)}
 .yom-theme-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
@@ -185,6 +223,6 @@ html[data-theme="dark"] .toc a.on{background:var(--amber);color:#1b1300;border-c
 .yom-theme-btn .yom-ico-sun{display:none}
 html[data-theme="light"] .yom-theme-btn .yom-ico-sun{display:block}
 html[data-theme="light"] .yom-theme-btn .yom-ico-moon{display:none}
-@media print{.hd,.ft,.toc,.btn,.yom-theme-btn{display:none}body{background:#fff;color:#000}.card{border:0;box-shadow:none;padding:0}}
+@media print{.hd,.ft,.toc,.btn,.yom-theme-btn,.accnav{display:none}body{background:#fff;color:#000}.card{border:0;box-shadow:none;padding:0}}
 CSS;
 }

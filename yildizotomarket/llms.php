@@ -55,6 +55,7 @@ echo $ln();
 echo $ln('- [Mağaza ve ürün kataloğu](' . $base . '/): fiyatlar, stok durumu ve sipariş.');
 echo $ln('- [Ürün verisi (JSON)](' . $base . '/api/products.php): güncel ürün, fiyat ve stok listesi.');
 echo $ln('- [Sipariş takibi](' . $base . '/siparis-takip/): sipariş numarası ile durum sorgulama.');
+echo $ln('- [Üyelik / hesabım](' . $base . '/hesap/): ücretsiz üyelik; sipariş geçmişi, adres defteri. Üyelik zorunlu değildir.');
 foreach (legal_docs() as $slug => $label) {
     echo $ln('- [' . $label . '](' . $base . '/yasal/?s=' . $slug . ')');
 }
@@ -64,4 +65,5 @@ echo $ln('## Notlar');
 echo $ln();
 echo $ln('- Fiyatlar Türk Lirası cinsinden ve KDV dâhildir; kaynak olarak yukarıdaki JSON uçları kullanılmalıdır.');
 echo $ln('- Stok ve fiyat bilgisi gün içinde değişebilir; kesin bilgi için mağaza aranmalıdır.');
-echo $ln('- /admin, /siparis, /odeme ve /api/subscribe.php taranmamalıdır.');
+echo $ln('- Sipariş vermek için üyelik gerekmez; isteyen müşteri ücretsiz hesap açabilir.');
+echo $ln('- /admin, /siparis, /odeme, /hesap ve /api/subscribe.php taranmamalıdır.');

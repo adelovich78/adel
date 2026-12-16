@@ -87,7 +87,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'l
 }
 
 // ---------- Routage ----------
-$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'subscribers', 'settings', 'legal', 'password'];
+$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password'];
 $page = (string)($_GET['p'] ?? 'dashboard');
 if (!in_array($page, $pages, true)) $page = 'dashboard';
 $module = in_array($page, ['product', 'products'], true) ? 'products'
@@ -116,7 +116,7 @@ if (isset($_GET['csv'])) {
 // ---------- Affichage ----------
 $titles = [
     'dashboard' => 'Özet', 'products' => 'Ürünler', 'product' => 'Ürün', 'categories' => 'Kategoriler',
-    'orders' => 'Siparişler', 'order' => 'Sipariş', 'subscribers' => 'Aboneler',
+    'orders' => 'Siparişler', 'order' => 'Sipariş', 'customers' => 'Müşteriler', 'subscribers' => 'Aboneler',
     'settings' => 'Ayarlar', 'legal' => 'Yasal metinler', 'password' => 'Şifre',
 ];
 admin_head($page, $titles[$page] ?? 'Yönetim');

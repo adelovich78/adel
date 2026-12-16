@@ -121,6 +121,7 @@ function order_create(array $data): array
             'no'        => order_new_no(),
             'token'     => new_token(16),
             'created'   => date('c'),
+            'account_id'=> (string)($data['account_id'] ?? ''),
             'status'    => (string)($data['status'] ?? 'new'),
             'items'     => $data['items'],
             'totals'    => $data['totals'],
@@ -218,4 +219,65 @@ function phone_tr(string $s): ?string
 function tr_cities(): array
 {
     return ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elâzığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkâri','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Sivas','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
+}
+
+/**
+ * Détail complet d'une commande (carte HTML).
+ * Partagé par /siparis-takip/ et par l'espace client /hesap/.
+ */
+function order_detail_html(array $o): string
+{
+    $steps = ['new', 'confirmed', 'preparing', 'shipped', 'delivered'];
+    $idx = array_search((string)$o['status'], $steps, true);
+    $h = '<div class="card"><h1>Sipariş ' . e((string)$o['no']) . '</h1>'
+        . '<p class="muted">' . e(date('d.m.Y H:i', strtotime((string)$o['created']))) . ' · '
+        . '<span class="badge" style="background:' . e(status_color((string)$o['status'])) . ';color:#fff">' . e(status_label((string)$o['status'])) . '</span></p>';
+
+    if ($idx !== false) {
+        $h .= '<ol class="steps">';
+        foreach ($steps as $i => $st) $h .= '<li class="' . ($i < $idx ? 'done' : ($i === $idx ? 'on' : '')) . '">' . e(status_label($st)) . '</li>';
+        $h .= '</ol>';
+    }
+
+    $track = trim((string)($o['shipment']['tracking'] ?? ''));
+    if ($track !== '') {
+        $link = tracking_link($track);
+        $h .= '<div class="flash info"><b>' . e((string)$o['shipment']['carrier']) . ' takip no:</b> ' . e($track)
+            . ($link ? ' · <a href="' . e($link) . '" target="_blank" rel="noopener">Gönderiyi sorgula ↗</a>' : '') . '</div>';
+    }
+
+    $h .= '<table class="items">';
+    foreach ((array)$o['items'] as $it) {
+        $h .= '<tr><td><b>' . e((string)$it['name']) . '</b>' . ((string)$it['size'] !== '' ? '<div class="muted">' . e((string)$it['size']) . '</div>' : '') . '</td>'
+            . '<td style="text-align:center">' . (int)$it['qty'] . ' adet</td>'
+            . '<td style="text-align:right"><b>' . e(money_tl((float)$it['line'])) . '</b></td></tr>';
+    }
+    $h .= '</table>';
+
+    $t = $o['totals'];
+    $h .= '<div style="max-width:360px;margin-left:auto;margin-top:12px">'
+        . '<div class="sum"><span>Ara toplam</span><span>' . e(money_tl((float)((($t['discount'] ?? 0) > 0) ? ($t['items_list'] ?? $t['items']) : $t['items']))) . '</span></div>'
+        . ((($t['discount'] ?? 0) > 0) ? '<div class="sum" style="color:#11602f"><span>İndirim</span><span>−' . e(money_tl((float)$t['discount'])) . '</span></div>' : '')
+        . '<div class="sum"><span>Kargo</span><span>' . ((float)$t['shipping'] > 0 ? e(money_tl((float)$t['shipping'])) : 'Ücretsiz') . '</span></div>'
+        . ((float)($t['cod_fee'] ?? 0) > 0 ? '<div class="sum"><span>Kapıda ödeme</span><span>' . e(money_tl((float)$t['cod_fee'])) . '</span></div>' : '')
+        . '<div class="sum" style="border-top:1px solid var(--line);padding-top:10px"><b>Toplam</b><b>' . e(money_tl((float)$t['total'])) . '</b></div></div>';
+
+    $h .= '<div class="grid g2" style="margin-top:20px">'
+        . '<div><h3 style="margin-top:0">Teslimat</h3><p class="muted">' . e(delivery_label((string)$o['delivery']['method'])) . '<br>'
+        . ((string)$o['delivery']['method'] === 'pickup' ? e((string)cfg('company.address'))
+            : e((string)$o['delivery']['address']) . '<br>' . e($o['delivery']['district'] . ' / ' . $o['delivery']['city']))
+        . '</p></div>'
+        . '<div><h3 style="margin-top:0">Ödeme</h3><p class="muted">' . e(payment_label((string)$o['payment']['method'])) . '</p></div>'
+        . '</div>';
+
+    $h .= '<h3>Sipariş geçmişi</h3><ul class="muted">';
+    foreach (array_reverse((array)$o['history']) as $hi) {
+        $h .= '<li>' . e(date('d.m.Y H:i', strtotime((string)$hi['at']))) . ' — ' . e(status_label((string)$hi['status']))
+            . (trim((string)($hi['note'] ?? '')) !== '' ? ' · ' . e((string)$hi['note']) : '') . '</li>';
+    }
+    $h .= '</ul>';
+
+    $h .= '<p class="muted">Siparişinizle ilgili her konuda ' . e((string)cfg('company.phone')) . ' veya ' . e((string)cfg('company.email')) . ' üzerinden bize ulaşabilirsiniz. '
+        . 'İade ve cayma hakkınız için <a href="/yasal/?s=iade">İptal, İade ve Cayma Hakkı</a> sayfasına bakın.</p></div>';
+    return $h;
 }

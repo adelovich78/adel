@@ -17,7 +17,7 @@
   var CONSENT_KEY = 'yom_consent';
   var THEME_KEY = 'yom-theme';
   var path = location.pathname;
-  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin)/.test(path);
+  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme)/.test(path);
 
   function lang() {
     try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; }
@@ -34,7 +34,8 @@
       newsBtn: 'Abone ol', newsPh: 'eposta@ornek.com',
       newsErr: 'Lütfen e-posta adresinizi ve onay kutusunu kontrol edin.',
       cartBtn: 'Siparişi tamamla', items: 'ürün', track: 'Sipariş takibi', contact: 'İletişim ve iade',
-      toDark: 'Koyu temaya geç', toLight: 'Açık temaya geç'
+      toDark: 'Koyu temaya geç', toLight: 'Açık temaya geç',
+      account: 'Giriş yap / üye ol', myAccount: 'Hesabım', accountLink: 'Hesabım ve siparişlerim'
     },
     en: {
       cookieTitle: 'Cookie and privacy notice',
@@ -47,7 +48,8 @@
       newsBtn: 'Subscribe', newsPh: 'you@example.com',
       newsErr: 'Please check your e-mail address and the consent box.',
       cartBtn: 'Complete order', items: 'items', track: 'Order tracking', contact: 'Contact & returns',
-      toDark: 'Switch to dark theme', toLight: 'Switch to light theme'
+      toDark: 'Switch to dark theme', toLight: 'Switch to light theme',
+      account: 'Sign in / register', myAccount: 'My account', accountLink: 'My account and orders'
     }
   };
   function t(k) { return (T[lang()] || T.tr)[k]; }
@@ -122,6 +124,7 @@
       + '<div><h4>' + t('helpTitle') + '</h4><div class="yom-links">'
       + '<a href="/siparis-takip/">' + t('track') + '</a>'
       + '<a href="/siparis/">' + t('cartBtn') + '</a>'
+      + '<a href="/hesap/">' + t('accountLink') + '</a>'
       + '<a href="/yasal/?s=iade">' + t('contact') + '</a>'
       + '<a href="#cerez" data-cookie-prefs>' + t('cookiePolicy') + '</a>'
       + '</div></div>'
@@ -278,6 +281,51 @@
     wireExistingThemeBtns();
   }
 
+  // ---------- Üyelik (hesabım) düğmesi ----------
+  var USER_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+  var meState = null;   // {logged, name} — bir kez sorulur
+
+  function makeUserBtn() {
+    var a = document.createElement('a');
+    a.className = 'yom-user-btn';
+    a.href = '/hesap/';
+    a.innerHTML = USER_ICO;
+    a.setAttribute('aria-label', t('account'));
+    a.setAttribute('title', t('account'));
+    return a;
+  }
+  function syncUserBtns() {
+    if (!meState) return;
+    var label = meState.logged ? (t('myAccount') + (meState.name ? ' · ' + meState.name : '')) : t('account');
+    var list = document.querySelectorAll('.yom-user-btn');
+    for (var i = 0; i < list.length; i++) {
+      list[i].setAttribute('aria-label', label);
+      list[i].setAttribute('title', label);
+      if (meState.logged) list[i].classList.add('on'); else list[i].classList.remove('on');
+    }
+  }
+  function fetchMe() {
+    if (meState) { syncUserBtns(); return; }
+    fetch('/api/me.php', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { meState = { logged: !!(d && d.logged), name: (d && d.name) || '' }; syncUserBtns(); })
+      .catch(function () {});
+  }
+  // Vitrinde düğme sepetin soluna eklenir (React hydration'dan sonra).
+  function userBtn() {
+    if (!onShopPage) {
+      var anchors = document.querySelectorAll('header [aria-label^="Sepetim"], header [aria-label^="My cart"], header [aria-label^="Cart"]');
+      for (var i = 0; i < anchors.length; i++) {
+        var a = anchors[i];
+        if (a.parentNode.querySelector('.yom-user-btn')) continue;
+        a.parentNode.insertBefore(makeUserBtn(), a);
+      }
+    }
+    fetchMe();
+    syncUserBtns();
+  }
+
   // ---------- Ürün yapılandırılmış verisi (SEO / yapay zekâ) ----------
   // Katalog admin panelinden değiştiği için JSON-LD, API'den okunarak üretilir.
   function productSchema() {
@@ -339,6 +387,7 @@
     }
     if (!consentStored()) showCookie();
     cartBtn();
+    userBtn();
     themeBtn();
     productSchema();
   }
@@ -367,7 +416,8 @@
       var mo = new MutationObserver(function () {
         if (onShopPage) return;
         if (!document.getElementById('yom-x')) mount();
-        else if (!document.querySelector('.yom-theme-btn')) themeBtn();
+        else if (!document.querySelector('.yom-theme-btn')) { themeBtn(); userBtn(); }
+        else if (!document.querySelector('.yom-user-btn')) userBtn();
       });
       mo.observe(document.body, { childList: true });
     }

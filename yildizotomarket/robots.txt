@@ -8,6 +8,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -23,6 +24,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -34,6 +36,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -45,6 +48,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -56,6 +60,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -67,6 +72,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -78,6 +84,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
@@ -88,6 +95,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 
@@ -97,6 +105,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
 

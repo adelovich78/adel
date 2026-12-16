@@ -136,6 +136,7 @@ function admin_nav(string $page): string
         'products'    => 'Ürünler',
         'categories'  => 'Kategoriler',
         'orders'      => 'Siparişler',
+        'customers'   => 'Müşteriler',
         'subscribers' => 'Aboneler',
         'settings'    => 'Ayarlar',
         'legal'       => 'Yasal metinler',

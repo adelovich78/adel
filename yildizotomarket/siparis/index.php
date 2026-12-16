@@ -7,15 +7,12 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/api/lib.php';
 
-session_name('yom_shop');
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
-session_start();
+shop_session_start();          // session partagée avec /hesap et /odeme
 
-$_SESSION['csrf'] ??= new_token(16);
 $_SESSION['cart'] ??= [];
 $_SESSION['form'] ??= [];
-$csrf = $_SESSION['csrf'];
+$csrf = (string)$_SESSION['csrf'];
+$me = acc_current();           // client connecté, ou null
 
 function check(): void
 {
@@ -108,6 +105,11 @@ if ($doneNo !== '') {
         echo '<p><a class="btn amber" href="' . e('/siparis-takip/?no=' . rawurlencode($o['no']) . '&t=' . rawurlencode($o['token'])) . '">Siparişimi takip et</a> '
             . '<a class="btn ghost" href="/#store">Alışverişe devam et</a></p>'
             . '<p class="muted">Sorularınız için: ' . e((string)cfg('company.phone')) . ' · ' . e((string)cfg('company.email')) . '</p></div>';
+        if (!acc_current()) {
+            echo '<div class="flash info" style="margin-top:4px"><b>Siparişlerinizi tek yerden takip edin.</b><br>'
+                . e((string)$o['customer']['email']) . ' adresiyle ücretsiz üyelik oluşturursanız bu sipariş otomatik olarak hesabınıza bağlanır. '
+                . '<a href="/hesap/?p=kayit">Üye ol</a></div>';
+        }
         echo '<script>try{localStorage.removeItem("yildiz-cart")}catch(e){}</script>';
     } else {
         echo '<div class="card"><h1>Sipariş bulunamadı</h1><p>Bağlantı geçersiz görünüyor. <a href="/siparis-takip/">Sipariş takibi</a> sayfasından numaranızla sorgulayabilirsiniz.</p></div>';
@@ -125,6 +127,48 @@ foreach ($lines as $l) $fixed[$l['p']['id']] = $l['qty'];
 $_SESSION['cart'] = $fixed;
 
 $f = $_SESSION['form'];
+
+// ---------- Client connecté : pré-remplissage ----------
+if ($me) {
+    // Une adresse enregistrée peut être appliquée d'un clic.
+    if ($do === 'useaddr') {
+        check();
+        $ad = acc_addr_find($me, (string)($_POST['aid'] ?? ''));
+        if ($ad) {
+            $_SESSION['form'] = ($_SESSION['form'] ?? []) + [];
+            $_SESSION['form']['address']  = (string)$ad['address'];
+            $_SESSION['form']['city']     = (string)$ad['city'];
+            $_SESSION['form']['district'] = (string)$ad['district'];
+            $_SESSION['form']['zip']      = (string)$ad['zip'];
+            if (trim((string)$ad['name']) !== '')  $_SESSION['form']['name']  = (string)$ad['name'];
+            if (trim((string)$ad['phone']) !== '') $_SESSION['form']['phone'] = (string)$ad['phone'];
+            $_SESSION['form']['addr_used'] = (string)$ad['id'];
+        }
+        redir('');
+    }
+    // Premier affichage : on part des informations du compte.
+    $base = [
+        'name'  => (string)$me['name'],
+        'phone' => (string)$me['phone'],
+        'email' => (string)$me['email'],
+        'type'  => (string)($me['type'] ?? 'bireysel'),
+        'company' => (string)($me['company'] ?? ''),
+        'tax_office' => (string)($me['tax_office'] ?? ''),
+        'tax_no' => (string)($me['tax_no'] ?? ''),
+    ];
+    $def = acc_addr_default($me);
+    if ($def && empty($f['address'])) {
+        $base['address']  = (string)$def['address'];
+        $base['city']     = (string)$def['city'];
+        $base['district'] = (string)$def['district'];
+        $base['zip']      = (string)$def['zip'];
+    }
+    foreach ($base as $k => $v) {
+        if ($v !== '' && trim((string)($f[$k] ?? '')) === '') $f[$k] = $v;
+    }
+    $_SESSION['form'] = $f;
+}
+
 $delivery = (string)($_POST['delivery'] ?? $f['delivery'] ?? (cfg('shipping.pickup') ? 'kargo' : 'kargo'));
 if ($delivery !== 'pickup') $delivery = 'kargo';
 $methods = payment_methods();
@@ -183,6 +227,7 @@ if ($do === 'order') {
         }
         $isCard = $f['payment'] === 'kart';
         $order = order_create([
+            'account_id' => $me ? (string)$me['id'] : '',
             'status' => $isCard ? 'payment' : 'new',
             'defer_stock' => $isCard,
             'items'  => $items,
@@ -217,6 +262,16 @@ if ($do === 'order') {
                 'token' => new_token(16),
             ]);
             log_event('subscribe', $s['email'] . ' (sipariş)');
+        }
+
+        // Le client connecté peut enregistrer cette adresse dans son carnet.
+        if ($me && !empty($_POST['save_addr']) && $f['delivery'] === 'kargo') {
+            acc_addr_save((string)$me['id'], [
+                'id' => '', 'label' => mb_substr($f['city'] !== '' ? $f['city'] : 'Adres', 0, 40),
+                'name' => $f['name'], 'phone' => (string)$phone, 'address' => $f['address'],
+                'city' => $f['city'], 'district' => $f['district'], 'zip' => $f['zip'],
+                'default' => empty($me['addresses']),
+            ]);
         }
 
         $_SESSION['cart'] = [];
@@ -258,6 +313,15 @@ if (!$lines) {
         . '<p><a class="btn amber" href="/#store">Mağazaya git</a></p></div>';
     page_foot();
     exit;
+}
+
+// ----- Üyelik bandı -----
+if ($me) {
+    echo '<div class="flash ok"><b>' . e((string)($me['name'] ?: $me['email'])) . '</b> olarak giriş yaptınız — '
+        . 'bilgileriniz aşağıda hazır. <a href="/hesap/">Hesabım</a></div>';
+} else {
+    echo '<div class="flash info">Üye misiniz? <a href="/hesap/?p=giris&devam=siparis">Giriş yapın</a>, '
+        . 'bilgileriniz otomatik dolsun. Üye olmadan da sipariş verebilirsiniz.</div>';
 }
 
 // ----- Panier -----
@@ -331,7 +395,17 @@ echo '<h2 style="margin-top:22px">İletişim bilgileri</h2><div class="grid g2">
     . '</div>';
 
 echo '<div id="addr" style="' . ($delivery === 'pickup' ? 'display:none' : '') . '">'
-    . '<h2 style="margin-top:22px">Teslimat adresi</h2>'
+    . '<h2 style="margin-top:22px">Teslimat adresi</h2>';
+if ($me && !empty($me['addresses'])) {
+    echo '<div class="muted" style="margin-bottom:8px">Kayıtlı adreslerinizden birini seçin:</div>'
+        . '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">';
+    foreach ((array)$me['addresses'] as $ad) {
+        echo '<button type="button" class="btn ghost sm" onclick="yomUseAddr(\'' . e((string)$ad['id']) . '\')">'
+            . e((string)$ad['label']) . ' · ' . e((string)$ad['district']) . '</button>';
+    }
+    echo '<a class="btn ghost sm" href="/hesap/?p=adres">+ Yeni adres</a></div>';
+}
+echo ''
     . '<div><label for="address">Açık adres *</label><textarea id="address" name="address" maxlength="400" placeholder="Mahalle, cadde/sokak, bina no, daire no" autocomplete="street-address">' . $v('address') . '</textarea></div>'
     . '<div class="grid g3" style="margin-top:14px">'
     . '<div><label for="city">İl *</label><select id="city" name="city"><option value="">Seçiniz…</option>';
@@ -342,6 +416,7 @@ echo '</select></div>'
     . '</div>'
     . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="inv_diff" value="1" ' . (!empty($f['inv_diff']) ? 'checked' : '') . ' onchange="document.getElementById(\'invb\').style.display=this.checked?\'\':\'none\'"><span>Fatura adresim teslimat adresimden farklı</span></label>'
     . '<div id="invb" style="' . (!empty($f['inv_diff']) ? '' : 'display:none') . '"><label for="inv_addr">Fatura adresi</label><textarea id="inv_addr" name="inv_addr" maxlength="400">' . $v('inv_addr') . '</textarea></div>'
+    . ($me ? '<label class="chk" style="margin-top:12px"><input type="checkbox" name="save_addr" value="1"><span>Bu adresi hesabıma kaydet</span></label>' : '')
     . '</div>';
 
 echo '<h2 style="margin-top:22px">Ödeme yöntemi</h2>';
@@ -379,6 +454,12 @@ echo '<div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-ite
     . ($payment === 'kart' ? 'Ödemeye geç · ' : 'Siparişi onayla · ') . e(money_tl($totals['total'])) . '</button>'
     . '<span class="muted">Bu düğmeye basmanız <b>ödeme yükümlülüğü</b> doğurur.</span></div>'
     . '</form>';
+
+if ($me && !empty($me['addresses'])) {
+    echo '<form method="post" id="uaf" style="display:none"><input type="hidden" name="csrf" value="' . e($csrf) . '">'
+        . '<input type="hidden" name="do" value="useaddr"><input type="hidden" name="aid" id="uaid"></form>'
+        . '<script>function yomUseAddr(id){document.getElementById("uaid").value=id;document.getElementById("uaf").submit();}</script>';
+}
 
 $infoItems = array_values(array_filter([
     trim((string)$sh['cutoff']),

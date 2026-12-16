@@ -181,3 +181,60 @@ function mail_sub_confirm(array $s): bool
         . 'Ticari elektronik iletileri dilediğiniz zaman, iletilerdeki bağlantıdan veya İleti Yönetim Sistemi (İYS) üzerinden reddedebilirsiniz.</p>';
     return send_mail((string)$s['email'], 'Abonelik onayı · ' . (string)cfg('company.brand'), $body);
 }
+
+// ---------------------------------------------------------------
+//  Comptes clients
+// ---------------------------------------------------------------
+function mail_account_welcome(array $acc): bool
+{
+    $url = site_url('/hesap/?p=dogrula&t=' . rawurlencode((string)$acc['verify_token']));
+    $body = '<h2 style="margin:0 0 10px;font-size:20px">Hoş geldiniz!</h2>'
+        . '<p style="margin:0 0 14px">' . e((string)cfg('company.brand')) . ' üyelik hesabınız oluşturuldu. '
+        . 'Artık siparişlerinizi takip edebilir, adreslerinizi kaydedebilir ve geçmiş siparişlerinizi görebilirsiniz.</p>'
+        . '<p style="margin:0 0 16px">E-posta adresinizi doğrulamak için:</p>'
+        . '<p><a href="' . e($url) . '" style="display:inline-block;background:#f2a516;color:#1b1300;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px">E-postamı doğrula</a></p>'
+        . '<p style="font-size:13px;color:#6b7590;margin-top:18px">Hesabınıza giriş: <a href="' . e(site_url('/hesap/')) . '">' . e(site_url('/hesap/')) . '</a><br>'
+        . 'Bu hesabı siz oluşturmadıysanız bu e-postayı yok sayın; hesap doğrulanmadan kullanılamaz hale gelir.</p>';
+    return send_mail((string)$acc['email'], 'Hesabınız oluşturuldu · ' . (string)cfg('company.brand'), $body);
+}
+
+function mail_account_verify(array $acc): bool
+{
+    $url = site_url('/hesap/?p=dogrula&t=' . rawurlencode((string)$acc['verify_token']));
+    $body = '<h2 style="margin:0 0 10px;font-size:20px">E-posta doğrulama</h2>'
+        . '<p style="margin:0 0 16px">Hesabınızın e-posta adresini doğrulamak için aşağıdaki düğmeye tıklayın.</p>'
+        . '<p><a href="' . e($url) . '" style="display:inline-block;background:#f2a516;color:#1b1300;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px">E-postamı doğrula</a></p>';
+    return send_mail((string)$acc['email'], 'E-posta doğrulama · ' . (string)cfg('company.brand'), $body);
+}
+
+function mail_account_reset(array $acc, string $token): bool
+{
+    $url = site_url('/hesap/?p=sifre-sifirla&t=' . rawurlencode($token));
+    $body = '<h2 style="margin:0 0 10px;font-size:20px">Şifre sıfırlama</h2>'
+        . '<p style="margin:0 0 16px">Hesabınızın şifresini sıfırlamak için aşağıdaki düğmeye tıklayın. '
+        . 'Bu bağlantı <b>2 saat</b> geçerlidir ve yalnızca bir kez kullanılabilir.</p>'
+        . '<p><a href="' . e($url) . '" style="display:inline-block;background:#f2a516;color:#1b1300;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px">Yeni şifre belirle</a></p>'
+        . '<p style="font-size:13px;color:#6b7590;margin-top:18px">Bu isteği siz yapmadıysanız hiçbir şey yapmanıza gerek yok; '
+        . 'mevcut şifreniz değişmez. Hesabınızın güvenliğinden şüpheleniyorsanız bize ulaşın: ' . e((string)cfg('company.phone')) . '</p>';
+    return send_mail((string)$acc['email'], 'Şifre sıfırlama · ' . (string)cfg('company.brand'), $body);
+}
+
+function mail_account_password_changed(array $acc): bool
+{
+    $body = '<h2 style="margin:0 0 10px;font-size:20px">Şifreniz değiştirildi</h2>'
+        . '<p style="margin:0 0 14px">Hesabınızın şifresi ' . e(date('d.m.Y H:i')) . ' tarihinde değiştirildi.</p>'
+        . '<p style="font-size:13px;color:#6b7590">Bu işlemi siz yapmadıysanız hemen bizimle iletişime geçin: '
+        . e((string)cfg('company.phone')) . ' · ' . e((string)cfg('company.email')) . '</p>';
+    return send_mail((string)$acc['email'], 'Şifreniz değiştirildi · ' . (string)cfg('company.brand'), $body);
+}
+
+function mail_account_deleted(array $acc): bool
+{
+    $body = '<h2 style="margin:0 0 10px;font-size:20px">Hesabınız silindi</h2>'
+        . '<p style="margin:0 0 14px">Talebiniz üzerine üyelik hesabınız ve kayıtlı adresleriniz silindi.</p>'
+        . '<p style="font-size:13px;color:#6b7590;line-height:1.7">Vergi Usul Kanunu ve Türk Ticaret Kanunu gereği '
+        . 'fatura ve sipariş kayıtları yasal saklama süresi boyunca (10 yıl) saklanmak zorundadır; bu kayıtlar '
+        . 'yalnızca yasal yükümlülükler için tutulur ve pazarlama amacıyla kullanılmaz. '
+        . 'KVKK kapsamındaki haklarınız için: <a href="' . e(site_url('/yasal/?s=basvuru')) . '">Veri Sahibi Başvuru Formu</a></p>';
+    return send_mail((string)$acc['email'], 'Hesabınız silindi · ' . (string)cfg('company.brand'), $body);
+}
