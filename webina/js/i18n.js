@@ -269,7 +269,8 @@ window.WEBINA_I18N = {
    "consult": "Danışmanlık",
    "accounting": "Mali müşavirlik",
    "education": "Eğitim & Okul",
-   "ecommerce": "E-ticaret"
+   "ecommerce": "E-ticaret",
+   "auto": "Otomotiv & Oto elektrik"
   },
   "demo": {
    "items": {
@@ -1675,7 +1676,8 @@ window.WEBINA_I18N = {
    "consult": "Consulting",
    "accounting": "Accounting firm",
    "education": "Education & Schools",
-   "ecommerce": "E-commerce"
+   "ecommerce": "E-commerce",
+   "auto": "Automotive & Auto electrics"
   },
   "demo": {
    "items": {
@@ -3081,7 +3083,8 @@ window.WEBINA_I18N = {
    "consult": "Conseil & Services",
    "accounting": "Expertise comptable",
    "education": "Éducation & Écoles",
-   "ecommerce": "E-commerce"
+   "ecommerce": "E-commerce",
+   "auto": "Automobile & Électricité auto"
   },
   "demo": {
    "items": {
@@ -4487,7 +4490,8 @@ window.WEBINA_I18N = {
    "consult": "استشارات وخدمات",
    "accounting": "خبرة محاسبية",
    "education": "تعليم ومدارس",
-   "ecommerce": "التجارة الإلكترونية"
+   "ecommerce": "التجارة الإلكترونية",
+   "auto": "السيارات وكهرباء السيارات"
   },
   "demo": {
    "items": {

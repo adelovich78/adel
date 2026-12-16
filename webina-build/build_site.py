@@ -121,7 +121,7 @@ V2 = {
 # ==========================================================================
 # Dictionnaire des 4 langues : textes conservés + nouvelle structure (content.py)
 # ==========================================================================
-CLIENT_CATS = ['design', 'press', 'lawacc', 'media', 'trade', 'consult', 'accounting', 'education', 'ecommerce']
+CLIENT_CATS = ['design', 'press', 'lawacc', 'media', 'trade', 'consult', 'accounting', 'education', 'ecommerce', 'auto']
 DICT = {}
 for l in LANGS:
     b = base[l]
@@ -192,12 +192,13 @@ CLIENTS = [
     {'title': 'New TR LIVE', 'cat': 'press', 'img': 'w-newtrlive-C2LJbWvW.webp', 'url': 'https://www.newtr.live/'},
     {'title': 'XY Academy Speaking Café', 'cat': 'education', 'img': 'w-xyacademy.webp', 'url': 'https://xy-academy.net/'},
     {'title': 'J AND J Global Store', 'cat': 'ecommerce', 'img': 'w-jjstore.webp', 'url': 'https://store.jandjglobal.net/'},
+    {'title': 'Yıldız Oto Market', 'cat': 'auto', 'img': 'w-yildizotomarket.webp', 'url': 'https://yildizotomarket.com/'},
 ]
 for p in CLIENTS:
     p['host'] = re.sub(r'^https?://(www\.)?|/$', '', p['url'])
 
 # Scène du héro : les vrais sites clients (même ordre que home.rotate) ; les démos ont leur propre page
-HERO = [CLIENTS[i] for i in [8, 2, 1, 9, 4, 6, 3]]
+HERO = [CLIENTS[i] for i in [10, 8, 2, 1, 9, 4, 6, 3]]
 HIRES = {p['img'] for p in HERO if os.path.exists(os.path.join(IMG, p['img'][:-5] + '-1024.webp'))}   # captures aussi en 1024 px (écrans haute densité)
 def hero_srcset(img):
     stem = img[:-5]
