@@ -1,5 +1,9 @@
+# Yıldız Oto Market — robots.txt
+# Mağazanın yapay zekâ asistanları için özeti: /llms.txt
+
 User-agent: *
 Allow: /
+Allow: /api/products.php
 Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
@@ -8,4 +12,93 @@ Disallow: /abonelik/
 Disallow: /odeme/
 Disallow: /api/
 
+# --- Yapay zekâ botları -------------------------------------------------
+# Katalog ve yasal metinler taranabilir; panel, sepet ve ödeme kapalıdır.
+# Taranmasını istemiyorsanız aşağıdaki "Allow: /" satırlarını "Disallow: /" yapın.
+
+User-agent: GPTBot
+Allow: /
+Allow: /api/products.php
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /api/products.php
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /api/products.php
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /api/products.php
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Allow: /api/products.php
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /api/products.php
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /odeme/
+
+# mod_rewrite kapalıysa plan /sitemap.php adresinden de alınabilir.
 Sitemap: https://www.yildizotomarket.com/sitemap.xml

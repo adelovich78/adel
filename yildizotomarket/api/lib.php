@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '4.0');
+define('YOM_VERSION', '5.1');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');

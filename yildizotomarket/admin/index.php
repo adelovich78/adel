@@ -53,7 +53,7 @@ if (!$authed) {
     unset($_SESSION['flash']);
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>Giriş — Mağaza Yönetimi</title><link rel="icon" href="/favicon.png">'
-        . '<style>' . admin_css() . '</style></head><body><div class="wrap login"><div class="card">'
+        . '<style>' . admin_css() . '</style>' . theme_boot_script() . '</head><body><div class="wrap login"><div class="card">'
         . '<div class="logo" style="margin-bottom:18px"><img src="/favicon.png" width="40" height="40" alt=""><div><b>' . h((string)cfg('company.brand')) . '</b><div class="muted">Mağaza yönetimi</div></div></div>';
     foreach ($flash as [$t, $m]) echo '<div class="flash ' . h($t) . '">' . $m . '</div>';
     echo '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="login">'

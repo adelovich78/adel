@@ -134,15 +134,38 @@ function admin_nav(string $page): string
     return $out;
 }
 
+/** Tema (açık/koyu) başlangıç betiği — yanıp sönmeyi önler. */
+function theme_boot_script(): string
+{
+    return '<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("yom-theme");'
+        . 'if(t!=="light"&&t!=="dark"){t="dark";}d.setAttribute("data-theme",t);d.style.colorScheme=t;}catch(e){}})();</script>';
+}
+
+/** Tema düğmesi ve davranışı (admin paneli site-extras.js yüklemez). */
+function theme_button_admin(): string
+{
+    return '<button type="button" class="yom-theme-btn" id="yom-theme" aria-label="Tema değiştir" title="Tema değiştir">'
+        . '<svg class="yom-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg>'
+        . '<svg class="yom-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>'
+        . '</button>'
+        . '<script>(function(){var b=document.getElementById("yom-theme");if(!b)return;'
+        . 'b.addEventListener("click",function(){var d=document.documentElement,'
+        . 'v=d.getAttribute("data-theme")==="light"?"dark":"light";'
+        . 'd.setAttribute("data-theme",v);d.style.colorScheme=v;'
+        . 'try{localStorage.setItem("yom-theme",v);}catch(e){}});})();</script>';
+}
+
 function admin_head(string $page, string $title): void
 {
     $brand = (string)cfg('company.brand');
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . h($title) . ' — Mağaza Yönetimi</title>'
-        . '<link rel="icon" href="/favicon.png" type="image/png"><style>' . admin_css() . '</style></head><body>'
+        . '<link rel="icon" href="/favicon.png" type="image/png"><style>' . admin_css() . '</style>'
+        . theme_boot_script() . '</head><body>'
         . '<div class="top"><div class="logo"><img src="/favicon.png" width="36" height="36" alt=""><div><b>Mağaza Yönetimi</b><small>' . h($brand) . '</small></div></div>'
         . '<nav class="mainnav">' . admin_nav($page) . '</nav>'
         . '<div class="sp"></div>'
+        . theme_button_admin()
         . '<a href="/" target="_blank" rel="noopener">Siteyi gör ↗</a>'
         . '<a href="' . admin_url(['p' => 'password']) . '">Şifre</a>'
         . '<form method="post" style="margin:0">' . csrf_field() . '<input type="hidden" name="do" value="logout"><button class="link">Çıkış</button></form>'
@@ -157,56 +180,71 @@ function admin_css(): string
 {
     return <<<'CSS'
 *,*::before,*::after{box-sizing:border-box}
-:root{--navy:#1b2a4f;--navy2:#2c4178;--amber:#f2a516;--bg:#f4f6fa;--card:#fff;--line:#e3e7ef;--muted:#6b7590;--red:#d93838;--green:#16a34a}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#141a2b;font-size:15px}
+:root{color-scheme:light;
+  --navy:#1b2a4f;--navy2:#2c4178;--amber:#f2a516;--bg:#f4f6fa;--card:#fff;--line:#e3e7ef;--muted:#6b7590;--red:#d93838;--green:#16a34a;
+  --fg:#141a2b;--field-bg:#fff;--chip-bg:#fff;--soft:#f6f7fa;--tag-bg:#eef1f7;--tag-fg:var(--navy);
+  --top-bg:var(--navy);--top-fg:#fff;--nav-fg:#cfd7e8;--nav-on-bg:#fff;--nav-on-fg:var(--navy);
+  --btn-bg:var(--navy);--btn-fg:#fff;--red-bd:#f3c9c9;
+  --ok-bg:#e8f7ee;--ok-fg:#11602f;--err-bg:#fde8e8;--err-fg:#9b1c1c;--info-bg:#eef3ff;--info-fg:#23407a;
+  --off-bg:#f1f1f1;--off-fg:#888;--shadow:0 1px 2px rgba(20,30,60,.04)}
+html[data-theme="dark"]{color-scheme:dark;
+  --navy:#0f1a30;--navy2:#8fc0ff;--bg:#0a1322;--card:#111c31;--line:#243350;--muted:#93a1bd;--red:#ff8d8d;--green:#4ade80;
+  --fg:#e8ecf5;--field-bg:#0d1829;--chip-bg:#152139;--soft:#0d1829;--tag-bg:#1b2843;--tag-fg:#b9c8e6;
+  --top-bg:#060e1c;--top-fg:#fff;--nav-fg:#9fb0cd;--nav-on-bg:var(--amber);--nav-on-fg:#1b1300;
+  --btn-bg:var(--amber);--btn-fg:#1b1300;--red-bd:#5a2a2a;
+  --ok-bg:#10301d;--ok-fg:#8ce0a8;--err-bg:#36161a;--err-fg:#ffb4b4;--info-bg:#15243f;--info-fg:#a9c8ff;
+  --off-bg:#222b3c;--off-fg:#8b93a5;--shadow:0 1px 2px rgba(0,0,0,.3)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
 a{color:var(--navy2)}
-.top{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top{background:var(--top-bg);color:var(--top-fg);padding:10px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
 .top b{font-size:16px}.top small{opacity:.65;display:block;font-size:12px}
 .top .sp{flex:1}
-.top>a,.top button.link{color:#fff;opacity:.85;text-decoration:none;font-size:14px;background:none;border:0;cursor:pointer;padding:6px 8px}
+.top>a,.top button.link{color:var(--top-fg);opacity:.85;text-decoration:none;font-size:14px;background:none;border:0;cursor:pointer;padding:6px 8px}
 .top>a:hover,.top button.link:hover{opacity:1}
 .logo{display:flex;align-items:center;gap:10px}.logo img{border-radius:8px}
 .mainnav{display:flex;gap:4px;flex-wrap:wrap}
-.mainnav a{color:#cfd7e8;text-decoration:none;padding:7px 12px;border-radius:9px;font-size:14px;font-weight:600}
+.mainnav a{color:var(--nav-fg);text-decoration:none;padding:7px 12px;border-radius:9px;font-size:14px;font-weight:600}
 .mainnav a:hover{background:rgba(255,255,255,.1);color:#fff}
-.mainnav a.on{background:#fff;color:var(--navy)}
+.mainnav a.on{background:var(--nav-on-bg);color:var(--nav-on-fg)}
 .mainnav .n{font-style:normal;background:var(--amber);color:#1b1300;border-radius:99px;padding:1px 7px;font-size:12px;margin-left:4px}
 .wrap{max-width:1240px;margin:0 auto;padding:22px 16px 70px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow)}
 h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:18px 0 10px}
 .muted{color:var(--muted);font-size:13px}
-.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;background:var(--navy);color:#fff}
-.btn:hover{background:var(--navy2)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;background:var(--btn-bg);color:var(--btn-fg)}
+.btn:hover{background:var(--navy2);color:var(--btn-fg)}
+html[data-theme="dark"] .btn:hover{filter:brightness(1.08);background:var(--btn-bg)}
+.btn.ghost:hover{border-color:var(--muted)}
 .btn.amber{background:var(--amber);color:#1b1300}
-.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
-.btn.red{background:#fff;color:var(--red);border:1px solid #f3c9c9}
+.btn.ghost{background:var(--chip-bg);color:var(--fg);border:1px solid var(--line)}
+.btn.red{background:var(--chip-bg);color:var(--red);border:1px solid var(--red-bd)}
 .btn.sm{padding:6px 10px;font-size:13px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-input[type=text],input[type=password],input[type=number],input[type=date],input[type=email],input[type=url],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=email],input[type=url],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--field-bg);color:var(--fg)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 4px rgba(44,65,120,.12)}
 textarea{min-height:96px;resize:vertical}
 label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
 .grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 @media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
 .flash{padding:12px 16px;border-radius:12px;margin-bottom:16px;font-weight:600}
-.flash.ok{background:#e8f7ee;color:#11602f}.flash.err{background:#fde8e8;color:#9b1c1c}.flash.info{background:#eef3ff;color:#23407a}
+.flash.ok{background:var(--ok-bg);color:var(--ok-fg)}.flash.err{background:var(--err-bg);color:var(--err-fg)}.flash.info{background:var(--info-bg);color:var(--info-fg)}
 .flash a{color:inherit}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-td.img img{width:52px;height:64px;object-fit:contain;background:#f6f7fa;border-radius:8px}
+td.img img{width:52px;height:64px;object-fit:contain;background:var(--soft);border-radius:8px}
 .pin{width:110px!important;text-align:right;font-weight:700}
-.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#eef1f7;color:var(--navy)}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--tag-bg);color:var(--tag-fg)}
 .off{opacity:.45}
 .st{border:0;border-radius:99px;padding:5px 10px;font-weight:700;font-size:12px;cursor:pointer}
-.st.on{background:#e8f7ee;color:var(--green)}.st.no{background:#f1f1f1;color:#888}
+.st.on{background:var(--ok-bg);color:var(--green)}.st.no{background:var(--off-bg);color:var(--off-fg)}
 .row-actions{display:flex;gap:4px;flex-wrap:wrap}.row-actions form{margin:0}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
-.preview{width:140px;height:175px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#f6f7fa}
+.preview{width:140px;height:175px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .login{max-width:390px;margin:10vh auto}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .kpi b{display:block;font-size:26px;line-height:1.2}
 .kpi span{color:var(--muted);font-size:13px}
 .chk{display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:14px;margin:8px 0}
@@ -214,7 +252,15 @@ td.img img{width:52px;height:64px;object-fit:contain;background:#f6f7fa;border-r
 fieldset{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
 legend{font-weight:700;font-size:14px;padding:0 8px}
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
-.sticky-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px 0;margin-top:18px;display:flex;gap:10px}
+.sticky-actions{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:14px 0;margin-top:18px;display:flex;gap:10px}
 @media(max-width:760px){.hide-m{display:none}td,th{padding:8px 4px}}
+.yom-theme-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;width:34px;flex:none;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:var(--top-fg);cursor:pointer;padding:0}
+.yom-theme-btn:hover{background:rgba(255,255,255,.18)}
+.yom-theme-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.yom-theme-btn svg{width:17px;height:17px}
+.yom-theme-btn .yom-ico-sun{display:none}
+html[data-theme="light"] .yom-theme-btn .yom-ico-sun{display:block}
+html[data-theme="light"] .yom-theme-btn .yom-ico-moon{display:none}
+@media print{.yom-theme-btn{display:none}}
 CSS;
 }

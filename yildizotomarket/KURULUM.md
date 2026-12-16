@@ -1,8 +1,8 @@
-# Yıldız Oto Market — v4 kurulum ve kullanım kılavuzu
+# Yıldız Oto Market — v5 kurulum ve kullanım kılavuzu
 
-Bu sürümde siteye **gerçek bir sipariş sistemi**, **genişletilmiş yönetim paneli** ve
-**Türk mevzuatına uygun yasal altyapı** eklendi. Veritabanı gerekmez; her şey cPanel’deki
-dosyalar üzerinde çalışır.
+Bu sürümde siteye **gerçek bir sipariş sistemi**, **genişletilmiş yönetim paneli**,
+**VakıfBank sanal POS ile kart ödemesi**, **açık / koyu tema** ve **Türk mevzuatına uygun
+yasal altyapı** eklendi. Veritabanı gerekmez; her şey cPanel’deki dosyalar üzerinde çalışır.
 
 ---
 
@@ -207,7 +207,11 @@ Sistem cPanel’in `mail()` fonksiyonunu kullanır. Spam’e düşmemesi için:
 
 ```
 index.html             Vitrin (React) — değiştirilmedi, yalnızca <head>’e eklenti yapıldı
-site-extras.js         Çerez bandı, yasal alt bant, bülten formu, "Siparişi tamamla" düğmesi
+site-extras.js         Çerez bandı, yasal alt bant, bülten formu, "Siparişi tamamla" ve tema düğmesi
+assets/theme.css       Açık tema renkleri (koyu tema sitenin kendi renkleridir)
+sitemap.php            /sitemap.xml olarak sunulur — tarihler otomatik güncellenir
+llms.php               /llms.txt olarak sunulur — yapay zekâ asistanları için mağaza künyesi
+robots.txt             Arama motoru ve yapay zekâ botları için kurallar
 api/lib.php            Ortak çekirdek
 api/lib/               settings · products · orders · subscribers · mailer · payment · legal · page
 api/products.php       Mağaza kataloğu (JSON)
@@ -221,7 +225,41 @@ admin/                 Yönetim paneli (index.php + pages/)
 shop-data/             VERİLER — yedekleyin, silmeyin (web’den erişime kapalıdır)
 ```
 
-## 10. Yedekleme
+---
+
+## 10. Açık / koyu tema, mobil ve arama motorları
+
+**Tema.** Sitenin her sayfasında (vitrin, sipariş, yasal metinler ve yönetim paneli)
+başlıktaki ay / güneş düğmesi koyu ile açık tema arasında geçiş yapar. Seçim tarayıcıda
+`yom-theme` anahtarıyla saklanır, sayfa yenilense de korunur. Varsayılan **koyu** temadır.
+Açık temanın renkleri `assets/theme.css` dosyasındadır; yönetim panelininkiler
+`admin/lib.php` içinde tanımlıdır.
+
+**Mobil.** Tüm sayfalar 320 piksel genişliğe kadar yatay kaydırma olmadan çalışır.
+Telefonda üst menü sadeleşir, mağaza ve sipariş takibi bağlantıları başlığın altına iner.
+
+**Arama motorları ve yapay zekâ.**
+
+- `/sitemap.xml` artık `sitemap.php` tarafından üretilir; ürün veya yasal metin
+  güncellediğinizde tarihler kendiliğinden yenilenir. Google Search Console’a
+  `https://alanadiniz.com/sitemap.xml` adresini ekleyin.
+- `/llms.txt` adresi ChatGPT, Claude, Perplexity gibi asistanlara mağaza bilgilerini,
+  kargo ve iade koşullarını ve ürün kategorilerini özet olarak verir. İçeriği
+  Ayarlar sayfasındaki bilgilerden otomatik üretilir — elle düzenlemeniz gerekmez.
+- `robots.txt` yönetim paneli, sipariş ve ödeme klasörlerini kapatır; ürün listesini
+  (`/api/products.php`) ve yapay zekâ botlarını açık bırakır. Yapay zekâ botlarının
+  sitenizi okumasını istemiyorsanız `robots.txt` içindeki `Allow: /` satırlarını
+  `Disallow: /` yapın.
+- Ürün sayfalarına Google’ın zengin sonuçlarda kullandığı **Product / Offer** veri
+  işaretlemesi (JSON-LD) otomatik eklenir: fiyat, para birimi ve stok durumu.
+
+> `.htaccess` dosyası `/sitemap.xml` ve `/llms.txt` adreslerini bu PHP dosyalarına
+> yönlendirir. Sunucunuzda `mod_rewrite` kapalıysa adresler `/sitemap.php` ve
+> `/llms.php` olarak da çalışır.
+
+---
+
+## 11. Yedekleme
 
 Haftada bir cPanel Dosya Yöneticisi’nden `shop-data/` klasörünü sıkıştırıp indirin.
 Bu klasörde ürünler, siparişler, aboneler, ayarlar ve yüklenen fotoğraflar bulunur.

@@ -12,6 +12,10 @@ Options -Indexes
   # Les données de la boutique ne sont jamais servies directement
   RewriteRule ^shop-data/(?!uploads/).* - [F,L]
 
+  # Plan du site et fiche llms.txt générés dynamiquement (dates et catalogue à jour)
+  RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+  RewriteRule ^llms\.txt$ /llms.php [L]
+
   # Site d'une page : toute URL inexistante renvoie vers l'accueil
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

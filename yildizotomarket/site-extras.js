@@ -3,6 +3,7 @@
    · KVKK / çerez onay bandı
    · Yasal bağlantılar ve bülten formu (alt bant)
    · Sepeti tamamlama düğmesi (/siparis)
+   · Açık / koyu tema düğmesi
    Vitrin React ile oluşturulduğundan, bu bileşenler sayfa
    yüklendikten sonra eklenir ve silinirse yeniden eklenir.
    ============================================================ */
@@ -14,6 +15,7 @@
   var CART_KEY = 'yildiz-cart';
   var LANG_KEY = 'yildiz-lang';
   var CONSENT_KEY = 'yom_consent';
+  var THEME_KEY = 'yom-theme';
   var path = location.pathname;
   var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin)/.test(path);
 
@@ -31,7 +33,8 @@
       newsConsent: 'Ticari elektronik ileti gönderilmesine ve bu amaçla kişisel verilerimin işlenmesine açık rıza veriyorum.',
       newsBtn: 'Abone ol', newsPh: 'eposta@ornek.com',
       newsErr: 'Lütfen e-posta adresinizi ve onay kutusunu kontrol edin.',
-      cartBtn: 'Siparişi tamamla', items: 'ürün', track: 'Sipariş takibi', contact: 'İletişim ve iade'
+      cartBtn: 'Siparişi tamamla', items: 'ürün', track: 'Sipariş takibi', contact: 'İletişim ve iade',
+      toDark: 'Koyu temaya geç', toLight: 'Açık temaya geç'
     },
     en: {
       cookieTitle: 'Cookie and privacy notice',
@@ -43,7 +46,8 @@
       newsConsent: 'I consent to receiving commercial electronic messages and to the processing of my personal data for this purpose.',
       newsBtn: 'Subscribe', newsPh: 'you@example.com',
       newsErr: 'Please check your e-mail address and the consent box.',
-      cartBtn: 'Complete order', items: 'items', track: 'Order tracking', contact: 'Contact & returns'
+      cartBtn: 'Complete order', items: 'items', track: 'Order tracking', contact: 'Contact & returns',
+      toDark: 'Switch to dark theme', toLight: 'Switch to light theme'
     }
   };
   function t(k) { return (T[lang()] || T.tr)[k]; }
@@ -62,30 +66,38 @@
   ];
 
   // ---------- Stiller ----------
+  // Renkler değişkenlerden gelir; açık temada aşağıdaki blok devreye girer.
   var css = ''
+    + ':root{--yl-bg:#06101f;--yl-fg:#c7d0e2;--yl-head:#fff;--yl-muted:#8a98b4;--yl-muted2:#9fadc6;'
+    + '--yl-rule:rgba(255,255,255,.1);--yl-field-bg:#0d1a2e;--yl-field-bd:#2a3b5c;--yl-field-fg:#fff;'
+    + '--yl-ck-bg:#101c33;--yl-ck-fg:#dfe6f2;--yl-ck-ok-bg:#f5b82e;--yl-ck-ok-fg:#1b1300;--yl-ck-min-bg:#1d2b47;--yl-ck-min-fg:#dfe6f2;--yl-ck-link:#8ab4ff;--yl-err:#ffb4b4;--yl-ok:#8ce0a8}'
+    + 'html[data-theme="light"]{--yl-bg:#eef1f7;--yl-fg:#3a4769;--yl-head:#0a1630;--yl-muted:#64708c;--yl-muted2:#5a6782;'
+    + '--yl-rule:rgba(10,22,48,.12);--yl-field-bg:#fff;--yl-field-bd:#c8d0e0;--yl-field-fg:#121829;'
+    + '--yl-ck-bg:#fff;--yl-ck-fg:#121829;--yl-ck-ok-bg:#0a1630;--yl-ck-ok-fg:#fff;--yl-ck-min-bg:#e3e8f2;--yl-ck-min-fg:#0a1630;--yl-ck-link:#1f4f9c;--yl-err:#b32020;--yl-ok:#116b32}'
     + '#yom-x{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}'
     + '#yom-x a{color:inherit}'
-    + '.yom-legal{background:#06101f;color:#c7d0e2;padding:30px 0 22px;font-size:14px;line-height:1.7}'
+    + '.yom-legal{background:var(--yl-bg);color:var(--yl-fg);padding:30px 0 22px;font-size:14px;line-height:1.7}'
     + '.yom-in{max-width:1180px;margin:0 auto;padding:0 20px}'
     + '.yom-cols{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:28px}'
     + '@media(max-width:860px){.yom-cols{grid-template-columns:1fr}}'
-    + '.yom-legal h4{font-family:Sora,Manrope,sans-serif;color:#fff;font-size:14px;margin:0 0 10px;letter-spacing:.02em}'
+    + '.yom-legal h4{font-family:Sora,Manrope,sans-serif;color:var(--yl-head);font-size:14px;margin:0 0 10px;letter-spacing:.02em}'
     + '.yom-links{display:flex;flex-direction:column;gap:6px}'
-    + '.yom-links a,.yom-legal a{color:#c7d0e2;text-decoration:none}'
+    + '.yom-links a,.yom-legal a{color:var(--yl-fg);text-decoration:none}'
     + '.yom-links a:hover,.yom-legal a:hover{color:#f2a516;text-decoration:underline}'
-    + '.yom-news input[type=email]{width:100%;border:1px solid #2a3b5c;background:#0d1a2e;color:#fff;border-radius:10px;padding:11px 13px;font:inherit}'
+    + 'html[data-theme="light"] .yom-links a:hover,html[data-theme="light"] .yom-legal a:hover{color:#1f4f9c}'
+    + '.yom-news input[type=email]{width:100%;border:1px solid var(--yl-field-bd);background:var(--yl-field-bg);color:var(--yl-field-fg);border-radius:10px;padding:11px 13px;font:inherit}'
     + '.yom-news input[type=email]:focus{outline:none;border-color:#f2a516}'
     + '.yom-news button{background:#f2a516;color:#1b1300;border:0;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;font:700 14px Manrope,sans-serif}'
-    + '.yom-news label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#9fadc6;margin:10px 0 0;cursor:pointer}'
+    + '.yom-news label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--yl-muted2);margin:10px 0 0;cursor:pointer}'
     + '.yom-news input[type=checkbox]{margin-top:2px;width:16px;height:16px;flex:none;accent-color:#f2a516}'
     + '.yom-msg{font-size:13px;margin-top:10px;min-height:18px}'
-    + '.yom-note{border-top:1px solid rgba(255,255,255,.1);margin-top:22px;padding-top:14px;color:#8a98b4;font-size:12.5px}'
-    + '#yom-cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;background:#fff;color:#121829;border-radius:16px;box-shadow:0 18px 50px rgba(6,16,31,.28);padding:18px 20px;max-width:720px;margin:0 auto;font-size:14px;line-height:1.6}'
+    + '.yom-note{border-top:1px solid var(--yl-rule);margin-top:22px;padding-top:14px;color:var(--yl-muted);font-size:12.5px}'
+    + '#yom-cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;background:var(--yl-ck-bg);color:var(--yl-ck-fg);border:1px solid var(--yl-rule);border-radius:16px;box-shadow:0 18px 50px rgba(6,16,31,.28);padding:18px 20px;max-width:720px;margin:0 auto;font-size:14px;line-height:1.6}'
     + '#yom-cookie b{display:block;font-family:Sora,sans-serif;margin-bottom:6px}'
     + '#yom-cookie .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}'
     + '#yom-cookie button{border:0;border-radius:10px;padding:11px 18px;font:700 14px Manrope,sans-serif;cursor:pointer}'
-    + '#yom-cookie .ok{background:#0a1630;color:#fff}#yom-cookie .min{background:#eef1f7;color:#0a1630}'
-    + '#yom-cookie a{color:#22355f}'
+    + '#yom-cookie .ok{background:var(--yl-ck-ok-bg);color:var(--yl-ck-ok-fg)}#yom-cookie .min{background:var(--yl-ck-min-bg);color:var(--yl-ck-min-fg)}'
+    + '#yom-cookie a{color:var(--yl-ck-link)}'
     + '#yom-cart{position:fixed;right:18px;bottom:88px;z-index:2147482000;background:#f2a516;color:#1b1300;border-radius:999px;padding:14px 20px;font:800 15px Manrope,sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(6,16,31,.3);display:none;align-items:center;gap:10px}'
     + '#yom-cart:hover{filter:brightness(.96)}'
     + '#yom-cart i{font-style:normal;background:#0a1630;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px}'
@@ -135,18 +147,18 @@
       var msg = root.querySelector('#yom-news-m');
       var email = (f.email.value || '').trim();
       var consent = f.consent.checked;
-      if (!email || email.indexOf('@') < 1 || !consent) { msg.style.color = '#ffb4b4'; msg.textContent = t('newsErr'); return; }
-      msg.style.color = '#9fadc6';
+      if (!email || email.indexOf('@') < 1 || !consent) { msg.style.color = 'var(--yl-err)'; msg.textContent = t('newsErr'); return; }
+      msg.style.color = 'var(--yl-muted2)';
       msg.textContent = '…';
       var body = new URLSearchParams({ email: email, consent: '1', website: f.website.value || '' });
       fetch('/api/subscribe.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body.toString() })
         .then(function (r) { return r.json().catch(function () { return { ok: false, message: 'Beklenmeyen bir hata oluştu.' }; }); })
         .then(function (d) {
-          msg.style.color = d.ok ? '#8ce0a8' : '#ffb4b4';
+          msg.style.color = d.ok ? 'var(--yl-ok)' : 'var(--yl-err)';
           msg.textContent = d.message || (d.ok ? 'Teşekkürler!' : 'İşlem tamamlanamadı.');
           if (d.ok) f.reset();
         })
-        .catch(function () { msg.style.color = '#ffb4b4'; msg.textContent = 'Bağlantı kurulamadı, lütfen tekrar deneyin.'; });
+        .catch(function () { msg.style.color = 'var(--yl-err)'; msg.textContent = 'Bağlantı kurulamadı, lütfen tekrar deneyin.'; });
     });
   }
 
@@ -202,6 +214,118 @@
     a.style.display = (n > 0 && !onShopPage) ? 'inline-flex' : 'none';
   }
 
+
+  // ---------- Açık / koyu tema ----------
+  var SUN = '<svg class="yom-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg>';
+  var MOON = '<svg class="yom-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
+
+  function themeNow() {
+    var t = document.documentElement.getAttribute('data-theme');
+    return t === 'light' ? 'light' : 'dark';
+  }
+  function applyTheme(v) {
+    var d = document.documentElement;
+    d.setAttribute('data-theme', v);
+    d.style.colorScheme = v;
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', v === 'light' ? '#f7f8fc' : '#0a1630');
+    try { localStorage.setItem(THEME_KEY, v); } catch (e) {}
+    syncThemeBtns();
+  }
+  function syncThemeBtns() {
+    var light = themeNow() === 'light';
+    var label = light ? t('toDark') : t('toLight');
+    var list = document.querySelectorAll('.yom-theme-btn');
+    for (var i = 0; i < list.length; i++) {
+      list[i].setAttribute('aria-label', label);
+      list[i].setAttribute('title', label);
+      list[i].setAttribute('aria-pressed', light ? 'true' : 'false');
+    }
+  }
+  function wireThemeBtn(b) {
+    if (b.getAttribute('data-yom-wired')) return;
+    b.setAttribute('data-yom-wired', '1');
+    b.addEventListener('click', function () {
+      applyTheme(themeNow() === 'light' ? 'dark' : 'light');
+    });
+  }
+  function makeThemeBtn() {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'yom-theme-btn';
+    b.innerHTML = SUN + MOON;
+    wireThemeBtn(b);
+    return b;
+  }
+  // PHP sayfalarındaki düğmeler HTML'de hazırdır: hemen bağlanır.
+  function wireExistingThemeBtns() {
+    var existing = document.querySelectorAll('.yom-theme-btn');
+    for (var j = 0; j < existing.length; j++) wireThemeBtn(existing[j]);
+    syncThemeBtns();
+  }
+  // Vitrinde düğme sepetin soluna eklenir. React hydration'ı bozmamak için
+  // yalnızca mount() içinden, yani sayfa yerleştikten sonra çağrılır.
+  function themeBtn() {
+    if (!onShopPage) {
+      var anchors = document.querySelectorAll('header [aria-label^="Sepetim"], header [aria-label^="My cart"], header [aria-label^="Cart"]');
+      for (var i = 0; i < anchors.length; i++) {
+        var a = anchors[i];
+        var prev = a.previousElementSibling;
+        if (prev && prev.classList && prev.classList.contains('yom-theme-btn')) continue;
+        a.parentNode.insertBefore(makeThemeBtn(), a);
+      }
+    }
+    wireExistingThemeBtns();
+  }
+
+  // ---------- Ürün yapılandırılmış verisi (SEO / yapay zekâ) ----------
+  // Katalog admin panelinden değiştiği için JSON-LD, API'den okunarak üretilir.
+  function productSchema() {
+    if (onShopPage || document.getElementById('yom-ld')) return;
+    fetch('/api/products.php', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.products) || [];
+        if (!list.length || document.getElementById('yom-ld')) return;
+        var items = [];
+        for (var i = 0; i < list.length && i < 60; i++) {
+          var p = list[i];
+          var name = (p.name && (p.name.tr || p.name.en)) || '';
+          if (!name || !(p.price > 0)) continue;
+          var item = {
+            '@type': 'Product',
+            name: name,
+            image: location.origin + (p.img || ''),
+            sku: p.sku || p.id,
+            offers: {
+              '@type': 'Offer',
+              price: String(p.price),
+              priceCurrency: 'TRY',
+              availability: p.stock_state === 'out' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+              url: location.origin + '/#store'
+            }
+          };
+          if (p.brand) item.brand = { '@type': 'Brand', name: p.brand };
+          if (p.desc && (p.desc.tr || p.desc.en)) item.description = p.desc.tr || p.desc.en;
+          if (p.cat && p.cat.tr) item.category = p.cat.tr;
+          items.push({ '@type': 'ListItem', position: items.length + 1, item: item });
+        }
+        if (!items.length) return;
+        var el = document.createElement('script');
+        el.type = 'application/ld+json';
+        el.id = 'yom-ld';
+        el.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Yıldız Oto Market ürün kataloğu',
+          numberOfItems: items.length,
+          itemListElement: items
+        });
+        document.head.appendChild(el);
+      })
+      .catch(function () {});
+  }
+
   // ---------- Montaj ----------
   function mount() {
     injectCss();
@@ -215,6 +339,8 @@
     }
     if (!consentStored()) showCookie();
     cartBtn();
+    themeBtn();
+    productSchema();
   }
 
   function ready(fn) {
@@ -223,6 +349,8 @@
   }
 
   ready(function () {
+    injectCss();
+    wireExistingThemeBtns();    // PHP sayfalarında tema düğmesi beklemeden çalışır
     // Vitrin React'in yerleşmesini bekle, sonra ekle
     setTimeout(mount, 400);
     setTimeout(mount, 1600);
@@ -237,7 +365,9 @@
     // React yeniden çizip bileşenleri kaldırırsa geri ekle
     if (window.MutationObserver) {
       var mo = new MutationObserver(function () {
-        if (!onShopPage && !document.getElementById('yom-x')) mount();
+        if (onShopPage) return;
+        if (!document.getElementById('yom-x')) mount();
+        else if (!document.querySelector('.yom-theme-btn')) themeBtn();
       });
       mo.observe(document.body, { childList: true });
     }
