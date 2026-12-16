@@ -1,0 +1,209 @@
+<?php
+// Commandes : création, statuts, expédition (Yurtiçi Kargo), stock.
+defined('YOM_LIB') || exit;
+
+function order_statuses(): array
+{
+    return [
+        'new'       => ['Yeni sipariş',        '#2c4178'],
+        'confirmed' => ['Onaylandı',           '#1d4ed8'],
+        'preparing' => ['Hazırlanıyor',        '#b45309'],
+        'shipped'   => ['Kargoya verildi',     '#0e7490'],
+        'delivered' => ['Teslim edildi',       '#16a34a'],
+        'cancelled' => ['İptal edildi',        '#6b7280'],
+        'returned'  => ['İade / cayma',        '#9333ea'],
+        'refunded'  => ['Ücret iade edildi',   '#be185d'],
+    ];
+}
+function status_label(string $s): string { return order_statuses()[$s][0] ?? $s; }
+function status_color(string $s): string { return order_statuses()[$s][1] ?? '#6b7280'; }
+
+function payment_methods(): array
+{
+    $p = cfg('payment');
+    $out = [];
+    if (!empty($p['transfer'])) $out['havale'] = 'Havale / EFT ile ödeme';
+    if (!empty($p['cod']))      $out['kapida'] = 'Kapıda ödeme (nakit / kart)';
+    if (!empty($p['store']))    $out['magaza'] = 'Mağazadan teslim alırken ödeme';
+    return $out;
+}
+function payment_label(string $m): string { return payment_methods()[$m] ?? ($m === 'havale' ? 'Havale / EFT' : ($m === 'kapida' ? 'Kapıda ödeme' : 'Mağazada ödeme')); }
+function delivery_label(string $m): string { return $m === 'pickup' ? 'Mağazadan teslim alma (Kepez / Antalya)' : (string)cfg('shipping.carrier') . ' ile adrese teslim'; }
+
+function orders_load(): array
+{
+    $l = read_json(ORDERS_FILE) ?? [];
+    return array_values(array_filter($l, 'is_array'));
+}
+function orders_save(array $list): void { write_json(ORDERS_FILE, array_values($list)); }
+
+function order_find(string $no): ?array
+{
+    foreach (orders_load() as $o) if (($o['no'] ?? '') === $no) return $o;
+    return null;
+}
+
+function order_new_no(): string
+{
+    $prefix = (string)cfg('store.order_prefix', 'YOM');
+    $period = date('ym');
+    $n = next_counter('order', $period);
+    return sprintf('%s-%s-%04d', $prefix, $period, $n);
+}
+
+/**
+ * Calcule le total d'une commande.
+ * $lines : [['p' => produit normalisé, 'qty' => int], ...]
+ */
+function order_totals(array $lines, string $delivery, string $payment): array
+{
+    $sub = 0.0; $listSub = 0.0; $freeShipAll = count($lines) > 0;
+    foreach ($lines as $l) {
+        $pr = pricing($l['p']);
+        $sub += $pr['final'] * $l['qty'];
+        $listSub += $pr['base'] * $l['qty'];
+        if (!$l['p']['free_ship']) $freeShipAll = false;
+    }
+    $ship = 0.0;
+    if ($delivery !== 'pickup') {
+        $fee = (float)cfg('shipping.fee', 0);
+        $freeOver = (float)cfg('shipping.free_over', 0);
+        $ship = ($freeShipAll || ($freeOver > 0 && $sub >= $freeOver)) ? 0.0 : $fee;
+    }
+    $cod = ($payment === 'kapida') ? (float)cfg('payment.cod_fee', 0) : 0.0;
+    $total = round($sub + $ship + $cod, 2);
+    $kdv = (int)cfg('store.kdv', 20);
+    return [
+        'items_list'  => round($listSub, 2),
+        'items'       => round($sub, 2),
+        'discount'    => round($listSub - $sub, 2),
+        'shipping'    => round($ship, 2),
+        'cod_fee'     => round($cod, 2),
+        'total'       => $total,
+        'kdv_rate'    => $kdv,
+        'kdv_amount'  => round($total - $total / (1 + $kdv / 100), 2),
+        'free_over'   => (float)cfg('shipping.free_over', 0),
+        'free_missing'=> max(0.0, round((float)cfg('shipping.free_over', 0) - $sub, 2)),
+    ];
+}
+
+/** Transforme un panier [id => qty] en lignes valides + problèmes rencontrés. */
+function cart_lines(array $cart): array
+{
+    $products = load_products();
+    $byId = [];
+    foreach ($products as $p) $byId[$p['id']] = $p;
+    $lines = []; $issues = [];
+    foreach ($cart as $id => $qty) {
+        $id = (string)$id; $qty = (int)$qty;
+        if ($qty <= 0) continue;
+        $p = $byId[$id] ?? null;
+        if (!$p || !$p['active']) { $issues[] = 'Ürün artık satışta değil ve sepetten çıkarıldı.'; continue; }
+        $max = max_qty($p);
+        if ($max <= 0) { $issues[] = '“' . $p['name']['tr'] . '” stokta kalmadı, sepetten çıkarıldı.'; continue; }
+        if ($qty > $max) { $issues[] = '“' . $p['name']['tr'] . '” için en fazla ' . $max . ' adet sipariş verebilirsiniz.'; $qty = $max; }
+        $lines[] = ['p' => $p, 'qty' => $qty];
+    }
+    return [$lines, $issues];
+}
+
+/** Enregistre la commande, décrémente le stock, renvoie la commande créée. */
+function order_create(array $data): array
+{
+    return with_lock('orders', function () use ($data) {
+        $order = [
+            'no'        => order_new_no(),
+            'token'     => new_token(16),
+            'created'   => date('c'),
+            'status'    => 'new',
+            'items'     => $data['items'],
+            'totals'    => $data['totals'],
+            'customer'  => $data['customer'],
+            'delivery'  => $data['delivery'],
+            'payment'   => $data['payment'],
+            'shipment'  => ['carrier' => (string)cfg('shipping.carrier'), 'tracking' => '', 'sent_at' => ''],
+            'consents'  => $data['consents'],
+            'note'      => (string)($data['note'] ?? ''),
+            'admin_note'=> '',
+            'history'   => [['at' => date('c'), 'status' => 'new', 'note' => 'Sipariş internet sitesinden alındı.']],
+        ];
+        $list = orders_load();
+        array_unshift($list, $order);
+        orders_save($list);
+
+        // Décrémentation du stock suivi
+        $products = load_products();
+        $changed = false;
+        foreach ($order['items'] as $it) {
+            $i = product_index($products, (string)$it['id']);
+            if ($i === null || !$products[$i]['track_stock']) continue;
+            $products[$i]['stock'] = max(0, $products[$i]['stock'] - (int)$it['qty']);
+            $changed = true;
+        }
+        if ($changed) save_products($products);
+
+        log_event('order', $order['no'] . ' · ' . money($order['totals']['total']) . ' ₺ · ' . $order['customer']['name']);
+        return $order;
+    });
+}
+
+function order_update(string $no, callable $fn): ?array
+{
+    return with_lock('orders', function () use ($no, $fn) {
+        $list = orders_load();
+        foreach ($list as $i => $o) {
+            if (($o['no'] ?? '') !== $no) continue;
+            $list[$i] = $fn($o);
+            orders_save($list);
+            return $list[$i];
+        }
+        return null;
+    });
+}
+
+function order_set_status(string $no, string $status, string $note = ''): ?array
+{
+    if (!isset(order_statuses()[$status])) return null;
+    return order_update($no, function (array $o) use ($status, $note) {
+        $o['status'] = $status;
+        $o['history'][] = ['at' => date('c'), 'status' => $status, 'note' => $note];
+        return $o;
+    });
+}
+
+/** Remet en stock les articles d'une commande annulée / retournée. */
+function order_restock(string $no): void
+{
+    $o = order_find($no);
+    if (!$o || !empty($o['restocked'])) return;
+    $products = load_products();
+    $changed = false;
+    foreach ((array)($o['items'] ?? []) as $it) {
+        $i = product_index($products, (string)$it['id']);
+        if ($i === null || !$products[$i]['track_stock']) continue;
+        $products[$i]['stock'] += (int)$it['qty'];
+        $changed = true;
+    }
+    if ($changed) save_products($products);
+    order_update($no, function (array $x) { $x['restocked'] = true; return $x; });
+}
+
+function order_public_url(array $o): string
+{
+    return site_url('/siparis-takip/?no=' . rawurlencode($o['no']) . '&t=' . rawurlencode($o['token']));
+}
+
+/** Validation d'un numéro de téléphone turc → format 05XX XXX XX XX. */
+function phone_tr(string $s): ?string
+{
+    $d = preg_replace('/\D+/', '', $s) ?? '';
+    if (str_starts_with($d, '90')) $d = substr($d, 2);
+    if (strlen($d) === 10 && $d[0] === '5') $d = '0' . $d;
+    if (strlen($d) !== 11 || !str_starts_with($d, '05')) return null;
+    return substr($d, 0, 4) . ' ' . substr($d, 4, 3) . ' ' . substr($d, 7, 2) . ' ' . substr($d, 9, 2);
+}
+
+function tr_cities(): array
+{
+    return ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elâzığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkâri','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Sivas','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
+}

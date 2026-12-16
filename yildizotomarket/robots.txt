@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /shop-data/
+Disallow: /siparis/
+Disallow: /siparis-takip/
+Disallow: /abonelik/
+Disallow: /api/
+
+Sitemap: https://www.yildizotomarket.com/sitemap.xml

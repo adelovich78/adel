@@ -1,0 +1,442 @@
+[
+ {
+  "id": "kontak",
+  "img": "/products/404-kontak.webp",
+  "price": 160,
+  "size": "200 ml",
+  "cat": {
+   "tr": "Elektrik bakım",
+   "en": "Electrical care"
+  },
+  "name": {
+   "tr": "404 Kontak Sprey (Yağsız)",
+   "en": "404 Contact Cleaner Spray (Non-oil)"
+  },
+  "desc": {
+   "tr": "Elektrik ve elektronik kontaklardaki toz, nem ve oksidi temizler; yağ bırakmadan hızla buharlaşır. Sigorta kutusu, soket, konnektör ve devre kartları için idealdir.",
+   "en": "Cleans dust, moisture and oxide from electrical and electronic contacts and evaporates quickly without leaving oil. Ideal for fuse boxes, sockets, connectors and circuit boards."
+  },
+  "active": true,
+  "order": 0
+ },
+ {
+  "id": "pu50",
+  "img": "/products/selsil-pu50.webp",
+  "price": 245,
+  "size": "280 ml",
+  "cat": {
+   "tr": "Yapıştırıcı & mastik",
+   "en": "Adhesives & sealants"
+  },
+  "name": {
+   "tr": "Selsil PU 50 Profesyonel Mastik",
+   "en": "Selsil PU 50 Professional Sealant"
+  },
+  "desc": {
+   "tr": "Poliüretan esaslı profesyonel mastik. Karoser, metal ve plastik birleşimlerinde sızdırmazlık ve elastik yapıştırma sağlar; kuruduktan sonra esnekliğini korur, titreşime dayanıklıdır.",
+   "en": "Polyurethane-based professional sealant. Seals and elastically bonds body, metal and plastic joints; stays flexible once cured and withstands vibration."
+  },
+  "active": true,
+  "order": 1
+ },
+ {
+  "id": "ninja",
+  "img": "/products/selsil-ninja.webp",
+  "price": 150,
+  "size": "50 g + 200 ml",
+  "cat": {
+   "tr": "Yapıştırıcı & mastik",
+   "en": "Adhesives & sealants"
+  },
+  "name": {
+   "tr": "Selsil Ninja Hızlı Yapıştırıcı + Aktivatör",
+   "en": "Selsil Ninja Super Glue + Activator"
+  },
+  "desc": {
+   "tr": "50 g süper hızlı yapıştırıcı ve 200 ml sprey aktivatörden oluşan set. Aktivatör yapışmayı saniyelere indirir; plastik, metal, kauçuk, ahşap/MDF ve seramikte güçlü ve kalıcı bağ sağlar.",
+   "en": "Kit with 50 g super fast adhesive and 200 ml activator spray. The activator cuts bonding time to seconds; strong, lasting bond on plastic, metal, rubber, wood/MDF and ceramic."
+  },
+  "active": true,
+  "order": 2
+ },
+ {
+  "id": "pas",
+  "img": "/products/selsil-pas.webp",
+  "price": 130,
+  "size": "200 ml",
+  "cat": {
+   "tr": "Bakım spreyleri",
+   "en": "Care sprays"
+  },
+  "name": {
+   "tr": "Selsil Pas Sökücü ve Yağlayıcı",
+   "en": "Selsil Rust Remover & Lubricant"
+  },
+  "desc": {
+   "tr": "Paslı ve sıkışmış cıvata, somun ve mekanizmalara nüfuz ederek çözer. Pas söker, yağlar ve yüzeyi korozyona karşı korur.",
+   "en": "Penetrates and frees rusted, seized bolts, nuts and mechanisms. Removes rust, lubricates and protects against corrosion."
+  },
+  "active": true,
+  "order": 3
+ },
+ {
+  "id": "wd40",
+  "img": "/products/wd40.webp",
+  "price": 270,
+  "size": "200 ml",
+  "cat": {
+   "tr": "Bakım spreyleri",
+   "en": "Care sprays"
+  },
+  "name": {
+   "tr": "WD-40 Çok Amaçlı Sprey",
+   "en": "WD-40 Multi-Use Spray"
+  },
+  "desc": {
+   "tr": "Çok amaçlı bakım spreyi: gıcırtıları susturur, nemi uzaklaştırır, temizler ve korur, paslanmış bağlantıları çözer, sıkışmış mekanizmaları çalıştırır.",
+   "en": "Multi-use maintenance spray: stops squeaks, drives out moisture, cleans and protects, loosens rusted parts and frees sticky mechanisms."
+  },
+  "active": true,
+  "order": 4
+ },
+ {
+  "id": "saf-su",
+  "img": "/products/temiz-saf-su.webp",
+  "price": 80,
+  "size": "0,95 L",
+  "cat": {
+   "tr": "Sıvılar & saf su",
+   "en": "Fluids & distilled water"
+  },
+  "name": {
+   "tr": "Temiz Saf Su",
+   "en": "Temiz Distilled Water"
+  },
+  "desc": {
+   "tr": "Minerallerden arındırılmış saf su. Akü, radyatör ve buharlı ütüde güvenle kullanılır; kireç, pas ve tortu yapmaz, cihaz ömrünü uzatır.",
+   "en": "Demineralised pure water. Safe for batteries, radiators and steam irons; leaves no limescale, rust or deposits and extends equipment life."
+  },
+  "active": true,
+  "order": 5
+ },
+ {
+  "id": "aypet-antifriz",
+  "img": "/products/aypet-antifriz.webp",
+  "price": 190,
+  "size": "1 L",
+  "cat": {
+   "tr": "Antifriz & soğutma",
+   "en": "Antifreeze & cooling"
+  },
+  "name": {
+   "tr": "Aypet Kırmızı Antifriz -37°C",
+   "en": "Aypet Red Antifreeze -37°C"
+  },
+  "desc": {
+   "tr": "Kırmızı radyatör antifrizi. -37°C'ye kadar donmaya karşı korur, korozyonu önler; dört mevsim kullanılabilir. Farklı renk antifrizlerle karıştırmayın.",
+   "en": "Red radiator antifreeze. Protects against freezing down to -37°C and prevents corrosion; suitable for all-season use. Do not mix with other antifreeze colours."
+  },
+  "active": true,
+  "order": 6
+ },
+ {
+  "id": "aypet-mavi-3l",
+  "img": "/products/aypet-mavi-3l.webp",
+  "price": 450,
+  "size": "3 L",
+  "cat": {
+   "tr": "Antifriz & soğutma",
+   "en": "Antifreeze & cooling"
+  },
+  "name": {
+   "tr": "Aypet Hybrid Mavi Antifriz -37°C",
+   "en": "Aypet Hybrid Blue Antifreeze -37°C"
+  },
+  "desc": {
+   "tr": "4 mevsim kullanıma uygun hibrit mavi antifriz. Soğutma sistemini -37°C'ye kadar donmaya ve korozyona karşı korur. Farklı renk antifrizlerle karıştırmayın.",
+   "en": "Four-season hybrid blue antifreeze. Protects the cooling system against freezing down to -37°C and against corrosion. Do not mix with other antifreeze colours."
+  },
+  "active": true,
+  "order": 7
+ },
+ {
+  "id": "po-dot3",
+  "img": "/products/po-dot3.webp",
+  "price": 240,
+  "size": "400 ml",
+  "cat": {
+   "tr": "Fren",
+   "en": "Brakes"
+  },
+  "name": {
+   "tr": "Petrol Ofisi DOT 3 Fren Yağı",
+   "en": "Petrol Ofisi DOT 3 Brake Fluid"
+  },
+  "desc": {
+   "tr": "Sentetik esaslı hidrolik fren yağı. DOT 3 öngörülen fren ve debriyaj sistemleri için. Fren hidroliği nem çektiği için düzenli değiştirilmelidir.",
+   "en": "Synthetic-based hydraulic brake fluid for brake and clutch systems that specify DOT 3. Brake fluid absorbs moisture, so it should be replaced regularly."
+  },
+  "active": true,
+  "order": 8
+ },
+ {
+  "id": "po-dot4",
+  "img": "/products/po-dot4.webp",
+  "price": 290,
+  "size": "400 ml",
+  "cat": {
+   "tr": "Fren",
+   "en": "Brakes"
+  },
+  "name": {
+   "tr": "Petrol Ofisi DOT 4 Fren Yağı",
+   "en": "Petrol Ofisi DOT 4 Brake Fluid"
+  },
+  "desc": {
+   "tr": "Yüksek kaynama noktalı DOT 4 hidrolik fren yağı. ABS'li ve DOT 4 öngörülen modern fren ve debriyaj sistemleri için.",
+   "en": "High-boiling-point DOT 4 hydraulic brake fluid for modern brake and clutch systems with ABS that specify DOT 4."
+  },
+  "active": true,
+  "order": 9
+ },
+ {
+  "id": "luber-dot4",
+  "img": "/products/luber-dot4.webp",
+  "price": 250,
+  "size": "500 ml",
+  "cat": {
+   "tr": "Fren",
+   "en": "Brakes"
+  },
+  "name": {
+   "tr": "Luber DOT 4 Fren ve Debriyaj Hidroliği",
+   "en": "Luber DOT 4 Brake & Clutch Fluid"
+  },
+  "desc": {
+   "tr": "DOT 4 standardında fren ve debriyaj hidroliği. Hidrolik fren ve debriyaj sistemlerinde tamamlama ve komple değişim için.",
+   "en": "DOT 4 brake and clutch fluid for topping up or fully replacing fluid in hydraulic brake and clutch systems."
+  },
+  "active": true,
+  "order": 10
+ },
+ {
+  "id": "selsil-rainbow",
+  "img": "/products/selsil-rainbow.webp",
+  "price": 220,
+  "size": "400 ml",
+  "cat": {
+   "tr": "Boya",
+   "en": "Paint"
+  },
+  "name": {
+   "tr": "Selsil Rainbow Akrilik Sprey Boya",
+   "en": "Selsil Rainbow Acrylic Spray Paint"
+  },
+  "desc": {
+   "tr": "Akrilik esaslı, hızlı kuruyan profesyonel sprey boya. Metal, ahşap, plastik ve beton yüzeylerde iç ve dış mekânda kullanılır. Renk seçenekleri için bize danışın.",
+   "en": "Fast-drying professional acrylic spray paint for metal, wood, plastic and concrete, indoors and outdoors. Ask us for available colours."
+  },
+  "active": true,
+  "order": 11
+ },
+ {
+  "id": "abro-smoke-stop",
+  "img": "/products/abro-smoke-stop.webp",
+  "price": 390,
+  "size": "354 ml",
+  "cat": {
+   "tr": "Motor bakım & katkılar",
+   "en": "Engine care & additives"
+  },
+  "name": {
+   "tr": "ABRO Smoke Stop Duman Kesici",
+   "en": "ABRO Smoke Stop"
+  },
+  "desc": {
+   "tr": "Motor yağı katkısı. Egzoz dumanını azaltır, yağ viskozitesini artırır ve sesli çalışan motorları sessizleştirir. Her tür motor yağıyla karışır.",
+   "en": "Engine oil additive. Helps reduce exhaust smoke, increases oil viscosity and quiets noisy engines. Mixes with any oil."
+  },
+  "active": true,
+  "order": 12
+ },
+ {
+  "id": "abro-enjektor",
+  "img": "/products/abro-enjektor.webp",
+  "price": 340,
+  "size": "354 ml",
+  "cat": {
+   "tr": "Motor bakım & katkılar",
+   "en": "Engine care & additives"
+  },
+  "name": {
+   "tr": "ABRO Benzin Enjektör Temizleyici",
+   "en": "ABRO Fuel Injector Cleaner"
+  },
+  "desc": {
+   "tr": "Benzinli araçlar için konsantre enjektör temizleyici. Reçine, vernik ve karbon birikintilerini çözer, motor teklemesini giderir. 80 litreye kadar yakıta yeterlidir.",
+   "en": "Concentrated injector cleaner for petrol engines. Dissolves gum, varnish and carbon deposits and eliminates engine hesitation. Treats up to 80 litres of fuel."
+  },
+  "active": true,
+  "order": 13
+ },
+ {
+  "id": "abro-dizel-enjektor",
+  "img": "/products/abro-dizel-enjektor.webp",
+  "price": 350,
+  "size": "354 ml",
+  "cat": {
+   "tr": "Motor bakım & katkılar",
+   "en": "Engine care & additives"
+  },
+  "name": {
+   "tr": "ABRO Dizel Enjektör Temizleyici",
+   "en": "ABRO Diesel Injector Cleaner"
+  },
+  "desc": {
+   "tr": "Dizel araçlar için konsantre enjektör temizleyici. Reçine, vernik ve karbon birikintilerini çözer, motor teklemesini giderir. 80 litreye kadar yakıta yeterlidir.",
+   "en": "Concentrated injector cleaner for diesel engines. Dissolves gum, varnish and carbon deposits and eliminates engine hesitation. Treats up to 80 litres of fuel."
+  },
+  "active": true,
+  "order": 14
+ },
+ {
+  "id": "selsil-silikon",
+  "img": "/products/selsil-silikon.webp",
+  "price": 190,
+  "size": "500 ml",
+  "cat": {
+   "tr": "Bakım spreyleri",
+   "en": "Care sprays"
+  },
+  "name": {
+   "tr": "Selsil Silikon Sprey",
+   "en": "Selsil Silicone Spray"
+  },
+  "desc": {
+   "tr": "+300°C'ye kadar ısıya dayanıklı şeffaf silikon yağlayıcı. Conta, kauçuk, plastik ve kızaklarda kayganlık sağlar, gıcırtıyı keser.",
+   "en": "Transparent silicone lubricant resistant up to +300°C. Keeps seals, rubber, plastic and sliding parts smooth and stops squeaks."
+  },
+  "active": true,
+  "order": 15
+ },
+ {
+  "id": "aypet-mavi-1l",
+  "img": "/products/aypet-mavi-1l.webp",
+  "price": 190,
+  "size": "1 L",
+  "cat": {
+   "tr": "Antifriz & soğutma",
+   "en": "Antifreeze & cooling"
+  },
+  "name": {
+   "tr": "Aypet Mavi Antifriz -37°C (Kullanıma Hazır)",
+   "en": "Aypet Blue Antifreeze -37°C (Ready to Use)"
+  },
+  "desc": {
+   "tr": "Kullanıma hazır, 4 mevsim mavi antifriz. Su ile karıştırmadan doğrudan eklenir; -37°C'ye kadar donmaya karşı korur, korozyonu önler ve kaynama noktasını yükseltir. Tamamlama için pratik 1 litre ambalaj.",
+   "en": "Ready-to-use four-season blue antifreeze. Add directly without mixing; protects against freezing down to -37°C, prevents corrosion and raises the boiling point. Handy 1-litre pack for topping up."
+  },
+  "active": true,
+  "order": 16
+ },
+ {
+  "id": "po-super-coolant-elc",
+  "img": "/products/po-super-coolant-elc.webp",
+  "price": 650,
+  "size": "3 L",
+  "cat": {
+   "tr": "Antifriz & soğutma",
+   "en": "Antifreeze & cooling"
+  },
+  "name": {
+   "tr": "Petrol Ofisi Super Coolant ELC (OAT)",
+   "en": "Petrol Ofisi Super Coolant ELC (OAT)"
+  },
+  "desc": {
+   "tr": "%100 Organik Asit Teknolojisi (OAT) ile üretilmiş, uzun ömürlü yeni nesil motor soğutma sıvısı. Modern benzinli, dizel ve hibrit araçların soğutma sistemleri için geliştirilmiştir; donmaya ve korozyona karşı uzun süreli koruma sağlar.",
+   "en": "New-generation long-life engine coolant with 100% Organic Acid Technology (OAT). Developed for the cooling systems of modern petrol, diesel and hybrid vehicles; long-lasting protection against freezing and corrosion."
+  },
+  "active": true,
+  "order": 17
+ },
+ {
+  "id": "magneti-marelli-antifriz",
+  "img": "/products/magneti-marelli-antifriz.webp",
+  "price": 480,
+  "size": "3 L",
+  "cat": {
+   "tr": "Antifriz & soğutma",
+   "en": "Antifreeze & cooling"
+  },
+  "name": {
+   "tr": "Magneti Marelli Organik Antifriz -56°C",
+   "en": "Magneti Marelli Organic Antifreeze -56°C"
+  },
+  "desc": {
+   "tr": "Organik formüllü antifriz. Konsantre kullanımda -56°C'ye kadar donma koruması sağlar; radyatör ve motor parçalarını korozyona ve paslanmaya karşı korur. Karışım oranı için aracınızın kılavuzuna uyun.",
+   "en": "Organic-formula antifreeze. Protects down to -56°C when used undiluted and shields the radiator and engine parts against corrosion and rust. Follow your vehicle manual for the mixing ratio."
+  },
+  "active": true,
+  "order": 18
+ },
+ {
+  "id": "po-super-antifriz",
+  "img": "/products/po-super-antifriz.webp",
+  "price": 470,
+  "size": "3 L",
+  "cat": {
+   "tr": "Antifriz & soğutma",
+   "en": "Antifreeze & cooling"
+  },
+  "name": {
+   "tr": "Petrol Ofisi Süper Antifriz",
+   "en": "Petrol Ofisi Super Antifreeze"
+  },
+  "desc": {
+   "tr": "Dört mevsim üstün koruma sağlayan konsantre antifriz. Kışın donmaya, yazın aşırı ısınmaya karşı motoru korur; pas, korozyon ve köpük oluşumunu önleyen özel katkılar içerir. Su ile karıştırılarak kullanılır.",
+   "en": "Concentrated antifreeze for excellent four-season protection. Guards the engine against freezing in winter and overheating in summer, with additives against rust, corrosion and foaming. Mix with water before use."
+  },
+  "active": true,
+  "order": 19
+ },
+ {
+  "id": "fren-balata-sprey",
+  "img": "/products/fren-balata-sprey.webp",
+  "price": 210,
+  "size": "500 ml",
+  "cat": {
+   "tr": "Fren",
+   "en": "Brakes"
+  },
+  "name": {
+   "tr": "Fren Balata ve Debriyaj Temizleme Spreyi",
+   "en": "Brake & Clutch Cleaner Spray"
+  },
+  "desc": {
+   "tr": "Fren diski, balata, kaliper ve debriyaj parçalarındaki yağ, gres ve fren tozunu söküm gerektirmeden temizler; iz bırakmadan hızla buharlaşır, fren gıcırtısını azaltır. 360° kullanım için uygundur.",
+   "en": "Removes oil, grease and brake dust from discs, pads, calipers and clutch parts without dismantling; evaporates quickly without residue and reduces brake squeal. Works at any angle (360°)."
+  },
+  "active": true,
+  "order": 20
+ },
+ {
+  "id": "goal-parts-cam-suyu",
+  "img": "/products/goal-parts-cam-suyu.webp",
+  "price": 90,
+  "size": "1000 ml",
+  "cat": {
+   "tr": "Silecek & cam suyu",
+   "en": "Wipers & washer fluid"
+  },
+  "name": {
+   "tr": "Goal Parts Antifrizli Cam Suyu -30°C",
+   "en": "Goal Parts Antifreeze Screenwash -30°C"
+  },
+  "desc": {
+   "tr": "Kış için antifrizli cam suyu. -30°C'ye kadar donmaz; ön camdaki kir, yağ ve böcek izlerini temizler, silecek sistemini ve fıskiyeleri donmaya karşı korur.",
+   "en": "Winter antifreeze screenwash. Won't freeze down to -30°C; removes dirt, grease and insect marks from the windscreen and protects the washer system and jets from freezing."
+  },
+  "active": true,
+  "order": 21
+ }
+]

@@ -1,0 +1,120 @@
+<?php
+// Paramètres de la boutique (shop-data/settings.json), modifiables depuis l'admin.
+defined('YOM_LIB') || exit;
+
+function default_settings(): array
+{
+    return [
+        'company' => [
+            'brand'      => 'Yıldız Oto Market',
+            'legal_name' => '',                                   // Ticaret unvanı (ör. Hami YILDIZ – Yıldız Oto Elektrik)
+            'owner'      => '',                                   // Yetkili kişi
+            'address'    => 'Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/7, 07080 Kepez / Antalya',
+            'phone'      => '0242 332 00 55',
+            'whatsapp'   => '902423320055',
+            'email'      => 'info@yildizotomarket.com',
+            'web'        => 'https://www.yildizotomarket.com',
+            'tax_office' => '',                                   // Vergi dairesi
+            'tax_no'     => '',                                   // Vergi / TC kimlik no
+            'mersis'     => '',
+            'etbis'      => '',                                   // ETBİS kayıt / doğrulama bağlantısı
+            'kep'        => '',
+            'chamber'    => 'Antalya Esnaf ve Sanatkârlar Odaları Birliği',
+            'hours'      => 'Pazartesi – Cumartesi 08:00 – 20:00 · Pazar kapalı',
+        ],
+        'shipping' => [
+            'carrier'      => 'Yurtiçi Kargo',
+            'tracking_url' => 'https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code={code}',
+            'fee'          => 149.0,
+            'free_over'    => 2500.0,
+            'eta'          => '1–3 iş günü',
+            'cutoff'       => 'Hafta içi saat 15:00’e kadar verilen siparişler aynı gün kargoya teslim edilir.',
+            'pickup'       => true,
+            'pickup_note'  => 'Siparişinizi Kepez’deki dükkânımızdan ücretsiz teslim alabilirsiniz.',
+            'bulky_note'   => 'Akü, antifriz ve benzeri ağır/tehlikeli ürünlerde kargo ücreti desiye göre değişebilir; farkı sipariş onayında bildiririz.',
+        ],
+        'payment' => [
+            'transfer'      => true,
+            'iban'          => '',
+            'iban_name'     => '',
+            'bank'          => '',
+            'cod'           => true,          // Kapıda ödeme
+            'cod_fee'       => 60.0,
+            'store'         => true,          // Mağazada ödeme
+            'card_note'     => 'Kredi kartı ile online ödeme yakında eklenecektir.',
+        ],
+        'store' => [
+            'open'            => true,
+            'closed_note'     => 'Mağaza geçici olarak sipariş almıyor. Lütfen bizi telefonla arayın.',
+            'min_order'       => 0.0,
+            'kdv'             => 20,
+            'low_stock_at'    => 3,
+            'hide_out_of_stock' => false,
+            'show_badges'     => true,
+            'order_mail_to'   => '',          // boş ise company.email
+            'mail_from'       => '',          // boş ise no-reply@<host>
+            'order_prefix'    => 'YOM',
+            'marketing_optin' => true,
+        ],
+        'legal' => [
+            'updated'       => '',
+            'return_days'   => 14,
+            'warranty'      => 'Satılan ürünler, üretici/ithalatçı garantisi kapsamındadır. Akülerde üretici firmanın belirlediği garanti süresi geçerlidir.',
+            'complaint'     => 'Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri',
+        ],
+    ];
+}
+
+function settings(bool $fresh = false): array
+{
+    static $cache = null;
+    if ($cache !== null && !$fresh) return $cache;
+    $saved = read_json(SETTINGS_FILE) ?? [];
+    $out = default_settings();
+    foreach ($out as $grp => $vals) {
+        foreach ($vals as $k => $def) {
+            if (!array_key_exists($k, (array)($saved[$grp] ?? []))) continue;   // non enregistré : on garde le défaut
+            $v = $saved[$grp][$k];
+            if (is_bool($def))      $out[$grp][$k] = (bool)$v;
+            elseif (is_float($def)) $out[$grp][$k] = (float)$v;
+            elseif (is_int($def))   $out[$grp][$k] = (int)$v;
+            else                    $out[$grp][$k] = is_scalar($v) ? (string)$v : $def;
+        }
+    }
+    return $cache = $out;
+}
+
+function save_settings(array $new): void
+{
+    write_json(SETTINGS_FILE, $new);
+    settings(true);
+}
+
+function cfg(string $path, $default = null)
+{
+    [$g, $k] = array_pad(explode('.', $path, 2), 2, null);
+    $s = settings();
+    if ($k === null) return $s[$g] ?? $default;
+    return $s[$g][$k] ?? $default;
+}
+
+/** Nom affiché du vendeur dans les documents légaux. */
+function seller_name(): string
+{
+    $c = cfg('company');
+    return trim((string)($c['legal_name'] ?: $c['brand']));
+}
+
+function site_url(string $path = '/'): string
+{
+    $host = $_SERVER['HTTP_HOST'] ?? parse_url((string)cfg('company.web'), PHP_URL_HOST) ?? 'localhost';
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    return ($https ? 'https://' : 'http://') . $host . $path;
+}
+
+function tracking_link(string $code): string
+{
+    $tpl = (string)cfg('shipping.tracking_url');
+    if ($tpl === '' || $code === '') return '';
+    return str_replace('{code}', rawurlencode($code), $tpl);
+}

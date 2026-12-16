@@ -1,0 +1,71 @@
+# Yıldız Oto Market — configuration Apache (cPanel)
+DirectoryIndex index.html index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Forcer HTTPS (décommenter une fois le certificat SSL/AutoSSL actif)
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Les données de la boutique ne sont jamais servies directement
+  RewriteRule ^shop-data/(?!uploads/).* - [F,L]
+
+  # Site d'une page : toute URL inexistante renvoie vers l'accueil
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ / [L,R=302]
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+# Cache : fichiers versionnés (hash dans le nom) = 1 an, HTML = toujours revalidé
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|jpg|jpeg|png|webp|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Le script d'extensions n'est pas versionné par un hash : revalidation quotidienne
+  <FilesMatch "^(site-extras\.js|sitemap\.xml|robots\.txt)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
+
+# Pages privées : jamais indexées
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/(admin|siparis|siparis-takip|abonelik|api)(/|$)" YOM_PRIVATE=1
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow" env=YOM_PRIVATE
+</IfModule>
+
+# Fichiers sensibles
+<FilesMatch "^(\.|composer\.|package\.|README|KURULUM)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_mime.c>
+  AddType application/javascript .js
+  AddType text/css .css
+  AddType application/xml .xml
+</IfModule>
+
+# Page d'erreur : renvoi vers l'accueil
+ErrorDocument 404 /index.html

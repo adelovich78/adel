@@ -1,0 +1,241 @@
+<?php
+// Catalogue : produits, catégories / sous-catégories, remises, stock.
+defined('YOM_LIB') || exit;
+
+const STOCK_IN = 'in', STOCK_LOW = 'low', STOCK_OUT = 'out';
+
+/** Complète un produit avec tous les champs attendus (compatible ancien format). */
+function normalize_product(array $p, int $i = 0): array
+{
+    $cat = is_array($p['cat'] ?? null) ? $p['cat'] : ['tr' => (string)($p['cat'] ?? ''), 'en' => ''];
+    $sub = is_array($p['sub'] ?? null) ? $p['sub'] : ['tr' => (string)($p['sub'] ?? ''), 'en' => ''];
+    $name = is_array($p['name'] ?? null) ? $p['name'] : ['tr' => (string)($p['name'] ?? ''), 'en' => ''];
+    $desc = is_array($p['desc'] ?? null) ? $p['desc'] : ['tr' => (string)($p['desc'] ?? ''), 'en' => ''];
+
+    return [
+        'id'          => (string)($p['id'] ?? ''),
+        'img'         => (string)($p['img'] ?? ''),
+        'gallery'     => array_values(array_filter(array_map('strval', (array)($p['gallery'] ?? [])))),
+        'price'       => round((float)($p['price'] ?? 0), 2),
+        'sale_price'  => isset($p['sale_price']) && $p['sale_price'] !== '' && $p['sale_price'] !== null ? round((float)$p['sale_price'], 2) : null,
+        'sale_start'  => (string)($p['sale_start'] ?? ''),
+        'sale_end'    => (string)($p['sale_end'] ?? ''),
+        'size'        => (string)($p['size'] ?? ''),
+        'sku'         => (string)($p['sku'] ?? ''),
+        'brand'       => (string)($p['brand'] ?? ''),
+        'barcode'     => (string)($p['barcode'] ?? ''),
+        'desi'        => (float)($p['desi'] ?? 0),
+        'track_stock' => (bool)($p['track_stock'] ?? false),
+        'stock'       => (int)($p['stock'] ?? 0),
+        'out_of_stock'=> (bool)($p['out_of_stock'] ?? false),   // rupture déclarée manuellement
+        'free_ship'   => (bool)($p['free_ship'] ?? false),
+        'featured'    => (bool)($p['featured'] ?? false),
+        'no_return'   => (bool)($p['no_return'] ?? false),      // hors droit de rétractation (art. 15)
+        'cat'         => ['tr' => trim((string)($cat['tr'] ?? '')), 'en' => trim((string)($cat['en'] ?? ''))],
+        'sub'         => ['tr' => trim((string)($sub['tr'] ?? '')), 'en' => trim((string)($sub['en'] ?? ''))],
+        'name'        => ['tr' => trim((string)($name['tr'] ?? '')), 'en' => trim((string)($name['en'] ?? ''))],
+        'desc'        => ['tr' => trim((string)($desc['tr'] ?? '')), 'en' => trim((string)($desc['en'] ?? ''))],
+        'active'      => ($p['active'] ?? true) !== false,
+        'order'       => (int)($p['order'] ?? $i),
+        'created'     => (string)($p['created'] ?? ''),
+        'updated'     => (string)($p['updated'] ?? ''),
+    ];
+}
+
+function load_products(): array
+{
+    $list = read_json(PRODUCTS_FILE);
+    if ($list === null) $list = read_json(SEED_FILE) ?? [];
+    $out = [];
+    foreach (array_values($list) as $i => $p) if (is_array($p)) $out[] = normalize_product($p, $i);
+    usort($out, fn($a, $b) => $a['order'] <=> $b['order']);
+    return array_values($out);
+}
+
+function save_products(array $list): void
+{
+    $clean = [];
+    foreach (array_values($list) as $i => $p) {
+        $p = normalize_product($p, $i);
+        $p['order'] = $i;
+        $clean[] = $p;
+    }
+    write_json(PRODUCTS_FILE, $clean);
+}
+
+function product_index(array $list, string $id): ?int
+{
+    foreach ($list as $i => $p) if ($p['id'] === $id) return $i;
+    return null;
+}
+
+function product_get(string $id): ?array
+{
+    foreach (load_products() as $p) if ($p['id'] === $id) return $p;
+    return null;
+}
+
+/** Remise active ? Renvoie prix barré, prix final et pourcentage. */
+function pricing(array $p): array
+{
+    $base = (float)$p['price'];
+    $sale = $p['sale_price'];
+    $today = date('Y-m-d');
+    $on = $sale !== null && $sale > 0 && $sale < $base
+        && ($p['sale_start'] === '' || $p['sale_start'] <= $today)
+        && ($p['sale_end'] === '' || $p['sale_end'] >= $today);
+    $final = $on ? (float)$sale : $base;
+    return [
+        'base'  => $base,
+        'final' => $final,
+        'on_sale' => $on,
+        'pct'   => $on && $base > 0 ? (int)round((1 - $final / $base) * 100) : 0,
+        'save'  => $on ? round($base - $final, 2) : 0.0,
+    ];
+}
+
+function stock_state(array $p): string
+{
+    if ($p['out_of_stock']) return STOCK_OUT;
+    if (!$p['track_stock']) return STOCK_IN;
+    if ($p['stock'] <= 0) return STOCK_OUT;
+    return $p['stock'] <= (int)cfg('store.low_stock_at', 3) ? STOCK_LOW : STOCK_IN;
+}
+
+/** Quantité maximale commandable (50 = limite du panier côté site). */
+function max_qty(array $p): int
+{
+    if (stock_state($p) === STOCK_OUT) return 0;
+    return $p['track_stock'] ? max(0, min(50, $p['stock'])) : 50;
+}
+
+function is_orderable(array $p): bool { return $p['active'] && stock_state($p) !== STOCK_OUT; }
+
+// ---------------------------------------------------------------
+//  Catégories et sous-catégories
+// ---------------------------------------------------------------
+
+/** Liste normalisée : [ ['tr'=>, 'en'=>, 'subs'=>[['tr'=>,'en'=>], ...]], ... ] */
+function load_categories(?array $products = null): array
+{
+    $out = [];
+    $addCat = function (string $tr, string $en) use (&$out) {
+        $tr = trim($tr);
+        if ($tr === '') return null;
+        if (!isset($out[$tr])) $out[$tr] = ['tr' => $tr, 'en' => trim($en) ?: $tr, 'subs' => []];
+        elseif ($out[$tr]['en'] === $tr && trim($en) !== '') $out[$tr]['en'] = trim($en);
+        return $tr;
+    };
+    $addSub = function (?string $cat, string $tr, string $en) use (&$out) {
+        $tr = trim($tr);
+        if ($cat === null || $tr === '') return;
+        foreach ($out[$cat]['subs'] as $s) if ($s['tr'] === $tr) return;
+        $out[$cat]['subs'][] = ['tr' => $tr, 'en' => trim($en) ?: $tr];
+    };
+
+    foreach ([read_json(CATEGORIES_FILE) ?? [], read_json(CUSTOM_CATS_FILE) ?? []] as $src) {
+        foreach ($src as $c) {
+            if (!is_array($c)) continue;
+            $k = $addCat((string)($c['tr'] ?? ''), (string)($c['en'] ?? ''));
+            foreach ((array)($c['subs'] ?? []) as $s) {
+                if (is_array($s)) $addSub($k, (string)($s['tr'] ?? ''), (string)($s['en'] ?? ''));
+            }
+        }
+    }
+    // Catégories / sous-catégories déjà utilisées par des produits
+    foreach ($products ?? load_products() as $p) {
+        $k = $addCat($p['cat']['tr'], $p['cat']['en']);
+        $addSub($k, $p['sub']['tr'], $p['sub']['en']);
+    }
+    return array_values($out);
+}
+
+function save_categories(array $cats): void
+{
+    $clean = [];
+    foreach ($cats as $c) {
+        $tr = trim((string)($c['tr'] ?? ''));
+        if ($tr === '') continue;
+        $subs = [];
+        foreach ((array)($c['subs'] ?? []) as $s) {
+            $st = trim((string)($s['tr'] ?? ''));
+            if ($st === '') continue;
+            $subs[] = ['tr' => $st, 'en' => trim((string)($s['en'] ?? '')) ?: $st];
+        }
+        $clean[] = ['tr' => $tr, 'en' => trim((string)($c['en'] ?? '')) ?: $tr, 'subs' => $subs];
+    }
+    write_json(CUSTOM_CATS_FILE, $clean);
+}
+
+function add_category(string $tr, string $en, string $subTr = '', string $subEn = ''): void
+{
+    $tr = trim($tr); if ($tr === '') return;
+    $cats = load_categories();
+    $found = false;
+    foreach ($cats as &$c) {
+        if ($c['tr'] !== $tr) continue;
+        $found = true;
+        if ($en !== '') $c['en'] = $en;
+        if ($subTr !== '') {
+            $has = false;
+            foreach ($c['subs'] as $s) if ($s['tr'] === $subTr) $has = true;
+            if (!$has) $c['subs'][] = ['tr' => $subTr, 'en' => $subEn ?: $subTr];
+        }
+    }
+    unset($c);
+    if (!$found) $cats[] = ['tr' => $tr, 'en' => $en ?: $tr, 'subs' => $subTr !== '' ? [['tr' => $subTr, 'en' => $subEn ?: $subTr]] : []];
+    save_categories($cats);
+}
+
+function category_en(string $tr, ?array $cats = null): string
+{
+    foreach ($cats ?? load_categories() as $c) if ($c['tr'] === $tr) return $c['en'];
+    return $tr;
+}
+
+function subcategories_of(string $catTr, ?array $cats = null): array
+{
+    foreach ($cats ?? load_categories() as $c) if ($c['tr'] === $catTr) return $c['subs'];
+    return [];
+}
+
+// ---------------------------------------------------------------
+//  Sortie publique (consommée par la boutique du site)
+// ---------------------------------------------------------------
+function product_public(array $p): array
+{
+    $pr = pricing($p);
+    $st = stock_state($p);
+    $badges = [];
+    if (cfg('store.show_badges', true)) {
+        if ($st === STOCK_OUT) $badges[] = 'Stokta yok';
+        elseif ($pr['on_sale']) $badges[] = '%' . $pr['pct'] . ' indirim';
+        elseif ($st === STOCK_LOW) $badges[] = 'Son ' . $p['stock'] . ' adet';
+    }
+    // La vitrine affiche « size » sous le nom : on y ajoute l'information de remise / stock.
+    $sizeLine = trim($p['size']);
+    if ($badges) $sizeLine = trim($sizeLine === '' ? implode(' · ', $badges) : $sizeLine . ' · ' . implode(' · ', $badges));
+
+    return [
+        'id'    => $p['id'],
+        'img'   => $p['img'],
+        'price' => $pr['final'],
+        'size'  => $sizeLine,
+        'cat'   => $p['cat'],
+        'name'  => $p['name'],
+        'desc'  => $p['desc'],
+        'active'=> true,
+        'order' => $p['order'],
+        // Champs additionnels (ignorés par l'ancienne vitrine, utilisés par /siparis et le script d'enrichissement)
+        'sub'        => $p['sub'],
+        'size_raw'   => $p['size'],
+        'list_price' => $pr['on_sale'] ? $pr['base'] : null,
+        'discount'   => $pr['pct'],
+        'stock_state'=> $st,
+        'max_qty'    => max_qty($p),
+        'sku'        => $p['sku'],
+        'brand'      => $p['brand'],
+        'free_ship'  => $p['free_ship'],
+        'no_return'  => $p['no_return'],
+    ];
+}
