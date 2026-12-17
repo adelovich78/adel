@@ -7,15 +7,17 @@ function default_settings(): array
     return [
         'company' => [
             'brand'      => 'Yıldız Oto Market',
-            'legal_name' => '',                                   // Ticaret unvanı (ör. Hami YILDIZ – Yıldız Oto Elektrik)
-            'owner'      => '',                                   // Yetkili kişi
+            'legal_name' => 'Yıldız Ticaret',                     // Ticaret unvanı (vergi levhasındaki)
+            'owner'      => 'Mehmet Yıldız',                      // Yetkili kişi
             'address'    => 'Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/7, 07080 Kepez / Antalya',
             'phone'      => '0242 332 00 55',
             'whatsapp'   => '902423320055',
             'email'      => 'info@yildizotomarket.com',
             'web'        => 'https://www.yildizotomarket.com',
-            'tax_office' => '',                                   // Vergi dairesi
-            'tax_no'     => '',                                   // Vergi / TC kimlik no
+            'tax_office' => 'Düden',                              // Vergi dairesi
+            // Vergi kimlik numarası. TC kimlik numarası buraya YAZILMAZ:
+            // yasal metinlerde yayımlanır ve kimlik numarası herkese açılmamalıdır.
+            'tax_no'     => '9630015154',
             'mersis'     => '',
             'etbis'      => '',                                   // ETBİS kayıt / doğrulama bağlantısı
             'kep'        => '',

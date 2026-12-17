@@ -395,6 +395,7 @@ return [
 'İşletme e-posta adresi geçersiz.' => 'The business e-mail address is not valid.',
 'Ayarlar kaydedildi.' => 'Settings saved.',
 'Ayarlar kaydedilmedi.' => 'Settings were not saved.',
+'Vergi levhanızdaki vergi kimlik numarası. Bu numara yasal metinlerde herkese açık yayımlanır; vergi numaranız varsa TC kimlik numaranızı yazmayın.' => 'The tax number on your tax certificate. It is published publicly in the legal documents; if you have a tax number, do not enter your national ID number.',
 'Lütfen aşağıdaki eksikleri düzeltin:' => 'Please correct the following:',
 'Güvenlik gereği şifre alanı temizlendi; kaydetmeden önce tekrar yazın.' => 'The password field was cleared for security; type it again before saving.',
 'Ayarları kaydet' => 'Save settings',

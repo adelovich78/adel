@@ -201,14 +201,18 @@ mahalle/köy), bu yüzden kargo etiketindeki ilçe ve posta kodu hatalı olmaz.
 - Siparişte mahalle bilgisi varsa adresin içinde **ayrı satır** olarak görünür.
 - Bu listeler için sizin bir şey yapmanıza gerek yoktur; ayar da gerekmez.
 
-**Üye müşteride alanlar kendiliğinden dolar.** Giriş yapmış bir müşteri sipariş
+**Üye müşteriden bilgileri bir daha istenmez.** Giriş yapmış bir müşteri sipariş
 verdiğinde ad, telefon ve e-posta formda hazır gelir; hesabında kayıtlı adres
-varsa açık adres, il, ilçe, mahalle ve posta kodu da dolu gelir. Aynı bilgiler
-mağaza sayfasındaki sepet penceresine de yazılır. Yeni açılmış bir hesapta
-kayıtlı adres bulunmadığı için adres alanları boş gelir: müşteri ilk siparişinde
-adresi yazıp **“Bu adresi hesabıma kaydet”** kutusunu işaretlerse, sonraki
-siparişlerde kendiliğinden gelir. Müşteri dilediği an alanı değiştirebilir;
-sildiği bir alan yeniden doldurulmaz.
+varsa açık adres, il, ilçe, mahalle ve posta kodu da dolu gelir. Mağaza
+sayfasındaki sepet penceresinde ise bu alanlar **hiç gösterilmez**: yerlerine
+“Ad Soyad · telefon · adres” özeti ve bir **Değiştir** bağlantısı çıkar. Müşteri
+Değiştir’e basarsa alanlar geri açılır ve istediğini yazabilir.
+
+Üyelik zorunlu değildir: **giriş yapmadan da sipariş verilebilir**, o zaman
+alanlar her zamanki gibi boş gelir. Yeni açılmış bir hesapta kayıtlı adres
+bulunmadığı için yalnızca adres alanı açık kalır: müşteri ilk siparişinde adresi
+yazıp **“Bu adresi hesabıma kaydet”** kutusunu işaretlerse, sonraki siparişlerde
+adres de özete girer.
 
 ### 6.3 Bir siparişi işleme alma
 
@@ -317,6 +321,10 @@ meslek odası varsa doldurun.
 
 **ETBİS:** E-ticaret yapan işletmelerin `etbis.ticaret.gov.tr` adresine kayıt
 olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazın.
+
+> **Vergi / TC kimlik no alanı:** vergi levhanızdaki **vergi kimlik numarasını**
+> yazın. Bu numara “Satıcı ve İşletme Bilgileri” sayfasında herkese açık olarak
+> yayımlanır; vergi numaranız varken TC kimlik numaranızı yazmayın.
 
 ### 9.2 Mağaza
 

@@ -36,7 +36,8 @@
       cartBtn: 'Siparişi tamamla', items: 'ürün', track: 'Sipariş takibi', contact: 'İletişim ve iade',
       toDark: 'Koyu temaya geç', toLight: 'Açık temaya geç',
       account: 'Giriş yap / üye ol', myAccount: 'Hesabım', accountLink: 'Hesabım ve siparişlerim',
-      adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme'
+      adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme',
+      accInfo: 'Hesabınızdaki bilgiler kullanılacak', accEdit: 'Değiştir'
     },
     en: {
       cookieTitle: 'Cookie and privacy notice',
@@ -51,7 +52,8 @@
       cartBtn: 'Complete order', items: 'items', track: 'Order tracking', contact: 'Contact & returns',
       toDark: 'Switch to dark theme', toLight: 'Switch to light theme',
       account: 'Sign in / register', myAccount: 'My account', accountLink: 'My account and orders',
-      adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development'
+      adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development',
+      accInfo: 'Your account details will be used', accEdit: 'Change'
     }
   };
   function t(k) { return (T[lang()] || T.tr)[k]; }
@@ -334,6 +336,62 @@
     return null;
   }
 
+  // Üye giriş yaptıysa aynı bilgileri bir daha sormayız: alanlar hesaptan
+  // doldurulur, sonra gizlenir ve yerine kısa bir özet konur. Alanlar DOM'da
+  // kalır (WhatsApp mesajını React onlardan kurar). "Değiştir" ile geri açılır.
+  var accEditing = false;
+
+  function hideRule() {
+    if (document.getElementById('yom-acc-css')) return;
+    var st = document.createElement('style');
+    st.id = 'yom-acc-css';
+    st.textContent = '[data-yom-acc-hide]{display:none !important}'
+      + '.yom-acc{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 12px;'
+      + 'font-size:14px;line-height:1.5}'
+      + '.yom-acc b{font-weight:600}'
+      + '.yom-acc .yom-acc-foot{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;'
+      + 'margin-top:6px;font-size:13px;opacity:.75}'
+      + '.yom-acc button{font:inherit;color:inherit;background:none;border:0;padding:0;'
+      + 'text-decoration:underline;cursor:pointer}';
+    document.head.appendChild(st);
+  }
+
+  function accBox(me, withAddr) {
+    var d = document.createElement('div');
+    d.className = 'yom-acc';
+    d.id = 'yom-acc';
+    var line = document.createElement('div');
+    var b = document.createElement('b');
+    b.textContent = me.name || '';
+    line.appendChild(b);
+    if (me.phone) line.appendChild(document.createTextNode(' · ' + me.phone));
+    d.appendChild(line);
+    if (withAddr && me.address) {
+      var a = document.createElement('div');
+      a.style.opacity = '.85';
+      a.textContent = me.address;
+      d.appendChild(a);
+    }
+    var foot = document.createElement('div');
+    foot.className = 'yom-acc-foot';
+    var sp = document.createElement('span');
+    sp.textContent = t('accInfo');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = t('accEdit');
+    btn.addEventListener('click', function () {
+      accEditing = true;                       // müşteri elle yazmak istiyor
+      var box = document.getElementById('yom-acc');
+      if (box) box.remove();
+      var hidden = document.querySelectorAll('[data-yom-acc-hide]');
+      for (var i = 0; i < hidden.length; i++) hidden[i].removeAttribute('data-yom-acc-hide');
+    });
+    foot.appendChild(sp);
+    foot.appendChild(btn);
+    d.appendChild(foot);
+    return d;
+  }
+
   function fillCart() {
     if (onShopPage) return;                       // PHP sayfaları kendi doldurur
     var root = cartRoot();
@@ -351,6 +409,36 @@
         el.setAttribute('data-yom-filled', '1');  // bir kez; sonra müşteriye bırakılır
         setField(el, pairs[i][1]);
       }
+      if (accEditing) return;
+      hideRule();
+
+      // Ad ve telefon aynı satırda; o satırın tamamını gizleriz.
+      var nameEl = null, addrEl = null;
+      var all = root.querySelectorAll('input[placeholder], textarea[placeholder]');
+      for (var j = 0; j < all.length; j++) {
+        var ph = (all[j].getAttribute('placeholder') || '').toLowerCase();
+        if (ph.indexOf('ad soyad') === 0 || ph.indexOf('full name') === 0) nameEl = all[j];
+        else if (ph.indexOf('teslimat adresi') === 0 || ph.indexOf('delivery address') === 0) addrEl = all[j];
+      }
+      if (!nameEl || !nameEl.value) return;       // doldurulamadıysa hiçbir şeyi gizleme
+      var row = nameEl.parentElement;
+      if (!row || row === root) return;
+
+      var withAddr = !!(addrEl && addrEl.value);
+      row.setAttribute('data-yom-acc-hide', '1');
+      if (withAddr) addrEl.setAttribute('data-yom-acc-hide', '1');
+      else if (addrEl) addrEl.removeAttribute('data-yom-acc-hide');
+
+      var box = document.getElementById('yom-acc');
+      if (box && box.parentElement === row.parentElement) {
+        // Özet duruyor; adres alanı açılıp kapandıysa yenile
+        if (box.getAttribute('data-addr') === (withAddr ? '1' : '0')) return;
+        box.remove();
+        box = null;
+      } else if (box) { box.remove(); box = null; }
+      var nb = accBox(me, withAddr);
+      nb.setAttribute('data-addr', withAddr ? '1' : '0');
+      row.parentElement.insertBefore(nb, row);
     });
   }
 

@@ -200,7 +200,7 @@ function render_settings(array $CFG): void
         . '</div>'
         . '<div class="grid g4" style="margin-top:14px">'
         . $in('Vergi dairesi *', $c['tax_office'], 'text', 'company_tax_office')
-        . $in('Vergi / TC kimlik no *', $c['tax_no'], 'text', 'company_tax_no')
+        . $in('Vergi / TC kimlik no *', $c['tax_no'], 'text', 'company_tax_no', 'Vergi levhanızdaki <b>vergi kimlik numarası</b>. Bu numara yasal metinlerde herkese açık yayımlanır; vergi numaranız varsa TC kimlik numaranızı yazmayın.')
         . $in('MERSİS no', $c['mersis'], 'text', 'company_mersis')
         . $in('KEP adresi', $c['kep'], 'text', 'company_kep')
         . '</div>'
