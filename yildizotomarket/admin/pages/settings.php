@@ -8,6 +8,7 @@ function handle_settings(array $CFG): void
     if (($_POST['do'] ?? '') !== 'save') return;
 
     $s = settings();
+    $errs = [];                                    // tüm hatalar toplanır, ilkinde durulmaz
     $txt = fn(string $k, int $max = 300) => mb_substr(trim((string)($_POST[$k] ?? '')), 0, $max);
     $num = fn(string $k) => (float)str_replace(',', '.', (string)($_POST[$k] ?? '0'));
 
@@ -15,10 +16,10 @@ function handle_settings(array $CFG): void
               'tax_office', 'tax_no', 'mersis', 'etbis', 'kep', 'chamber', 'hours'] as $k) {
         $s['company'][$k] = $txt('company_' . $k);
     }
-    if ($s['company']['brand'] === '') throw new RuntimeException('Marka / işletme adı boş olamaz.');
-    if ($s['company']['address'] === '') throw new RuntimeException('İşletme adresi, mesafeli satış mevzuatı gereği zorunludur.');
-    if ($s['company']['phone'] === '') throw new RuntimeException('İşletme telefonu zorunludur.');
-    if ($s['company']['email'] !== '' && !valid_email($s['company']['email'])) throw new RuntimeException('İşletme e-posta adresi geçersiz.');
+    if ($s['company']['brand'] === '') $errs[] = 'Marka / işletme adı boş olamaz.';
+    if ($s['company']['address'] === '') $errs[] = 'İşletme adresi, mesafeli satış mevzuatı gereği zorunludur.';
+    if ($s['company']['phone'] === '') $errs[] = 'İşletme telefonu zorunludur.';
+    if ($s['company']['email'] !== '' && !valid_email($s['company']['email'])) $errs[] = 'İşletme e-posta adresi geçersiz.';
     $s['company']['whatsapp'] = preg_replace('/\D/', '', $s['company']['whatsapp']) ?? '';
 
     $s['shipping']['carrier']      = $txt('ship_carrier', 60) ?: 'Yurtiçi Kargo';
@@ -31,7 +32,7 @@ function handle_settings(array $CFG): void
     $s['shipping']['pickup_note']  = $txt('ship_pickup_note', 300);
     $s['shipping']['bulky_note']   = $txt('ship_bulky_note', 400);
     if ($s['shipping']['tracking_url'] !== '' && !str_contains($s['shipping']['tracking_url'], '{code}')) {
-        throw new RuntimeException('Kargo takip adresinde {code} yer tutucusu bulunmalı.');
+        $errs[] = 'Kargo takip adresinde {code} yer tutucusu bulunmalı.';
     }
 
     $s['payment']['transfer']  = !empty($_POST['pay_transfer']);
@@ -42,9 +43,9 @@ function handle_settings(array $CFG): void
     $s['payment']['cod_fee']   = max(0, $num('pay_cod_fee'));
     $s['payment']['store']     = !empty($_POST['pay_store']);
     $s['payment']['card_note'] = $txt('pay_card_note', 300);
-    if ($s['payment']['transfer'] && $s['payment']['iban'] === '') throw new RuntimeException('Havale/EFT açıkken IBAN girilmelidir.');
-    if ($s['payment']['iban'] !== '' && !preg_match('/^TR[0-9]{24}$/', $s['payment']['iban'])) throw new RuntimeException('IBAN “TR” ile başlamalı ve 26 karakter olmalıdır.');
-    if (!$s['payment']['transfer'] && !$s['payment']['cod'] && !$s['payment']['store']) throw new RuntimeException('En az bir ödeme yöntemi açık olmalı.');
+    if ($s['payment']['transfer'] && $s['payment']['iban'] === '') $errs[] = 'Havale/EFT açıkken IBAN girilmelidir.';
+    if ($s['payment']['iban'] !== '' && !preg_match('/^TR[0-9]{24}$/', $s['payment']['iban'])) $errs[] = 'IBAN “TR” ile başlamalı ve 26 karakter olmalıdır.';
+    if (!$s['payment']['transfer'] && !$s['payment']['cod'] && !$s['payment']['store']) $errs[] = 'En az bir ödeme yöntemi açık olmalı.';
 
     // ---- Kart ile ödeme (sanal POS) ----
     $keep = fn(string $k) => (string)cfg('card.' . $k);      // boş bırakılan gizli alanlar korunur
@@ -62,7 +63,7 @@ function handle_settings(array $CFG): void
     if ($s['card']['currency'] === '') $s['card']['currency'] = '949';
     if ($s['card']['success_codes'] === '') $s['card']['success_codes'] = '0000,00';
     if ($s['card']['enrollment_url'] !== '' && !preg_match('#^https://#i', $s['card']['enrollment_url'])) {
-        throw new RuntimeException('Banka adresi https:// ile başlamalıdır.');
+        $errs[] = 'Banka adresi https:// ile başlamalıdır.';
     }
 
     $s['store']['open']              = !empty($_POST['store_open']);
@@ -77,7 +78,7 @@ function handle_settings(array $CFG): void
     $s['store']['mail_from']         = $txt('store_mail_from', 120);
     $s['store']['order_prefix']      = mb_substr(preg_replace('/[^A-Za-z0-9]/', '', $txt('store_order_prefix', 8)) ?: 'YOM', 0, 8);
     foreach (['order_mail_to', 'mail_from'] as $k) {
-        if ($s['store'][$k] !== '' && !valid_email($s['store'][$k])) throw new RuntimeException('E-posta adresi geçersiz: ' . h($s['store'][$k]));
+        if ($s['store'][$k] !== '' && !valid_email($s['store'][$k])) $errs[] = 'E-posta adresi geçersiz: ' . h($s['store'][$k]);
     }
 
     // ---- E-posta gönderimi ----
@@ -91,15 +92,28 @@ function handle_settings(array $CFG): void
     $mp = trim((string)($_POST['mail_pass'] ?? ''));                 // şifre : boş bırakılırsa korunur
     $s['mail']['pass']      = ($mp === '' || $mp === '********') ? (string)cfg('mail.pass') : mb_substr($mp, 0, 200);
     if ($s['mail']['transport'] === 'smtp') {
-        if ($s['mail']['host'] === '') throw new RuntimeException('SMTP seçiliyken sunucu adresi zorunludur.');
-        if ($s['mail']['user'] === '') throw new RuntimeException('SMTP seçiliyken kullanıcı adı (e-posta) zorunludur.');
-        if ($s['mail']['pass'] === '') throw new RuntimeException('SMTP seçiliyken şifre zorunludur.');
+        if ($s['mail']['host'] === '') $errs[] = 'SMTP seçiliyken sunucu adresi zorunludur.';
+        if ($s['mail']['user'] === '') $errs[] = 'SMTP seçiliyken kullanıcı adı (e-posta) zorunludur.';
+        if ($s['mail']['pass'] === '') $errs[] = 'SMTP seçiliyken şifre zorunludur.';
     }
 
     $s['legal']['return_days'] = max(14, min(60, (int)($_POST['legal_return_days'] ?? 14)));
     $s['legal']['warranty']    = mb_substr(trim((string)($_POST['legal_warranty'] ?? '')), 0, 1000);
     $s['legal']['updated']     = date('Y-m-d');
 
+    // Hata varsa hiçbir şey kaydedilmez, ama yazdıklarınız kaybolmaz:
+    // gönderilen değerler oturumda saklanır ve form yeniden onlarla doldurulur.
+    if ($errs) {
+        $keep = $_POST;
+        foreach (['csrf', 'do', 'mail_pass', 'card_merchant_password'] as $k) unset($keep[$k]);
+        $_SESSION['settings_keep'] = $keep;
+        $list = '<b>Ayarlar kaydedilmedi.</b> Lütfen aşağıdaki eksikleri düzeltin:<ul style="margin:8px 0 0 18px">';
+        foreach ($errs as $e) $list .= '<li>' . $e . '</li>';
+        flash($list . '</ul>', 'err');
+        go('p=settings');
+    }
+
+    unset($_SESSION['settings_keep']);
     save_settings($s);
     log_event('admin', 'ayarlar güncellendi');
     flash('Ayarlar kaydedildi.');
@@ -150,8 +164,15 @@ function render_settings(array $CFG): void
 {
     $s = settings(true);
     $c = $s['company']; $sh = $s['shipping']; $pay = $s['payment']; $st = $s['store']; $lg = $s['legal']; $ml = $s['mail'];
+    // Kaydetme hata verdiyse yazdıklarınız oturumda durur; form boşalmasın diye
+    // alanlar kayıtlı değer yerine gönderdiğiniz değerle doldurulur.
+    $keep = (array)($_SESSION['settings_keep'] ?? []);
+    unset($_SESSION['settings_keep']);
+    $kv = fn(string $name, $val) => array_key_exists($name, $keep) ? (string)$keep[$name] : (string)$val;
+    $kb = fn(string $name, bool $val) => $keep ? !empty($keep[$name]) : $val;
+
     $in = fn(string $name, $val, string $type = 'text', string $ph = '', string $hint = '') =>
-        '<div><label>' . h($name) . '</label><input type="' . $type . '" name="' . h($ph) . '" value="' . h((string)$val) . '">'
+        '<div><label>' . h($name) . '</label><input type="' . $type . '" name="' . h($ph) . '" value="' . h($kv($ph, (string)$val)) . '">'
         . ($hint !== '' ? '<div class="hint">' . $hint . '</div>' : '') . '</div>';
 
     echo '<h1>Ayarlar</h1><p class="muted" style="margin:0 0 18px">Buradaki bilgiler sipariş sayfasında, e-postalarda ve yasal metinlerde otomatik olarak kullanılır.</p>';
@@ -168,8 +189,8 @@ function render_settings(array $CFG): void
         . $in('Meslek odası', $c['chamber'], 'text', 'company_chamber')
         . '</div>'
         . '<div class="grid g2" style="margin-top:14px">'
-        . '<div><label>Adres *</label><textarea name="company_address" maxlength="300" style="min-height:70px">' . h((string)$c['address']) . '</textarea></div>'
-        . '<div><label>Çalışma saatleri</label><textarea name="company_hours" maxlength="200" style="min-height:70px">' . h((string)$c['hours']) . '</textarea></div>'
+        . '<div><label>Adres *</label><textarea name="company_address" maxlength="300" style="min-height:70px">' . h($kv('company_address', (string)$c['address'])) . '</textarea></div>'
+        . '<div><label>Çalışma saatleri</label><textarea name="company_hours" maxlength="200" style="min-height:70px">' . h($kv('company_hours', (string)$c['hours'])) . '</textarea></div>'
         . '</div>'
         . '<div class="grid g4" style="margin-top:14px">'
         . $in('Telefon', $c['phone'], 'text', 'company_phone')
@@ -196,23 +217,23 @@ function render_settings(array $CFG): void
         . '<div style="margin-top:14px">' . $in('Kargo takip adresi', $sh['tracking_url'], 'text', 'ship_tracking_url',
             'Takip numarası yerine <code>{code}</code> yazın. Yurtiçi Kargo için: <code>https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code={code}</code>') . '</div>'
         . '<div class="grid g2" style="margin-top:14px">'
-        . '<div><label>Kargoya veriliş bilgisi</label><textarea name="ship_cutoff" maxlength="300">' . h((string)$sh['cutoff']) . '</textarea></div>'
-        . '<div><label>Ağır / tehlikeli ürün notu</label><textarea name="ship_bulky_note" maxlength="400">' . h((string)$sh['bulky_note']) . '</textarea></div>'
+        . '<div><label>Kargoya veriliş bilgisi</label><textarea name="ship_cutoff" maxlength="300">' . h($kv('ship_cutoff', (string)$sh['cutoff'])) . '</textarea></div>'
+        . '<div><label>Ağır / tehlikeli ürün notu</label><textarea name="ship_bulky_note" maxlength="400">' . h($kv('ship_bulky_note', (string)$sh['bulky_note'])) . '</textarea></div>'
         . '</div>'
-        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="ship_pickup" value="1" ' . ($sh['pickup'] ? 'checked' : '') . '> Mağazadan teslim alma seçeneği açık</label>'
+        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="ship_pickup" value="1" ' . ($kb('ship_pickup', (bool)$sh['pickup']) ? 'checked' : '') . '> Mağazadan teslim alma seçeneği açık</label>'
         . '<div>' . $in('Mağazadan teslim notu', $sh['pickup_note'], 'text', 'ship_pickup_note') . '</div>'
         . '</fieldset>';
 
     echo '<fieldset><legend>Ödeme yöntemleri</legend>'
-        . '<label class="chk"><input type="checkbox" name="pay_transfer" value="1" ' . ($pay['transfer'] ? 'checked' : '') . '> Havale / EFT ile ödeme</label>'
+        . '<label class="chk"><input type="checkbox" name="pay_transfer" value="1" ' . ($kb('pay_transfer', (bool)$pay['transfer']) ? 'checked' : '') . '> Havale / EFT ile ödeme</label>'
         . '<div class="grid g3">'
         . $in('Banka', $pay['bank'], 'text', 'pay_bank')
         . $in('Hesap sahibi (unvan)', $pay['iban_name'], 'text', 'pay_iban_name')
         . $in('IBAN', $pay['iban'], 'text', 'pay_iban', 'TR ile başlayan 26 karakter.')
         . '</div>'
-        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="pay_cod" value="1" ' . ($pay['cod'] ? 'checked' : '') . '> Kapıda ödeme (nakit / kart)</label>'
+        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="pay_cod" value="1" ' . ($kb('pay_cod', (bool)$pay['cod']) ? 'checked' : '') . '> Kapıda ödeme (nakit / kart)</label>'
         . '<div class="grid g3">' . $in('Kapıda ödeme hizmet bedeli (₺)', money((float)$pay['cod_fee']), 'text', 'pay_cod_fee') . '</div>'
-        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="pay_store" value="1" ' . ($pay['store'] ? 'checked' : '') . '> Mağazadan teslim alırken ödeme</label>'
+        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="pay_store" value="1" ' . ($kb('pay_store', (bool)$pay['store']) ? 'checked' : '') . '> Mağazadan teslim alırken ödeme</label>'
         . '<div style="margin-top:10px">' . $in('Kredi kartı / online ödeme notu', $pay['card_note'], 'text', 'pay_card_note',
             'Sanal POS (iyzico, PayTR, banka POS) eklendiğinde bu not güncellenmelidir.') . '</div>'
         . '</fieldset>';
@@ -231,11 +252,11 @@ function render_settings(array $CFG): void
     } else {
         echo '<div class="flash info">Banka sanal POS başvurunuz onaylandığında bu bölümü doldurup kutuyu işaretlemeniz yeterli — sipariş sayfasında kart seçeneği otomatik görünür.</div>';
     }
-    echo '<label class="chk"><input type="checkbox" name="card_enabled" value="1" ' . ($cd['enabled'] ? 'checked' : '') . '> Kredi / banka kartı ile online ödemeyi aç</label>'
-        . '<label class="chk"><input type="checkbox" name="card_test_mode" value="1" ' . ($cd['test_mode'] ? 'checked' : '') . '> Test modu (bankanın test ortamı)</label>'
+    echo '<label class="chk"><input type="checkbox" name="card_enabled" value="1" ' . ($kb('card_enabled', (bool)$cd['enabled']) ? 'checked' : '') . '> Kredi / banka kartı ile online ödemeyi aç</label>'
+        . '<label class="chk"><input type="checkbox" name="card_test_mode" value="1" ' . ($kb('card_test_mode', (bool)$cd['test_mode']) ? 'checked' : '') . '> Test modu (bankanın test ortamı)</label>'
         . '<div class="grid g3" style="margin-top:12px">'
         . '<div><label>Sanal POS sağlayıcısı</label><select name="card_gateway">';
-    foreach (pay_gateways() as $k => $label) echo '<option value="' . h($k) . '"' . ($cd['gateway'] === $k ? ' selected' : '') . '>' . h($label) . '</option>';
+    foreach (pay_gateways() as $k => $label) echo '<option value="' . h($k) . '"' . ($kv('card_gateway', (string)$cd['gateway']) === $k ? ' selected' : '') . '>' . h($label) . '</option>';
     echo '</select></div>'
         . $in('Taksit sınırı (0 = tek çekim)', (string)$cd['max_installment'], 'number', 'card_max_installment')
         . $in('Para birimi kodu', $cd['currency'], 'text', 'card_currency', 'TL için 949.')
@@ -266,7 +287,7 @@ function render_settings(array $CFG): void
         . '</fieldset>';
 
     echo '<fieldset><legend>Mağaza</legend>'
-        . '<label class="chk"><input type="checkbox" name="store_open" value="1" ' . ($st['open'] ? 'checked' : '') . '> Mağaza sipariş alıyor</label>'
+        . '<label class="chk"><input type="checkbox" name="store_open" value="1" ' . ($kb('store_open', (bool)$st['open']) ? 'checked' : '') . '> Mağaza sipariş alıyor</label>'
         . '<div>' . $in('Kapalıyken gösterilecek mesaj', $st['closed_note'], 'text', 'store_closed_note') . '</div>'
         . '<div class="grid g4" style="margin-top:14px">'
         . $in('Minimum sipariş tutarı (₺)', money((float)$st['min_order']), 'text', 'store_min_order', '0 = sınır yok')
@@ -274,9 +295,9 @@ function render_settings(array $CFG): void
         . $in('“Stok azaldı” eşiği', (string)$st['low_stock_at'], 'number', 'store_low_stock_at')
         . $in('Sipariş no ön eki', $st['order_prefix'], 'text', 'store_order_prefix')
         . '</div>'
-        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="store_show_badges" value="1" ' . ($st['show_badges'] ? 'checked' : '') . '> Mağazada indirim / stok rozetlerini göster</label>'
-        . '<label class="chk"><input type="checkbox" name="store_hide_out" value="1" ' . ($st['hide_out_of_stock'] ? 'checked' : '') . '> Tükenen ürünleri mağazada tamamen gizle</label>'
-        . '<label class="chk"><input type="checkbox" name="store_marketing_optin" value="1" ' . ($st['marketing_optin'] ? 'checked' : '') . '> Sipariş formunda bülten onay kutusu göster</label>'
+        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="store_show_badges" value="1" ' . ($kb('store_show_badges', (bool)$st['show_badges']) ? 'checked' : '') . '> Mağazada indirim / stok rozetlerini göster</label>'
+        . '<label class="chk"><input type="checkbox" name="store_hide_out" value="1" ' . ($kb('store_hide_out', (bool)$st['hide_out_of_stock']) ? 'checked' : '') . '> Tükenen ürünleri mağazada tamamen gizle</label>'
+        . '<label class="chk"><input type="checkbox" name="store_marketing_optin" value="1" ' . ($kb('store_marketing_optin', (bool)$st['marketing_optin']) ? 'checked' : '') . '> Sipariş formunda bülten onay kutusu göster</label>'
         . '<div class="grid g2" style="margin-top:14px">'
         . $in('Sipariş bildirimlerinin gideceği e-posta', $st['order_mail_to'], 'email', 'store_order_mail_to', 'Boş bırakılırsa işletme e-postası kullanılır.')
         . $in('Gönderen e-posta adresi', $st['mail_from'], 'email', 'store_mail_from', 'Boş bırakılırsa no-reply@alanadiniz kullanılır. Hosting panelinizde bu adresi oluşturmanız e-postaların spam’e düşmesini azaltır.')
@@ -285,6 +306,7 @@ function render_settings(array $CFG): void
     // ---- E-posta gönderimi ----
     $smtpOn   = (string)$ml['transport'] === 'smtp';
     $smtpMiss = $smtpOn ? smtp_config_missing() : [];
+    $smtpSel  = $kv('mail_transport', (string)$ml['transport']) === 'smtp';   // listede seçili olan (hata sonrası gönderilen)
     echo '<fieldset><legend>E-posta gönderimi</legend>';
     if ($smtpOn && $smtpMiss) {
         echo '<div class="flash err">SMTP seçili ama bazı bilgiler eksik; tamamlanana kadar e-postalar gönderilemez.<br><b>'
@@ -298,13 +320,13 @@ function render_settings(array $CFG): void
     }
     echo '<div class="grid g2">'
         . '<div><label>Gönderim yöntemi</label><select name="mail_transport">'
-        . '<option value="php"' . (!$smtpOn ? ' selected' : '') . '>Sunucunun mail() fonksiyonu (hosting)</option>'
-        . '<option value="smtp"' . ($smtpOn ? ' selected' : '') . '>SMTP (posta sağlayıcınızın sunucusu)</option>'
+        . '<option value="php"' . (!$smtpSel ? ' selected' : '') . '>Sunucunun mail() fonksiyonu (hosting)</option>'
+        . '<option value="smtp"' . ($smtpSel ? ' selected' : '') . '>SMTP (posta sağlayıcınızın sunucusu)</option>'
         . '</select><div class="hint">Posta kutularınız hosting’de değil, başka bir firmadaysa SMTP seçin.</div></div>'
         . '<div><label>Güvenlik</label><select name="mail_secure">'
-        . '<option value="tls"' . ($ml['secure'] === 'tls' ? ' selected' : '') . '>STARTTLS (genellikle port 587)</option>'
-        . '<option value="ssl"' . ($ml['secure'] === 'ssl' ? ' selected' : '') . '>SSL / TLS (genellikle port 465)</option>'
-        . '<option value="none"' . ($ml['secure'] === 'none' ? ' selected' : '') . '>Şifresiz (önerilmez)</option>'
+        . '<option value="tls"' . ($kv('mail_secure', (string)$ml['secure']) === 'tls' ? ' selected' : '') . '>STARTTLS (genellikle port 587)</option>'
+        . '<option value="ssl"' . ($kv('mail_secure', (string)$ml['secure']) === 'ssl' ? ' selected' : '') . '>SSL / TLS (genellikle port 465)</option>'
+        . '<option value="none"' . ($kv('mail_secure', (string)$ml['secure']) === 'none' ? ' selected' : '') . '>Şifresiz (önerilmez)</option>'
         . '</select></div>'
         . '</div>'
         . '<div class="grid g4" style="margin-top:14px">'
@@ -312,12 +334,14 @@ function render_settings(array $CFG): void
         . $in('Port', (string)$ml['port'], 'number', 'mail_port')
         . $in('Kullanıcı adı (tam e-posta adresi)', $ml['user'], 'text', 'mail_user', 'Posta kutusunun tam adresi.<br><code>info@yildizotomarket.com</code>')
         . '<div><label>Şifre</label><input type="password" name="mail_pass" value="' . (trim((string)$ml['pass']) !== '' ? '********' : '') . '" autocomplete="new-password">'
-        . '<div class="hint">Posta kutusunun şifresi. Değiştirmeyecekseniz boş bırakın.</div></div>'
+        . '<div class="hint">' . ($keep && trim((string)$ml['pass']) === ''
+            ? '<b>Güvenlik gereği şifre alanı temizlendi; kaydetmeden önce tekrar yazın.</b>'
+            : 'Posta kutusunun şifresi. Değiştirmeyecekseniz boş bırakın.') . '</div></div>'
         . '</div>'
         . '<div class="grid g2" style="margin-top:12px">'
         . $in('Bağlantı zaman aşımı (saniye)', (string)$ml['timeout'], 'number', 'mail_timeout')
         . '</div>'
-        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="mail_verify" value="1" ' . ($ml['verify'] ? 'checked' : '') . '> Sunucu sertifikasını doğrula (önerilir)</label>'
+        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="mail_verify" value="1" ' . ($kb('mail_verify', (bool)$ml['verify']) ? 'checked' : '') . '> Sunucu sertifikasını doğrula (önerilir)</label>'
         . '<div class="hint">Sertifika hatası alıyorsanız ve sağlayıcınızın sertifikası alan adınızla uyuşmuyorsa bu kutuyu kaldırın; bağlantı yine şifreli kalır.</div>'
         . '<div class="hint" style="margin-top:12px">Şifre yalnızca sunucudaki shop-data klasöründe saklanır; web üzerinden erişilemez ve bu sayfada bir daha gösterilmez.<br>'
         . 'Mağaza bölümündeki “Gönderen e-posta adresi” boş bırakılırsa SMTP kullanıcı adı gönderen olarak kullanılır; çoğu sağlayıcı gönderenin doğrulanmış kutuyla aynı olmasını ister.</div>'
@@ -325,7 +349,7 @@ function render_settings(array $CFG): void
 
     echo '<fieldset><legend>Yasal</legend><div class="grid g2">'
         . $in('Cayma hakkı süresi (gün)', (string)$lg['return_days'], 'number', 'legal_return_days', 'Kanuni asgari süre 14 gündür; artırabilirsiniz, azaltamazsınız.')
-        . '<div><label>Garanti açıklaması</label><textarea name="legal_warranty" maxlength="1000">' . h((string)$lg['warranty']) . '</textarea></div>'
+        . '<div><label>Garanti açıklaması</label><textarea name="legal_warranty" maxlength="1000">' . h($kv('legal_warranty', (string)$lg['warranty'])) . '</textarea></div>'
         . '</div><div class="hint">Metinlerin son güncelleme tarihi kaydettiğinizde otomatik yenilenir. Metinlerin kendisini “Yasal metinler” sayfasından inceleyip ek hükümler yazabilirsiniz.</div></fieldset>';
 
     echo '<div class="sticky-actions"><button class="btn amber">Ayarları kaydet</button>'

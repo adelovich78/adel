@@ -193,8 +193,19 @@ function admin_head(string $page, string $title): void
         . '<a href="' . admin_url(['p' => 'password']) . '">Şifre</a>'
         . '<form method="post" style="margin:0">' . csrf_field() . '<input type="hidden" name="do" value="logout"><button class="link">Çıkış</button></form>'
         . '</div><div class="wrap">';
-    foreach ($_SESSION['flash'] ?? [] as [$t, $m]) echo '<div class="flash ' . h($t) . '">' . $m . '</div>';
+    // Uzun sayfalarda tarayıcı eski kaydırma konumunu geri getirir ve üstteki
+    // hata mesajı gözden kaçar; ilk hataya işaret koyup oraya kaydırıyoruz.
+    $errSeen = false;
+    foreach ($_SESSION['flash'] ?? [] as [$t, $m]) {
+        $first = ($t === 'err' && !$errSeen);
+        if ($first) $errSeen = true;
+        echo '<div class="flash ' . h($t) . '"' . ($first ? ' id="flash-err"' : '') . '>' . $m . '</div>';
+    }
     unset($_SESSION['flash']);
+    if ($errSeen) {
+        echo '<script>history.scrollRestoration="manual";addEventListener("load",function(){'
+           . 'var e=document.getElementById("flash-err");if(e)e.scrollIntoView({block:"center"});});</script>';
+    }
 }
 
 function admin_foot(): void { echo '</div></body></html>'; }

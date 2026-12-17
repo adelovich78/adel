@@ -394,6 +394,9 @@ return [
 'İşletme telefonu zorunludur.' => 'The business phone number is required.',
 'İşletme e-posta adresi geçersiz.' => 'The business e-mail address is not valid.',
 'Ayarlar kaydedildi.' => 'Settings saved.',
+'Ayarlar kaydedilmedi.' => 'Settings were not saved.',
+'Lütfen aşağıdaki eksikleri düzeltin:' => 'Please correct the following:',
+'Güvenlik gereği şifre alanı temizlendi; kaydetmeden önce tekrar yazın.' => 'The password field was cleared for security; type it again before saving.',
 'Ayarları kaydet' => 'Save settings',
 
 // Réglages — boutique, livraison, paiement

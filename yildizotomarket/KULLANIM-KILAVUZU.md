@@ -292,6 +292,14 @@ göndermeyin; her iletide çıkış (ret) bağlantısı bulunmalıdır.
 Buradaki bilgiler sipariş sayfasında, e-postalarda ve yasal metinlerde
 **otomatik olarak** kullanılır. Eksik bırakmayın.
 
+> **Kaydetme tek seferde olur.** Sayfadaki bütün bölümler (işletme, kargo,
+> ödeme, mağaza, e-posta, yasal) tek bir **Ayarları kaydet** düğmesiyle birlikte
+> kaydedilir. Herhangi bir bölümde eksik varsa **hiçbiri kaydedilmez**; sayfanın
+> en üstünde kırmızı bir kutu çıkar ve eksiklerin tamamını madde madde yazar.
+> Sayfa kendiliğinden o kutuya kayar, yazdıklarınız da formda kalır — sadece
+> eksikleri tamamlayıp tekrar kaydedin. Güvenlik gereği yalnızca şifre alanları
+> temizlenir; onları yeniden yazmanız gerekir.
+
 ### 9.1 İşletme ve yasal bilgiler
 
 Ticaret unvanı, vergi dairesi ve numarası, adres, telefon ve e-posta
@@ -473,6 +481,16 @@ olarak saklanır. Kimse — biz de dâhil — şifrenizi okuyamaz.
 Hosting’deki `shop-data/admin.json` dosyası, daha önce değiştirilmiş bir şifreyi
 tutuyor olabilir. cPanel Dosya Yöneticisi’nden bu dosyayı ve
 `login-attempts.json` dosyasını silin; şifre `YildizOto2026!` olur.
+
+**Ayarlar sayfasında yazdıklarım kaydedilmiyor**
+Sayfanın **en üstüne** bakın: kırmızı kutuda “Ayarlar kaydedilmedi” yazıyorsa,
+altındaki maddelerde eksiğin ne olduğu yazar. En sık görülenler:
+- **Havale/EFT açıkken IBAN girilmelidir** — Ödeme yöntemleri bölümünde ya IBAN
+  yazın ya da Havale/EFT kutusunun işaretini kaldırın.
+- **En az bir ödeme yöntemi açık olmalı**.
+- **SMTP seçiliyken sunucu adresi / kullanıcı adı / şifre zorunludur** — E-posta
+  gönderimi bölümünü eksiksiz doldurun.
+Eksikler düzeltilip tekrar kaydedildiğinde bütün bölümler birlikte kaydedilir.
 
 **“Geçersiz istek” veya “Oturum çerezi saklanamadı”**
 - Tarayıcınızda çerezleri açın, gizli sekme kullanmayın.
