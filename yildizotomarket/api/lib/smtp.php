@@ -36,6 +36,22 @@ function smtp_scrub(string $s): string
     return $s;
 }
 
+/** Hata metnine göre kullanıcıya ne yapacağını söyleyen ek açıklama. */
+function smtp_hint(string $err, string $secure, int $port): string
+{
+    $e = mb_strtolower($err);
+    if (str_contains($e, 'certificate verify failed') || str_contains($e, 'did not match')
+        || str_contains($e, 'self-signed') || str_contains($e, 'self signed')
+        || str_contains($e, 'unable to get local issuer')) {
+        return ' Sunucu sertifikası doğrulanamadı. Sunucu adresini sağlayıcınızın verdiği gibi yazın; '
+             . 'sorun sürerse “Sunucu sertifikasını doğrula” kutusunu kaldırın.';
+    }
+    if ($secure === 'ssl' && $port === 587) return ' Port 587 için güvenlik türü STARTTLS olmalıdır.';
+    if ($secure === 'tls' && $port === 465) return ' Port 465 için güvenlik türü SSL / TLS olmalıdır.';
+    if ($secure === 'none') return ' Sunucu şifresiz bağlantı kabul etmiyor olabilir; 587 + STARTTLS veya 465 + SSL deneyin.';
+    return ' Sunucu adresi veya port yanlış olabilir.';
+}
+
 /** Çok satırlı SMTP yanıtını okur: "250-..." satırları bitene kadar. */
 function smtp_read($fp, array &$trace): string
 {
@@ -92,15 +108,25 @@ function smtp_send(string $to, string $subjectEncoded, string $body, array $head
         'allow_self_signed' => !$verify,
     ]]);
 
-    $fp = @stream_socket_client($target, $errno, $errstr, $tmo, STREAM_CLIENT_CONNECT, $ctx);
+    // PHP, TLS hatasını uyarı olarak verir; @ ile yutulmasın diye yakalanır.
+    $warn = '';
+    set_error_handler(function ($no, $str) use (&$warn) { $warn .= ($warn !== '' ? ' · ' : '') . $str; return true; });
+    $fp = stream_socket_client($target, $errno, $errstr, $tmo, STREAM_CLIENT_CONNECT, $ctx);
+    restore_error_handler();
     if (!$fp) {
-        return [false, 'Bağlanılamadı (' . $target . '): ' . $errstr . ' [' . $errno . ']'];
+        $detail = trim(trim((string)$errstr) . ' ' . $warn);
+        if ($detail === '') $detail = 'sunucudan yanıt yok';
+        return [false, 'Bağlanılamadı (' . $target . ').' . smtp_hint($detail, $secure, $port) . "\n" . $detail];
     }
     stream_set_timeout($fp, $tmo);
 
     try {
         $greet = smtp_read($fp, $trace);
-        if (smtp_code($greet) !== 220) throw new RuntimeException('Sunucu karşılama vermedi.');
+        if (smtp_code($greet) !== 220) {
+            throw new RuntimeException('Sunucu karşılama vermedi.'
+                . ($secure === 'tls' && $port === 465 ? ' Port 465 için güvenlik türü SSL / TLS olmalıdır.' : '')
+                . ($secure === 'none' ? ' Sunucu şifreli bağlantı bekliyor olabilir.' : ''));
+        }
 
         $ehloName = preg_replace('/^www\./', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost')) ?: 'localhost';
         $ehlo = smtp_cmd($fp, 'EHLO ' . $ehloName, $trace);
@@ -179,8 +205,9 @@ function smtp_send(string $to, string $subjectEncoded, string $body, array $head
         fclose($fp);
         return [true, implode("\n", $trace)];
     } catch (Throwable $e) {
-        $trace[] = '! ' . $e->getMessage();
         if (is_resource($fp)) { @fwrite($fp, "QUIT\r\n"); @fclose($fp); }
+        // Sebep ilk satırda: işletmeci günlükte önce bunu görsün.
+        array_unshift($trace, $e->getMessage());
         return [false, implode("\n", $trace)];
     }
 }

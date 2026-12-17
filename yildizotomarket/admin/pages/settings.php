@@ -106,6 +106,21 @@ function handle_settings(array $CFG): void
     go('p=settings');
 }
 
+/**
+ * E-posta günlüğünün son kayıtları, en yenisi en üstte.
+ * Girintili satırlar (hata ayrıntısı) kendi kaydının altında kalır.
+ */
+function mail_log_tail(int $n): string
+{
+    $lines = array_filter(explode("\n", (string)@file_get_contents(MAIL_LOG)), fn($l) => trim($l) !== '');
+    $blocks = [];
+    foreach ($lines as $l) {
+        if (str_starts_with($l, ' ') && $blocks) $blocks[count($blocks) - 1] .= "\n" . $l;
+        else $blocks[] = $l;
+    }
+    return implode("\n", array_reverse(array_slice($blocks, -$n)));
+}
+
 /** Ayarlar sayfasındaki “Test e-postası gönder” düğmesi. */
 function handle_mail_test(): void
 {
@@ -337,6 +352,6 @@ function render_settings(array $CFG): void
         . '<tr><th>Kart ile ödeme</th><td>' . ($cd['enabled'] ? (pay_enabled() ? ('✔ açık · ' . h(pay_gateways()[$cd['gateway']] ?? $cd['gateway']) . ($cd['test_mode'] ? ' · TEST modu' : ' · canlı')) : '✖ açık ama bilgiler eksik') : '○ kapalı') . '</td></tr>'
         . '<tr><th>Ödeme kayıtları</th><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto">' . h(implode("\n", pay_log_tail(12)) ?: 'kayıt yok') . '</td></tr>'
         . '<tr><th>Son e-posta kayıtları</th><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto">'
-            . h(implode("\n", array_slice(array_filter(explode("\n", (string)@file_get_contents(MAIL_LOG)), fn($l) => trim($l) !== ''), -14)) ?: 'kayıt yok') . '</td></tr>'
+            . h(mail_log_tail(14) ?: 'kayıt yok') . '</td></tr>'
         . '</table></div>';
 }
