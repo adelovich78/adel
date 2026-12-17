@@ -270,6 +270,90 @@
       return n;
     } catch (e) { return 0; }
   }
+  // ---------------------------------------------------------------------
+  // Sepet panelinde üyenin bilgilerini otomatik doldurma
+  // Vitrin React ile yazıldığı ve yeniden derlenemediği için alanlar
+  // yer tutucu metinlerinden bulunur; değer React'in gördüğü biçimde,
+  // yerel "value" ayarlayıcısı ve input olayıyla yazılır.
+  // ---------------------------------------------------------------------
+  var ME = null, meAsked = false;
+
+  function askMe(cb) {
+    if (ME) { cb(ME); return; }
+    if (meAsked) return;
+    meAsked = true;
+    try {
+      fetch('/api/form-bilgi.php', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.in) { ME = d; cb(d); } })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  // React'in denetlediği alana değer yazar (düz el.value = x çalışmaz).
+  function setField(el, val) {
+    try {
+      var proto = el.tagName === 'TEXTAREA'
+        ? window.HTMLTextAreaElement.prototype
+        : window.HTMLInputElement.prototype;
+      var setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+      setter.call(el, val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (e) {}
+  }
+
+  // Sepet paneli: "WhatsApp ile sipariş ver" düğmesinden yukarı çıkıp
+  // alanları da kapsayan kutuyu buluruz. Sayfadaki başka formlara dokunulmaz.
+  function cartRoot() {
+    var btns = document.querySelectorAll('button, a');
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || '').trim().toLowerCase();
+      if (t.indexOf('whatsapp ile sipariş') !== 0 && t.indexOf('order on whatsapp') !== 0) continue;
+      var n = btns[i];
+      for (var k = 0; k < 8 && n; k++) {
+        if (n.querySelector && n.querySelector('input[placeholder], textarea[placeholder]')) return n;
+        n = n.parentElement;
+      }
+    }
+    return null;
+  }
+
+  // Yer tutucusu verilen önekle başlayan, henüz doldurulmamış boş alan.
+  function fieldFor(root, prefixes) {
+    var all = root.querySelectorAll('input[placeholder], textarea[placeholder]');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.getAttribute('data-yom-filled')) continue;
+      if (el.value) continue;
+      var ph = (el.getAttribute('placeholder') || '').toLowerCase();
+      for (var j = 0; j < prefixes.length; j++) {
+        if (ph.indexOf(prefixes[j]) === 0) return el;
+      }
+    }
+    return null;
+  }
+
+  function fillCart() {
+    if (onShopPage) return;                       // PHP sayfaları kendi doldurur
+    var root = cartRoot();
+    if (!root) return;
+    askMe(function (me) {
+      var pairs = [
+        [['ad soyad', 'full name'], me.name],
+        [['telefon', 'phone'], me.phone],
+        [['teslimat adresi', 'delivery address'], me.address]
+      ];
+      for (var i = 0; i < pairs.length; i++) {
+        if (!pairs[i][1]) continue;
+        var el = fieldFor(root, pairs[i][0]);
+        if (!el) continue;
+        el.setAttribute('data-yom-filled', '1');  // bir kez; sonra müşteriye bırakılır
+        setField(el, pairs[i][1]);
+      }
+    });
+  }
+
   function cartBtn() {
     var a = document.getElementById('yom-cart');
     if (!a) {
@@ -472,6 +556,7 @@
     setTimeout(mount, 400);
     setTimeout(mount, 1600);
     setInterval(cartBtn, 1500);
+    setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
     document.addEventListener('click', function (ev) {
       var p = ev.target.closest('[data-cookie-prefs]');
       if (!p) return;

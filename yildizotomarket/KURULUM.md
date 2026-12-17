@@ -244,6 +244,7 @@ assets/adres.js        İl → ilçe → mahalle seçimi, posta kodunu kendiliğ
 api/products.php       Mağaza kataloğu (JSON)
 api/subscribe.php      Bülten kaydı
 api/me.php             Vitrindeki üyelik düğmesi için giriş durumu
+api/form-bilgi.php     Üyenin sepet formuna yazılacak ad, telefon ve adresi
 siparis/               Sipariş tüneli (sepet → bilgiler → onay)
 odeme/                 Kart ile ödeme (banka yönlendirme, sonuç, bildirim)
 siparis-takip/         Müşteri sipariş takibi (üyelik gerektirmez)

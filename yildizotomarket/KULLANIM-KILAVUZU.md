@@ -201,6 +201,15 @@ mahalle/köy), bu yüzden kargo etiketindeki ilçe ve posta kodu hatalı olmaz.
 - Siparişte mahalle bilgisi varsa adresin içinde **ayrı satır** olarak görünür.
 - Bu listeler için sizin bir şey yapmanıza gerek yoktur; ayar da gerekmez.
 
+**Üye müşteride alanlar kendiliğinden dolar.** Giriş yapmış bir müşteri sipariş
+verdiğinde ad, telefon ve e-posta formda hazır gelir; hesabında kayıtlı adres
+varsa açık adres, il, ilçe, mahalle ve posta kodu da dolu gelir. Aynı bilgiler
+mağaza sayfasındaki sepet penceresine de yazılır. Yeni açılmış bir hesapta
+kayıtlı adres bulunmadığı için adres alanları boş gelir: müşteri ilk siparişinde
+adresi yazıp **“Bu adresi hesabıma kaydet”** kutusunu işaretlerse, sonraki
+siparişlerde kendiliğinden gelir. Müşteri dilediği an alanı değiştirebilir;
+sildiği bir alan yeniden doldurulmaz.
+
 ### 6.3 Bir siparişi işleme alma
 
 Sipariş numarasına tıklayın. Açılan sayfada müşteri bilgileri, ürünler,
