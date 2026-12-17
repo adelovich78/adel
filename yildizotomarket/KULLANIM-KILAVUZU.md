@@ -189,7 +189,19 @@ sayısını gösterir. Listeyi duruma göre süzebilir (Yeni sipariş, Hazırlan
 Kargoya verildi …), sipariş numarası, ad, telefon, e-posta veya takip numarası
 ile arayabilirsiniz.
 
-### 6.2 Bir siparişi işleme alma
+### 6.2 Teslimat adresleri hakkında
+
+Müşteri sipariş formunda **ili listeden** seçer; ilçe ve mahalle/köy alanları
+seçime göre kendiliğinden listelenir ve mahalle seçilince **posta kodu
+otomatik dolar**. Liste PTT verisinden gelir (81 il, 973 ilçe, 72.434
+mahalle/köy), bu yüzden kargo etiketindeki ilçe ve posta kodu hatalı olmaz.
+
+- Müşteri yine de elle yazabilir; ancak **ilçe, seçilen ile ait değilse** sipariş
+  kaydedilmez, müşteriye uyarı gösterilir.
+- Siparişte mahalle bilgisi varsa adresin içinde **ayrı satır** olarak görünür.
+- Bu listeler için sizin bir şey yapmanıza gerek yoktur; ayar da gerekmez.
+
+### 6.3 Bir siparişi işleme alma
 
 Sipariş numarasına tıklayın. Açılan sayfada müşteri bilgileri, ürünler,
 tutarlar, ödeme şekli ve onay kayıtları yer alır.
@@ -216,7 +228,7 @@ tutarlar, ödeme şekli ve onay kayıtları yer alır.
 - **Siparişi sil** — yalnızca zorunlu hâllerde kullanın; fatura ve ticari
   defter saklama yükümlülüğünüz devam eder.
 
-### 6.3 İptal ve iade
+### 6.4 İptal ve iade
 
 Durumu “İptal edildi”, “Ücret iade edildi” veya “İade / cayma” yaparsınız.
 **Ayarlar → Yasal** bölümünde *İptal / iade durumunda ürünleri stoğa geri ekle*
@@ -225,7 +237,7 @@ kutusu işaretliyse, ürünler otomatik olarak stoğa döner.
 Cayma hakkı süresi yasal olarak en az **14 gündür**; Ayarlar’dan artırabilir,
 azaltamazsınız.
 
-### 6.4 Muhasebe için dışa aktarma
+### 6.5 Muhasebe için dışa aktarma
 
 **CSV indir** düğmesi, görüntülenen listeyi Excel’de açılabilecek bir dosya
 olarak indirir. Mali müşavirinize göndermek için kullanabilirsiniz.

@@ -202,7 +202,7 @@ function acc_current(): ?array
 function acc_addr_blank(): array
 {
     return ['id' => '', 'label' => '', 'name' => '', 'phone' => '', 'address' => '',
-            'city' => '', 'district' => '', 'zip' => '', 'default' => false];
+            'city' => '', 'district' => '', 'mahalle' => '', 'zip' => '', 'default' => false];
 }
 
 function acc_addr_find(array $acc, string $aid): ?array

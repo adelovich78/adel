@@ -218,7 +218,10 @@ function phone_tr(string $s): ?string
 
 function tr_cities(): array
 {
-    return ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elâzığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkâri','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Sivas','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
+    // Tek kaynak: api/adres/iller.json (PTT). Dosya okunamazsa boş döner ve
+    // il alanı serbest metin gibi davranır.
+    $out = array_map(fn($x) => (string)$x[1], adres_iller());
+    return $out;
 }
 
 /**
@@ -265,7 +268,7 @@ function order_detail_html(array $o): string
     $h .= '<div class="grid g2" style="margin-top:20px">'
         . '<div><h3 style="margin-top:0">Teslimat</h3><p class="muted">' . e(delivery_label((string)$o['delivery']['method'])) . '<br>'
         . ((string)$o['delivery']['method'] === 'pickup' ? e((string)cfg('company.address'))
-            : e((string)$o['delivery']['address']) . '<br>' . e($o['delivery']['district'] . ' / ' . $o['delivery']['city']))
+            : nl2br(e(adres_satiri((array)$o['delivery'], "\n"))))
         . '</p></div>'
         . '<div><h3 style="margin-top:0">Ödeme</h3><p class="muted">' . e(payment_label((string)$o['payment']['method'])) . '</p></div>'
         . '</div>';

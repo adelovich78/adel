@@ -200,6 +200,7 @@ if ($me && $do !== '') {
             'address'  => mb_substr(trim((string)($_POST['address'] ?? '')), 0, 400),
             'city'     => mb_substr(trim((string)($_POST['city'] ?? '')), 0, 40),
             'district' => mb_substr(trim((string)($_POST['district'] ?? '')), 0, 60),
+            'mahalle'  => mb_substr(trim((string)($_POST['mahalle'] ?? '')), 0, 80),
             'zip'      => mb_substr(trim((string)($_POST['zip'] ?? '')), 0, 10),
             'default'  => !empty($_POST['is_default']),
         ];
@@ -210,7 +211,14 @@ if ($me && $do !== '') {
         if ($ph !== '' && $ad['phone'] === '') $errors[] = 'Geçerli bir cep telefonu girin.';
         if (mb_strlen($ad['address']) < 12) $errors[] = 'Açık adresi eksiksiz yazın (mahalle, cadde, no, daire).';
         if ($ad['city'] === '') $errors[] = 'İl seçin.';
-        if ($ad['district'] === '') $errors[] = 'İlçe yazın.';
+        if ($ad['district'] === '') $errors[] = 'İlçe seçin.';
+        elseif (!adres_ilce_gecerli($ad['city'], $ad['district'])) {
+            $errors[] = '“' . $ad['district'] . '” ilçesi ' . $ad['city'] . ' iline ait değil. Listeden seçin.';
+        }
+        $ad['city'] = adres_il_duzelt($ad['city']);
+        if ($ad['zip'] === '' && $ad['mahalle'] !== '') {
+            $ad['zip'] = adres_posta_kodu($ad['city'], $ad['district'], $ad['mahalle']);
+        }
         if (count((array)($me['addresses'] ?? [])) >= 10 && $ad['id'] === '') $errors[] = 'En fazla 10 adres kaydedebilirsiniz.';
         if (!$errors) {
             acc_addr_save((string)$me['id'], $ad);
@@ -470,7 +478,8 @@ if ($p === '') {
     echo '<div class="card"><h2>Varsayılan teslimat adresi</h2>'
         . ($def
             ? '<p><b>' . e((string)$def['label']) . '</b><br>' . e((string)$def['name']) . '<br>' . nl2br(e((string)$def['address']))
-              . '<br>' . e($def['district'] . ' / ' . $def['city']) . '</p>'
+              . '<br>' . e(trim((string)($def['mahalle'] ?? '')) !== '' ? (string)$def['mahalle'] . ' · ' : '')
+              . e($def['district'] . ' / ' . $def['city']) . '</p>'
             : '<p class="muted">Kayıtlı adresiniz yok. Adres eklerseniz siparişlerinizde otomatik dolar.</p>')
         . '<p><a class="btn ghost sm" href="/hesap/?p=adresler">Adreslerimi yönet</a></p></div>';
 }
@@ -525,6 +534,7 @@ if ($p === 'adresler') {
             . '<div class="muted" style="margin-top:6px">' . e((string)$ad['name'])
             . ((string)$ad['phone'] !== '' ? ' · ' . e((string)$ad['phone']) : '') . '</div>'
             . '<div style="margin-top:6px">' . nl2br(e((string)$ad['address'])) . '<br>'
+            . e(trim((string)($ad['mahalle'] ?? '')) !== '' ? (string)$ad['mahalle'] . ' · ' : '')
             . e($ad['district'] . ' / ' . $ad['city']) . ((string)$ad['zip'] !== '' ? ' ' . e((string)$ad['zip']) : '') . '</div>'
             . '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'
             . '<a class="btn ghost sm" href="/hesap/?p=adres&aid=' . e(rawurlencode((string)$ad['id'])) . '">Düzenle</a>'
@@ -546,11 +556,12 @@ if ($p === 'adres') {
             'label' => (string)($_POST['label'] ?? ''), 'name' => (string)($_POST['aname'] ?? ''),
             'phone' => (string)($_POST['aphone'] ?? ''), 'address' => (string)($_POST['address'] ?? ''),
             'city' => (string)($_POST['city'] ?? ''), 'district' => (string)($_POST['district'] ?? ''),
+            'mahalle' => (string)($_POST['mahalle'] ?? ''),
             'zip' => (string)($_POST['zip'] ?? ''), 'default' => !empty($_POST['is_default']),
         ]);
     }
     $av = fn(string $k) => e((string)($ad[$k] ?? ''));
-    echo '<form method="post" class="card" novalidate><h1>' . ($aid !== '' ? 'Adresi düzenle' : 'Yeni adres') . '</h1>'
+    echo '<form method="post" class="card" data-adres novalidate><h1>' . ($aid !== '' ? 'Adresi düzenle' : 'Yeni adres') . '</h1>'
         . '<input type="hidden" name="csrf" value="' . e($csrf) . '"><input type="hidden" name="do" value="addr">'
         . '<input type="hidden" name="aid" value="' . e((string)($ad['id'] ?? '')) . '">'
         . '<div class="grid g2">'
@@ -559,18 +570,23 @@ if ($p === 'adres') {
         . '</div>'
         . '<div style="margin-top:12px"><label for="aphone">Cep telefonu</label><input id="aphone" type="tel" name="aphone" maxlength="20" placeholder="0532 123 45 67" value="' . $av('phone') . '"></div>'
         . '<div style="margin-top:12px"><label for="address">Açık adres *</label><textarea id="address" name="address" maxlength="400" placeholder="Mahalle, cadde/sokak, bina no, daire no">' . $av('address') . '</textarea></div>'
-        . '<div class="grid g3" style="margin-top:12px">'
-        . '<div><label for="city">İl *</label><select id="city" name="city"><option value="">Seçiniz…</option>';
-    foreach (tr_cities() as $city) echo '<option value="' . e($city) . '"' . ((string)($ad['city'] ?? '') === $city ? ' selected' : '') . '>' . e($city) . '</option>';
+        . '<div class="grid g2" style="margin-top:12px">'
+        . '<div><label for="city">İl *</label><select id="city" name="city" autocomplete="address-level1"><option value="">Seçiniz…</option>';
+    $selIl = adres_il_duzelt((string)($ad['city'] ?? ''));
+    foreach (tr_cities() as $city) echo '<option value="' . e($city) . '"' . ($selIl === $city ? ' selected' : '') . '>' . e($city) . '</option>';
     echo '</select></div>'
-        . '<div><label for="district">İlçe *</label><input id="district" type="text" name="district" maxlength="60" value="' . $av('district') . '"></div>'
-        . '<div><label for="zip">Posta kodu</label><input id="zip" type="text" name="zip" maxlength="10" inputmode="numeric" value="' . $av('zip') . '"></div>'
+        . '<div><label for="district">İlçe *</label><input id="district" type="text" name="district" maxlength="60" autocomplete="address-level2" placeholder="Yazmaya başlayın veya listeden seçin" value="' . $av('district') . '"></div>'
+        . '</div>'
+        . '<div class="grid g2" style="margin-top:12px">'
+        . '<div><label for="mahalle">Mahalle / köy</label><input id="mahalle" type="text" name="mahalle" maxlength="80" placeholder="Listeden seçin — posta kodu kendiliğinden dolar" value="' . $av('mahalle') . '"></div>'
+        . '<div><label for="zip">Posta kodu</label><input id="zip" type="text" name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code" value="' . $av('zip') . '"></div>'
         . '</div>'
         . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="is_default" value="1" ' . (!empty($ad['default']) ? 'checked' : '') . '><span>Varsayılan teslimat adresim olsun</span></label>'
         . '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'
         . '<button class="btn amber">Adresi kaydet</button>'
         . '<a class="btn ghost" href="/hesap/?p=adresler">Vazgeç</a></div>'
-        . '</form>';
+        . '</form>'
+        . '<script src="/assets/adres.js?v=' . YOM_VERSION . '" defer></script>';
 }
 
 // ===== Bilgilerim =====

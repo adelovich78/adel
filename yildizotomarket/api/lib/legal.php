@@ -115,7 +115,7 @@ function buyer_table(?array $o): string
     if (!$o) return '';
     $cu = $o['customer']; $d = $o['delivery'];
     $addr = $d['method'] === 'pickup' ? 'Mağazadan teslim alma — ' . (string)cfg('company.address')
-        : $d['address'] . ', ' . $d['district'] . ' / ' . $d['city'] . ' ' . $d['zip'];
+        : adres_satiri($d, ', ');
     $rows = [
         'Alıcı'              => $cu['name'],
         'Teslimat adresi'    => $addr,

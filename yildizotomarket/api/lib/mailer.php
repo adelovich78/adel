@@ -117,7 +117,7 @@ function order_summary_block(array $o): string
     $d = $o['delivery']; $p = $o['payment']; $cu = $o['customer'];
     $addr = $d['method'] === 'pickup'
         ? 'Mağazadan teslim alma — ' . (string)cfg('company.address')
-        : e($d['address']) . '<br>' . e($d['district'] . ' / ' . $d['city']) . ($d['zip'] !== '' ? ' ' . e($d['zip']) : '');
+        : nl2br(e(adres_satiri($d, "\n")));
     return '<table style="width:100%;font-size:14px;line-height:1.6"><tr>'
         . '<td style="vertical-align:top;width:50%"><b>Teslimat</b><br>' . e(delivery_label($d['method'])) . '<br>' . $addr . '</td>'
         . '<td style="vertical-align:top"><b>Ödeme</b><br>' . e(payment_label($p['method'])) . '<br>'

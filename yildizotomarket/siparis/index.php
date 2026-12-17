@@ -37,6 +37,7 @@ function collect_form(): array
         'address'    => trim((string)($_POST['address'] ?? '')),
         'city'       => trim((string)($_POST['city'] ?? '')),
         'district'   => trim((string)($_POST['district'] ?? '')),
+        'mahalle'    => trim((string)($_POST['mahalle'] ?? '')),
         'zip'        => trim((string)($_POST['zip'] ?? '')),
         'inv_diff'   => !empty($_POST['inv_diff']),
         'inv_addr'   => trim((string)($_POST['inv_addr'] ?? '')),
@@ -139,6 +140,7 @@ if ($me) {
             $_SESSION['form']['address']  = (string)$ad['address'];
             $_SESSION['form']['city']     = (string)$ad['city'];
             $_SESSION['form']['district'] = (string)$ad['district'];
+            $_SESSION['form']['mahalle']  = (string)($ad['mahalle'] ?? '');
             $_SESSION['form']['zip']      = (string)$ad['zip'];
             if (trim((string)$ad['name']) !== '')  $_SESSION['form']['name']  = (string)$ad['name'];
             if (trim((string)$ad['phone']) !== '') $_SESSION['form']['phone'] = (string)$ad['phone'];
@@ -161,6 +163,7 @@ if ($me) {
         $base['address']  = (string)$def['address'];
         $base['city']     = (string)$def['city'];
         $base['district'] = (string)$def['district'];
+        $base['mahalle']  = (string)($def['mahalle'] ?? '');
         $base['zip']      = (string)$def['zip'];
     }
     foreach ($base as $k => $v) {
@@ -199,7 +202,14 @@ if ($do === 'order') {
     if ($f['delivery'] === 'kargo') {
         if (mb_strlen($f['address']) < 12) $errors[] = 'Teslimat adresini açık şekilde yazın (mahalle, cadde, no, daire).';
         if ($f['city'] === '') $errors[] = 'İl seçin.';
-        if ($f['district'] === '') $errors[] = 'İlçe yazın.';
+        if ($f['district'] === '') $errors[] = 'İlçe seçin.';
+        elseif (!adres_ilce_gecerli($f['city'], $f['district'])) {
+            $errors[] = '“' . $f['district'] . '” ilçesi ' . $f['city'] . ' iline ait değil. Listeden seçin.';
+        }
+        $f['city'] = adres_il_duzelt($f['city']);
+        if ($f['zip'] === '' && $f['mahalle'] !== '') {
+            $f['zip'] = adres_posta_kodu($f['city'], $f['district'], $f['mahalle']);   // boşsa kendiliğinden
+        }
     }
     if ((float)cfg('store.min_order', 0) > 0 && $totals['items'] < (float)cfg('store.min_order')) {
         $errors[] = 'En az ' . money_tl((float)cfg('store.min_order')) . ' tutarında sipariş verebilirsiniz.';
@@ -239,7 +249,7 @@ if ($do === 'order') {
             ],
             'delivery' => [
                 'method' => $f['delivery'], 'address' => $f['address'], 'city' => $f['city'],
-                'district' => $f['district'], 'zip' => $f['zip'],
+                'district' => $f['district'], 'mahalle' => $f['mahalle'], 'zip' => $f['zip'],
             ],
             'payment' => ['method' => $f['payment'], 'paid' => false,
                 'gateway' => $f['payment'] === 'kart' ? (string)cfg('card.gateway') : '',
@@ -269,7 +279,7 @@ if ($do === 'order') {
             acc_addr_save((string)$me['id'], [
                 'id' => '', 'label' => mb_substr($f['city'] !== '' ? $f['city'] : 'Adres', 0, 40),
                 'name' => $f['name'], 'phone' => (string)$phone, 'address' => $f['address'],
-                'city' => $f['city'], 'district' => $f['district'], 'zip' => $f['zip'],
+                'city' => $f['city'], 'district' => $f['district'], 'mahalle' => $f['mahalle'], 'zip' => $f['zip'],
                 'default' => empty($me['addresses']),
             ]);
         }
@@ -394,7 +404,7 @@ echo '<h2 style="margin-top:22px">İletişim bilgileri</h2><div class="grid g2">
     . '<div><label>Vergi no</label><input type="text" name="tax_no" maxlength="20" value="' . $v('tax_no') . '"></div>'
     . '</div>';
 
-echo '<div id="addr" style="' . ($delivery === 'pickup' ? 'display:none' : '') . '">'
+echo '<div id="addr" data-adres style="' . ($delivery === 'pickup' ? 'display:none' : '') . '">'
     . '<h2 style="margin-top:22px">Teslimat adresi</h2>';
 if ($me && !empty($me['addresses'])) {
     echo '<div class="muted" style="margin-bottom:8px">Kayıtlı adreslerinizden birini seçin:</div>'
@@ -407,12 +417,16 @@ if ($me && !empty($me['addresses'])) {
 }
 echo ''
     . '<div><label for="address">Açık adres *</label><textarea id="address" name="address" maxlength="400" placeholder="Mahalle, cadde/sokak, bina no, daire no" autocomplete="street-address">' . $v('address') . '</textarea></div>'
-    . '<div class="grid g3" style="margin-top:14px">'
-    . '<div><label for="city">İl *</label><select id="city" name="city"><option value="">Seçiniz…</option>';
-foreach (tr_cities() as $city) echo '<option value="' . e($city) . '"' . (($f['city'] ?? '') === $city ? ' selected' : '') . '>' . e($city) . '</option>';
+    . '<div class="grid g2" style="margin-top:14px">'
+    . '<div><label for="city">İl *</label><select id="city" name="city" autocomplete="address-level1"><option value="">Seçiniz…</option>';
+$selIl = adres_il_duzelt((string)($f['city'] ?? ''));
+foreach (tr_cities() as $city) echo '<option value="' . e($city) . '"' . ($selIl === $city ? ' selected' : '') . '>' . e($city) . '</option>';
 echo '</select></div>'
-    . '<div><label for="district">İlçe *</label><input id="district" type="text" name="district" maxlength="60" value="' . $v('district') . '"></div>'
-    . '<div><label for="zip">Posta kodu</label><input id="zip" type="text" name="zip" maxlength="10" inputmode="numeric" value="' . $v('zip') . '"></div>'
+    . '<div><label for="district">İlçe *</label><input id="district" type="text" name="district" maxlength="60" autocomplete="address-level2" placeholder="Yazmaya başlayın veya listeden seçin" value="' . $v('district') . '"></div>'
+    . '</div>'
+    . '<div class="grid g2" style="margin-top:14px">'
+    . '<div><label for="mahalle">Mahalle / köy</label><input id="mahalle" type="text" name="mahalle" maxlength="80" placeholder="Listeden seçin — posta kodu kendiliğinden dolar" value="' . $v('mahalle') . '"></div>'
+    . '<div><label for="zip">Posta kodu</label><input id="zip" type="text" name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code" value="' . $v('zip') . '"></div>'
     . '</div>'
     . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="inv_diff" value="1" ' . (!empty($f['inv_diff']) ? 'checked' : '') . ' onchange="document.getElementById(\'invb\').style.display=this.checked?\'\':\'none\'"><span>Fatura adresim teslimat adresimden farklı</span></label>'
     . '<div id="invb" style="' . (!empty($f['inv_diff']) ? '' : 'display:none') . '"><label for="inv_addr">Fatura adresi</label><textarea id="inv_addr" name="inv_addr" maxlength="400">' . $v('inv_addr') . '</textarea></div>'
@@ -460,6 +474,8 @@ if ($me && !empty($me['addresses'])) {
         . '<input type="hidden" name="do" value="useaddr"><input type="hidden" name="aid" id="uaid"></form>'
         . '<script>function yomUseAddr(id){document.getElementById("uaid").value=id;document.getElementById("uaf").submit();}</script>';
 }
+// Adres açılır listeleri: il → ilçe → mahalle → posta kodu
+echo '<script src="/assets/adres.js?v=' . YOM_VERSION . '" defer></script>';
 
 $infoItems = array_values(array_filter([
     trim((string)$sh['cutoff']),

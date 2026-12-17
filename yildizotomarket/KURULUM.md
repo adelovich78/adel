@@ -237,7 +237,10 @@ sitemap.php            /sitemap.xml olarak sunulur — tarihler otomatik güncel
 llms.php               /llms.txt olarak sunulur — yapay zekâ asistanları için mağaza künyesi
 robots.txt             Arama motoru ve yapay zekâ botları için kurallar
 api/lib.php            Ortak çekirdek
-api/lib/               settings · products · orders · subscribers · accounts · smtp · mailer · payment · legal · page
+api/lib/               settings · products · orders · subscribers · accounts · adres · smtp · mailer · payment · legal · page
+api/adres/             İl/ilçe/mahalle + posta kodu verisi (PTT, il başına bir JSON)
+api/adres.php          Adres formlarının açılır listelerini veren uç nokta
+assets/adres.js        İl → ilçe → mahalle seçimi, posta kodunu kendiliğinden doldurur
 api/products.php       Mağaza kataloğu (JSON)
 api/subscribe.php      Bülten kaydı
 api/me.php             Vitrindeki üyelik düğmesi için giriş durumu
@@ -256,7 +259,31 @@ shop-data/             VERİLER — yedekleyin, silmeyin (web’den erişime kap
 
 ---
 
-## 10. Müşteri üyeliği (hesabım)
+## 10. Adres listeleri (il / ilçe / mahalle)
+
+Sipariş ve hesap formlarında **il** açılır listeden seçilir; ilçe ve
+mahalle/köy alanları seçime göre kendiliğinden listelenir, mahalle seçilince
+**posta kodu otomatik dolar**.
+
+- Veri PTT posta kodu listesinden alınmıştır: **81 il, 973 ilçe, 72.434
+  mahalle/köy**. `api/adres/` klasöründe, il başına bir JSON dosyasında durur
+  (toplam ~2,5 MB). Veritabanı gerekmez.
+- Listeleri `api/adres.php` verir; tarayıcı yalnızca seçilen ilçenin
+  mahallelerini indirir.
+- JavaScript kapalıysa alanlar normal metin kutusu gibi çalışır, form yine
+  doldurulabilir. Sunucu, girilen ilçenin seçilen ile ait olup olmadığını her
+  hâlükârda denetler.
+- Posta kodu alanı elle de değiştirilebilir; boş bırakılırsa ve mahalle
+  seçilmişse sunucu kendisi tamamlar.
+- Eski yazımlar (Elâzığ, Hakkâri) kaydederken resmî yazıma (Elazığ, Hakkari)
+  çevrilir.
+
+Veriyi güncellemek gerekirse `api/adres/` içindeki dosyaların biçimi şöyledir:
+`{"il":"Antalya","p":7,"i":[["Kepez",[["Ahatlı","07090"], …]], …]}`
+
+---
+
+## 11. Müşteri üyeliği (hesabım)
 
 Müşteriler `/hesap/` adresinden **ücretsiz** üye olur. Üyelik **zorunlu değildir**:
 üye olmadan da sipariş verilebilir, sipariş `/siparis-takip/` üzerinden sorgulanabilir.
@@ -289,7 +316,7 @@ Müşteriler `/hesap/` adresinden **ücretsiz** üye olur. Üyelik **zorunlu de�
 
 ---
 
-## 11. Açık / koyu tema, mobil ve arama motorları
+## 12. Açık / koyu tema, mobil ve arama motorları
 
 **Tema.** Sitenin her sayfasında (vitrin, sipariş, üyelik, yasal metinler ve yönetim paneli)
 başlıktaki ay / güneş düğmesi koyu ile açık tema arasında geçiş yapar. Seçim tarayıcıda
@@ -329,7 +356,7 @@ Telefonda üst menü sadeleşir, mağaza ve sipariş takibi bağlantıları baş
 
 ---
 
-## 12. Yedekleme
+## 13. Yedekleme
 
 Haftada bir cPanel Dosya Yöneticisi’nden `shop-data/` klasörünü sıkıştırıp indirin.
 Bu klasörde ürünler, siparişler, müşteri hesapları, aboneler, ayarlar ve yüklenen
