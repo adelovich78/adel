@@ -96,8 +96,8 @@ function render_customers(array $CFG): void
         . '<div style="display:flex;gap:8px;flex-wrap:wrap">'
         . '<a class="btn ghost" href="' . admin_url(['p' => 'customers', 'csv' => 1]) . '">CSV indir</a></div></div>';
 
-    echo '<div class="flash info">Müşteriler <a href="' . h(site_url('/hesap/')) . '" target="_blank" rel="noopener">/hesap/</a> adresinden '
-        . 'kendileri üye olur, siparişlerini takip eder ve adreslerini yönetir. Şifreler burada görünmez; '
+    echo '<div class="flash info"><a href="' . h(site_url('/hesap/')) . '" target="_blank" rel="noopener">/hesap/</a> '
+        . 'adresinden müşteriler kendileri üye olur, siparişlerini takip eder ve adreslerini yönetir. Şifreler burada görünmez; '
         . 'yalnızca müşterinin kendisinin belirleyebileceği şekilde sıfırlama bağlantısı gönderebilirsiniz. '
         . 'Üyelik zorunlu değildir — üye olmadan da sipariş verilebilir.</div>';
 

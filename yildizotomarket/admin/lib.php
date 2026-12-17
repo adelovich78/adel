@@ -115,6 +115,11 @@ function files_from(string $field): array
 
 function csv_download(string $filename, array $rows): never
 {
+    // Le tampon de traduction est fermé : un CSV ne doit pas passer par le filtre HTML.
+    while (ob_get_level() > 0) ob_end_clean();
+    if ($rows && admin_lang() !== 'tr') {
+        $rows[0] = array_map(fn($c) => t((string)$c), (array)$rows[0]);
+    }
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     $out = fopen('php://output', 'w');
@@ -175,13 +180,14 @@ function theme_button_admin(): string
 function admin_head(string $page, string $title): void
 {
     $brand = (string)cfg('company.brand');
-    echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    echo '<!doctype html><html lang="' . admin_lang() . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . h($title) . ' — Mağaza Yönetimi</title>'
         . '<link rel="icon" href="/favicon.png" type="image/png"><style>' . admin_css() . '</style>'
         . theme_boot_script() . '</head><body>'
         . '<div class="top"><div class="logo"><img src="/favicon.png" width="36" height="36" alt=""><div><b>Mağaza Yönetimi</b><small>' . h($brand) . '</small></div></div>'
         . '<nav class="mainnav">' . admin_nav($page) . '</nav>'
         . '<div class="sp"></div>'
+        . lang_switch()
         . theme_button_admin()
         . '<a href="/" target="_blank" rel="noopener">Siteyi gör ↗</a>'
         . '<a href="' . admin_url(['p' => 'password']) . '">Şifre</a>'
@@ -278,6 +284,13 @@ legend{font-weight:700;font-size:14px;padding:0 8px}
 .yom-theme-btn .yom-ico-sun{display:none}
 html[data-theme="light"] .yom-theme-btn .yom-ico-sun{display:block}
 html[data-theme="light"] .yom-theme-btn .yom-ico-moon{display:none}
-@media print{.yom-theme-btn{display:none}}
+@media print{.yom-theme-btn,.langsw{display:none}}
+.langsw{display:inline-flex;gap:2px;flex:none;border:1px solid rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+.langsw a{color:var(--top-fg);opacity:.7;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.04em;padding:8px 9px;line-height:1}
+.langsw a:hover{opacity:1;background:rgba(255,255,255,.12)}
+.langsw a.on{background:var(--amber);color:#1b1300;opacity:1}
+.login .langsw{border-color:var(--line)}
+.login .langsw a{color:var(--muted)}
+.login .langsw a.on{color:#1b1300}
 CSS;
 }

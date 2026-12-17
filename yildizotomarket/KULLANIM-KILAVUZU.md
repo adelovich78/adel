@@ -1,0 +1,463 @@
+# Yıldız Oto Market — Mağaza Yönetimi Kullanım Kılavuzu
+
+Bu kılavuz, siteyi günlük olarak yöneten kişi içindir. Teknik bilgi gerektirmez.
+Her işlem, panelde göreceğiniz düğme ve alan adlarıyla anlatılmıştır.
+
+**Panelin adresi:** `https://www.yildizotomarket.com/admin/`
+
+---
+
+## İçindekiler
+
+1. [Panele giriş](#1-panele-giriş)
+2. [Panelin dili ve teması](#2-panelin-dili-ve-teması)
+3. [Özet ekranı](#3-özet-ekranı)
+4. [Ürünler](#4-ürünler)
+5. [Kategoriler](#5-kategoriler)
+6. [Siparişler](#6-siparişler)
+7. [Müşteriler (üyelik hesapları)](#7-müşteriler-üyelik-hesapları)
+8. [Aboneler ve İYS](#8-aboneler-ve-i̇ys)
+9. [Ayarlar](#9-ayarlar)
+10. [Yasal metinler](#10-yasal-metinler)
+11. [Şifre](#11-şifre)
+12. [Günlük iş akışı](#12-günlük-iş-akışı)
+13. [Sık karşılaşılan sorunlar](#13-sık-karşılaşılan-sorunlar)
+14. [Yedekleme](#14-yedekleme)
+
+---
+
+## 1. Panele giriş
+
+1. Tarayıcınızdan `https://www.yildizotomarket.com/admin/` adresine gidin.
+2. Şifrenizi yazıp **Giriş yap** düğmesine basın.
+
+**Başlangıç şifresi:** `YildizOto2026!`
+İlk girişten sonra **Şifre** sayfasından mutlaka değiştirin (bkz. bölüm 11).
+
+Bilmeniz gerekenler:
+
+- Panel arama motorlarına kapalıdır; adresi bilmeyen kimse bulamaz.
+- 5 kez hatalı şifre girilirse o bilgisayar 10 dakika boyunca engellenir.
+- 8 saat boyunca işlem yapılmazsa oturum kendiliğinden kapanır.
+- Bilgisayarınızda **çerezler açık olmalıdır**; kapalıysa giriş tamamlanmaz.
+- İşiniz bittiğinde, özellikle ortak bir bilgisayardaysanız, sağ üstteki
+  **Çıkış** düğmesine basın.
+
+> **Şifrenizi unuttuysanız:** hosting (cPanel) Dosya Yöneticisi’nden
+> `shop-data/admin.json` dosyasını silin. Şifre yukarıdaki başlangıç şifresine
+> döner. Aynı klasördeki `login-attempts.json` dosyasını da silerseniz
+> engelleme de kalkar.
+
+---
+
+## 2. Panelin dili ve teması
+
+Sağ üst köşede iki küçük düğme vardır:
+
+| Düğme | İşlevi |
+|---|---|
+| **TR / EN** | Panelin dilini Türkçe ve İngilizce arasında değiştirir. |
+| ☀ / 🌙 | Açık ve koyu temayı değiştirir. |
+
+**Dil hakkında önemli not:** TR/EN seçimi **yalnızca yönetim panelinin**
+dilini değiştirir. Müşterilerin gördüğü mağaza, sipariş sayfası, e-postalar ve
+yasal metinler bundan etkilenmez; onlar Türkçe kalır. Ürün adları, kategori
+adları ve müşteri bilgileri de siz nasıl girdiyseniz öyle görünür — İngilizce
+seçtiğinizde bunlar çevrilmez.
+
+Seçiminiz tarayıcınıza kaydedilir; bir sonraki girişinizde aynı dil ve tema
+açılır.
+
+---
+
+## 3. Özet ekranı
+
+Panele girdiğinizde ilk gördüğünüz sayfadır. Günün durumunu tek bakışta verir:
+
+- **İşlem bekleyen sipariş** — henüz kargoya verilmemiş siparişler.
+- **Bugünkü sipariş** — bugün gelen sipariş sayısı.
+- **Bu ayki ciro** — iptal ve iadeler hariç, bu ayın toplamı.
+- **Üye müşteri** — sitede hesap açmış müşteri sayısı.
+- **Onaylı abone** — bülten için onay vermiş kişi sayısı.
+
+Altında **uyarı bantları** çıkar: havale bekleyen siparişler, stokta olmayan
+ürünler, mağaza kapalıysa uyarı. Her bandın sonundaki bağlantı sizi doğrudan
+ilgili listeye götürür.
+
+Sayfanın altında **Sistem durumu** kutusu vardır: veri klasörünün yazılabilir
+olup olmadığı, fotoğraf işleme ve e-posta gönderiminin çalışıp çalışmadığı.
+Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
+
+---
+
+## 4. Ürünler
+
+### 4.1 Yeni ürün ekleme
+
+1. Üst menüden **Ürünler** → sağ üstteki **+ Yeni ürün** düğmesi.
+2. Şu alanları doldurun:
+
+| Alan | Açıklama |
+|---|---|
+| **Ürün adı (Türkçe)** | Zorunlu. Mağazada görünen ad. |
+| Ürün adı (İngilizce) | İsteğe bağlı. Boş bırakırsanız Türkçesi kullanılır. |
+| Açıklama (Türkçe / İngilizce) | Ürünün kısa tanıtımı. |
+| **Kategori** | Zorunlu. Listeden seçin veya yeni bir ad yazın. |
+| Alt kategori | İsteğe bağlı (örn. “Akü → AGM akü”). |
+| Marka | Örn. Mutlu, Osram, Bosch. |
+| Hacim / ağırlık | Örn. “1 L”, “60 Ah”. |
+| Stok kodu (SKU), Barkod | Kendi takibiniz için. |
+| **Normal fiyat (₺)** | Zorunlu. KDV dâhil satış fiyatı. |
+| **Ana fotoğraf** | Zorunlu. JPG, PNG veya WEBP. |
+
+3. **Kaydet**’e basın. Ürün o anda sitede yayına girer.
+
+**Fotoğraf ipucu:** Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir.
+Sistem fotoğrafı otomatik olarak küçültür ve WEBP biçimine çevirir; büyük
+dosya yüklemeniz sorun olmaz. Ana fotoğrafın yanına **5 adede kadar ek
+fotoğraf** ekleyebilirsiniz.
+
+### 4.2 Fiyat ve stok değiştirme (hızlı yol)
+
+**Ürünler** listesinde fiyat ve stok kutuları doğrudan satır üzerinde
+düzenlenebilir. Birkaç ürünü değiştirip sayfanın altındaki
+**Fiyat ve stokları kaydet** düğmesine basmanız yeterlidir — tek tek ürün
+açmanıza gerek yoktur.
+
+### 4.3 Stokta yok yapma
+
+İki yolu vardır:
+
+- **Stok adedini takip ediyorsanız:** ürün formunda *Stok adedini takip et*
+  kutusunu işaretleyin ve adedi girin. Her siparişte stok otomatik düşer;
+  sıfıra inince ürün “stokta yok” olur ve sipariş verilemez.
+- **Takip kullanmıyorsanız:** listede ürünün stok rozetine tıklayın ya da
+  formdaki *Stokta yok olarak işaretle* kutusunu işaretleyin. Ürün sitede
+  görünmeye devam eder ama sipariş verilemez.
+
+> Tükenen ürünlerin mağazada hiç görünmemesini isterseniz:
+> **Ayarlar → Mağaza → Tükenen ürünleri mağazada tamamen gizle**.
+
+### 4.4 İndirim (kampanya) yapma
+
+**Tek üründe:** ürünü açın, *İndirimli fiyat* alanına yeni fiyatı yazın.
+İsterseniz başlangıç ve bitiş tarihi verin. Tarihleri boş bırakırsanız indirim
+hemen başlar ve siz kaldırana kadar sürer. Sitede eski fiyat üstü çizili
+gösterilir, yanında “%X indirim” rozeti çıkar.
+
+**Toplu indirim:** **Ürünler** sayfasının üstündeki **Toplu indirim
+(kampanya)** kutusunu kullanın. Kapsamı (tüm ürünler veya bir kategori) ve
+indirim oranını seçip **İndirimi başlat**’a basın. Kampanyayı bitirmek için
+aynı kutudaki **İndirimi kaldır** düğmesini kullanın.
+
+**Toplu zam / indirim (kalıcı fiyat değişikliği):** **Toplu fiyat ayarı**
+kutusundan kapsamı seçin, yüzdeyi yazın (zam için `10`, indirim için `-5`),
+yuvarlamayı seçip **Uygula**’ya basın. Bu işlem normal fiyatları kalıcı olarak
+değiştirir; geri alınamaz, bu yüzden onay sorar.
+
+### 4.5 Diğer işlemler
+
+- **Düzenle** — ürün formunu açar.
+- **Kopyala** — benzer bir ürünü hızlı eklemek için ürünü çoğaltır; kopya
+  önce yayından kalkmış olarak gelir, düzenleyip yayına alırsınız.
+- **Yukarı / Aşağı** — mağazadaki sıralamayı değiştirir.
+- **Sil** — ürünü tamamen siler (onay sorar).
+- **CSV indir** — tüm ürün listesini Excel’de açılabilecek biçimde indirir.
+
+---
+
+## 5. Kategoriler
+
+**Kategoriler** sayfasından mağazanın menüsünü yönetirsiniz.
+
+- **+ Yeni kategori / alt kategori oluştur** ile ekleme yaparsınız.
+- Türkçe ad zorunludur; İngilizce ad boş kalırsa Türkçesi kullanılır.
+- **Yukarı / Aşağı** düğmeleri mağazadaki sırayı belirler.
+- İçinde ürün bulunan bir kategori silinemez — önce ürünleri başka bir
+  kategoriye taşımanız gerekir.
+- Bir kategoriyi yeniden adlandırdığınızda, o kategorideki bütün ürünler
+  otomatik olarak güncellenir.
+
+---
+
+## 6. Siparişler
+
+### 6.1 Sipariş listesi
+
+Üst menüdeki **Siparişler** yanındaki sarı rakam, işlem bekleyen sipariş
+sayısını gösterir. Listeyi duruma göre süzebilir (Yeni sipariş, Hazırlanıyor,
+Kargoya verildi …), sipariş numarası, ad, telefon, e-posta veya takip numarası
+ile arayabilirsiniz.
+
+### 6.2 Bir siparişi işleme alma
+
+Sipariş numarasına tıklayın. Açılan sayfada müşteri bilgileri, ürünler,
+tutarlar, ödeme şekli ve onay kayıtları yer alır.
+
+**Adım adım:**
+
+1. **Ödeme kontrolü.** Havale/EFT ise, para hesabınıza geçtiğinde
+   **Ödeme alındı olarak işaretle** düğmesine basın. Kartla ödemede bu
+   otomatik olur.
+2. **Durumu güncelle.** *Yeni durum* listesinden “Hazırlanıyor”u seçin.
+   *Müşteriye bilgilendirme e-postası gönder* kutusu işaretliyse müşteriye
+   otomatik bilgi gider. İsterseniz kısa bir not ekleyebilirsiniz.
+3. **Kargoya verme.** Paketi kargoya verdikten sonra **Kargo firması** ve
+   **Takip numarası** alanlarını doldurup **Kaydet ve kargoya verildi yap**
+   düğmesine basın. Müşteriye takip numarası e-posta ile gönderilir ve sipariş
+   durumu “Kargoya verildi” olur.
+4. **Teslimat.** Kargo teslim ettiğinde durumu “Teslim edildi” yapabilirsiniz.
+
+**Diğer düğmeler:**
+
+- **Yazdır** — sevk/paket fişi olarak yazdırmak için.
+- **Dahili not** — yalnızca sizin göreceğiniz not (müşteri görmez).
+- **WhatsApp’tan yaz** — müşteriye doğrudan WhatsApp’tan ulaşır.
+- **Siparişi sil** — yalnızca zorunlu hâllerde kullanın; fatura ve ticari
+  defter saklama yükümlülüğünüz devam eder.
+
+### 6.3 İptal ve iade
+
+Durumu “İptal edildi”, “Ücret iade edildi” veya “İade / cayma” yaparsınız.
+**Ayarlar → Yasal** bölümünde *İptal / iade durumunda ürünleri stoğa geri ekle*
+kutusu işaretliyse, ürünler otomatik olarak stoğa döner.
+
+Cayma hakkı süresi yasal olarak en az **14 gündür**; Ayarlar’dan artırabilir,
+azaltamazsınız.
+
+### 6.4 Muhasebe için dışa aktarma
+
+**CSV indir** düğmesi, görüntülenen listeyi Excel’de açılabilecek bir dosya
+olarak indirir. Mali müşavirinize göndermek için kullanabilirsiniz.
+
+---
+
+## 7. Müşteriler (üyelik hesapları)
+
+Müşteriler siteden `/hesap/` adresine girerek kendileri üye olur, siparişlerini
+takip eder ve adreslerini yönetir. **Üyelik zorunlu değildir** — üye olmadan da
+sipariş verilebilir.
+
+**Müşteriler** sayfasında her üye için: ad, e-posta, telefon, kayıt tarihi,
+sipariş sayısı ve toplam harcama görünür. Yapabilecekleriniz:
+
+| Düğme | Ne yapar |
+|---|---|
+| **Siparişleri** | O müşterinin bütün siparişlerini listeler. |
+| **Doğrulama gönder** | E-posta adresini doğrulamamış müşteriye yeni bağlantı yollar. |
+| **Şifre sıfırla** | Müşteriye şifre belirleme bağlantısı gönderir. |
+| **Askıya al / Aç** | Hesabı geçici olarak kapatır veya yeniden açar. |
+| **Sil** | KVKK silme talebi için hesabı siler. |
+
+> **Şifreler hakkında:** Müşteri şifreleri şifrelenmiş olarak saklanır; ne siz
+> ne de başka biri bunları görebilir. Bir müşteri şifresini unuttuysa
+> **Şifre sıfırla** düğmesini kullanın — yeni şifreyi yalnızca müşterinin
+> kendisi belirler.
+
+> **Hesap silmek siparişleri silmez.** Fatura ve sipariş kayıtları yasal
+> saklama süresi boyunca (ticari defterler 10 yıl) durmaya devam eder.
+
+---
+
+## 8. Aboneler ve İYS
+
+Sitedeki bülten formundan kaydolanlar burada listelenir. Durumlar:
+**Onay bekliyor**, **Onaylı**, **Abonelikten çıktı**.
+
+**Yasal zorunluluk (6563 sayılı Kanun):** Ticari elektronik ileti (toplu
+e-posta, SMS) göndermeden önce onaylı alıcılarınızı **İleti Yönetim Sistemi’ne
+(iys.org.tr)** yüklemeniz gerekir. Onay kaydı olmayan adreslere ileti
+göndermeyin; her iletide çıkış (ret) bağlantısı bulunmalıdır.
+
+- **Onaylı listeyi indir (İYS)** düğmesi, İYS’ye yüklenecek listeyi verir.
+- Mağazada imzalı form alarak elle abone eklerseniz, onay kaydının bulunduğunu
+  beyan eden kutuyu işaretlemeniz zorunludur.
+
+---
+
+## 9. Ayarlar
+
+Buradaki bilgiler sipariş sayfasında, e-postalarda ve yasal metinlerde
+**otomatik olarak** kullanılır. Eksik bırakmayın.
+
+### 9.1 İşletme ve yasal bilgiler
+
+Ticaret unvanı, vergi dairesi ve numarası, adres, telefon ve e-posta
+**mesafeli satış mevzuatı gereği zorunludur**. MERSİS no, KEP adresi ve
+meslek odası varsa doldurun.
+
+**ETBİS:** E-ticaret yapan işletmelerin `etbis.ticaret.gov.tr` adresine kayıt
+olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazın.
+
+### 9.2 Mağaza
+
+- **Mağaza sipariş alıyor** — kutunun işaretini kaldırırsanız site açık kalır
+  ama sipariş alınmaz (tatil, sayım vb.). Gösterilecek mesajı da yazabilirsiniz.
+- **Minimum sipariş tutarı**, **KDV oranı**, **“Stok azaldı” eşiği**.
+- **Sipariş no ön eki** — sipariş numaralarının başındaki harfler (örn. `YOM`).
+
+### 9.3 Kargo ve teslimat
+
+- **Kargo ücreti** ve **ücretsiz kargo limiti** (0 yazarsanız ücretsiz kargo
+  uygulanmaz).
+- **Tahmini teslim süresi** — müşteriye gösterilen süre.
+- **Kargo takip adresi** — içinde `{code}` yer tutucusu bulunmalıdır.
+  Yurtiçi Kargo için:
+  `https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code={code}`
+- **Mağazadan teslim alma** seçeneğini açıp açmamak size bağlıdır.
+- **Ağır / tehlikeli ürün notu** — akü, antifriz gibi ürünlerde kargo ücretinin
+  desiye göre değişebileceğini müşteriye bildirir.
+
+### 9.4 Ödeme yöntemleri
+
+| Yöntem | Ne gerekir |
+|---|---|
+| Havale / EFT | IBAN ve hesap sahibi unvanı zorunludur. |
+| Kapıda ödeme | Hizmet bedelini yazabilirsiniz. |
+| Mağazadan teslim alırken ödeme | Ek bilgi gerekmez. |
+| **Kart ile ödeme (sanal POS)** | Banka onayı gerekir, aşağıya bakınız. |
+
+**VakıfBank sanal POS kurulumu**
+
+Banka başvurunuz onaylandığında:
+
+1. **Sanal POS sağlayıcısı** olarak *VakıfBank Sanal POS* seçin.
+2. Bankanın size verdiği **MerchantId**, **MerchantPassword**, **TerminalNo**
+   ve **MerchantType** bilgilerini girin.
+3. Önce **Test modu** işaretliyken bir deneme siparişi verin.
+4. Her şey doğruysa test modunu kapatıp
+   **Kredi / banka kartı ile online ödemeyi aç** kutusunu işaretleyin.
+
+Bankaya vermeniz gereken adresler aynı sayfada yazılıdır (başarılı dönüş,
+başarısız dönüş). Ayrıca **sunucu IP adresinizin bankada tanımlı olması** ve
+sitede **SSL (https)** açık olması gerekir.
+
+> Kart bilgileri **hiçbir zaman** sitede saklanmaz; müşteri kart bilgisini
+> doğrudan bankanın sayfasına girer. Panelde kayıtlı banka şifresi de yıldızlı
+> gösterilir.
+
+### 9.5 E-posta
+
+- **Sipariş bildirimlerinin gideceği e-posta** — yeni sipariş haberi buraya gelir.
+- **Gönderen e-posta adresi** — boş bırakılırsa `no-reply@alanadiniz` kullanılır.
+  Bu adresi hosting panelinizde oluşturmanız, e-postaların spam’e düşmesini
+  azaltır.
+
+### 9.6 Yasal
+
+- **Cayma hakkı süresi (gün)** — en az 14.
+- **Garanti açıklaması** — müşteriye gösterilen garanti metni.
+- **İptal / iade durumunda ürünleri stoğa geri ekle**.
+
+Değişiklikleri **Ayarları kaydet** düğmesiyle tamamlayın.
+
+---
+
+## 10. Yasal metinler
+
+Ön Bilgilendirme Formu, Mesafeli Satış Sözleşmesi, İptal ve İade, Teslimat,
+Garanti, KVKK Aydınlatma Metni, Çerez Politikası, Kullanım Koşulları ve
+diğerleri **Ayarlar’daki bilgilerinizden otomatik üretilir**. Elle yazmanız
+gerekmez.
+
+Yapabilecekleriniz:
+
+- Her belgeye **kendi ek hükümlerinizi** yazmak (metin kutusuna yazıp
+  **Kaydet**).
+- **Önizleme** bölümünden belgenin son hâlini görmek.
+- **Sitede gör** ile müşterinin gördüğü sayfayı açmak.
+- **Zorunlu kontrol listesi**nden eksiklerinizi görmek (✔ tamam, ✖ eksik).
+
+> Bu metinler Türk mevzuatına göre hazırlanmış şablonlardır (6502 sayılı Kanun,
+> Mesafeli Sözleşmeler Yönetmeliği, 6563 sayılı Kanun, 6698 sayılı KVKK).
+> Yayına almadan önce bir hukuk danışmanına kontrol ettirmeniz önerilir.
+
+---
+
+## 11. Şifre
+
+**Şifre** sayfasından mevcut şifrenizi ve iki kez yeni şifrenizi yazıp
+**Şifreyi kaydet**’e basın.
+
+Yeni şifre kuralları: **en az 10 karakter**, hem harf hem rakam içermeli.
+
+Şifreniz yalnızca kendi hosting’inizde, geri döndürülemez biçimde şifrelenmiş
+olarak saklanır. Kimse — biz de dâhil — şifrenizi okuyamaz.
+
+---
+
+## 12. Günlük iş akışı
+
+**Her sabah (5 dakika):**
+
+1. Panele girin, **Özet** ekranına bakın.
+2. Havale bekleyen sipariş varsa banka hesabınızı kontrol edin; parası gelenleri
+   **Ödeme alındı** yapın.
+3. Yeni siparişleri “Hazırlanıyor” durumuna alın.
+
+**Gün içinde:**
+
+4. Paketleri hazırlayın, kargoya verin, **takip numaralarını** girin.
+5. Tükenen ürünleri **stokta yok** yapın.
+
+**Haftada bir:**
+
+6. Fiyatları ve indirimleri gözden geçirin.
+7. Yeni aboneleri İYS’ye yükleyin.
+8. Sipariş CSV’sini indirip muhasebeye gönderin.
+
+---
+
+## 13. Sık karşılaşılan sorunlar
+
+**“Şifre hatalı” diyor ama şifrem doğru**
+Hosting’deki `shop-data/admin.json` dosyası, daha önce değiştirilmiş bir şifreyi
+tutuyor olabilir. cPanel Dosya Yöneticisi’nden bu dosyayı ve
+`login-attempts.json` dosyasını silin; şifre `YildizOto2026!` olur.
+
+**“Geçersiz istek” veya “Oturum çerezi saklanamadı”**
+- Tarayıcınızda çerezleri açın, gizli sekme kullanmayın.
+- Siteye hep aynı adresten girin: **www’li ve www’siz** adresleri karıştırmayın.
+- Adresi `https://` ile açın.
+- Sorun sürerse cPanel’den `shop-data/sessions` klasörünü silin.
+
+**E-posta gitmiyor**
+Önce **Özet → Sistem durumu** kutusuna bakın. `mail()` kullanılamıyorsa hosting
+firmanıza başvurun. Ayrıca **Ayarlar → E-posta** bölümündeki gönderen adresini
+hosting panelinizde gerçekten oluşturun.
+
+**Fotoğraf yüklenmiyor**
+Dosya 8 MB’tan büyük olabilir veya biçimi desteklenmiyordur. Yalnızca JPG, PNG
+ve WEBP kabul edilir.
+
+**Ürün sitede görünmüyor**
+Ürün formunda *Sitede göster (satışta)* kutusu işaretli mi? Stok sıfır mı?
+*Stokta yok olarak işaretle* açık mı? Ayarlar’da *Tükenen ürünleri mağazada
+tamamen gizle* açık mı?
+
+**Kategori silinmiyor**
+İçinde ürün vardır. Önce o ürünleri başka bir kategoriye taşıyın.
+
+**Mağaza “sipariş almıyor” diyor**
+**Ayarlar → Mağaza → Mağaza sipariş alıyor** kutusunu işaretleyin.
+
+---
+
+## 14. Yedekleme
+
+Bütün verileriniz (ürünler, siparişler, müşteriler, ayarlar, fotoğraflar)
+hosting’inizdeki tek bir klasörde durur:
+
+```
+shop-data/
+```
+
+**Ayda bir** bu klasörü cPanel Dosya Yöneticisi’nden sıkıştırıp (ZIP)
+bilgisayarınıza indirin. Bir sorun olduğunda yedeği geri yüklemek yeterlidir.
+
+Bu klasörü asla silmeyin ve içeriğini elle düzenlemeyin.
+
+---
+
+*Yıldız Oto Market · Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/7, 07080 Kepez /
+Antalya · 0242 332 00 55 · info@yildizotomarket.com*

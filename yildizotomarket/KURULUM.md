@@ -1,8 +1,13 @@
-# Yıldız Oto Market — v6 kurulum ve kullanım kılavuzu
+# Yıldız Oto Market — v7 kurulum ve kullanım kılavuzu
 
 Bu sürümde siteye **gerçek bir sipariş sistemi**, **genişletilmiş yönetim paneli**,
 **VakıfBank sanal POS ile kart ödemesi**, **müşteri üyelik sistemi (hesabım)**,
-**açık / koyu tema** ve **Türk mevzuatına uygun yasal altyapı** eklendi. Veritabanı gerekmez; her şey cPanel’deki dosyalar üzerinde çalışır.
+**açık / koyu tema**, **panelde ikincil dil olarak İngilizce** ve
+**Türk mevzuatına uygun yasal altyapı** eklendi. Veritabanı gerekmez; her şey cPanel’deki dosyalar üzerinde çalışır.
+
+> **Mağazayı günlük kullanacak kişi için ayrı bir kılavuz vardır:**
+> [`KULLANIM-KILAVUZU.md`](KULLANIM-KILAVUZU.md) — teknik bilgi gerektirmez,
+> ürün ekleme, sipariş işleme, kargo ve ayarları adım adım anlatır.
 
 ---
 
@@ -224,6 +229,9 @@ hesap/                 Müşteri üyeliği: giriş, kayıt, siparişlerim, adres
 abonelik/              Abonelik onay / çıkış
 yasal/                 Yasal metinler
 admin/                 Yönetim paneli (index.php + pages/)
+admin/i18n.php         Panel dil katmanı (Türkçe ana dil, İngilizce ikincil)
+admin/lang/en.php      İngilizce sözlük — Türkçe metin değişirse anahtarı da güncelleyin
+KULLANIM-KILAVUZU.md   Mağaza sahibi için Türkçe kullanım kılavuzu
 shop-data/             VERİLER — yedekleyin, silmeyin (web’den erişime kapalıdır)
 ```
 
@@ -269,6 +277,14 @@ başlıktaki ay / güneş düğmesi koyu ile açık tema arasında geçiş yapar
 `yom-theme` anahtarıyla saklanır, sayfa yenilense de korunur. Varsayılan **koyu** temadır.
 Açık temanın renkleri `assets/theme.css` dosyasındadır; yönetim panelininkiler
 `admin/lib.php` içinde tanımlıdır.
+
+**Panel dili.** Yönetim panelinin sağ üst köşesindeki **TR / EN** düğmesi paneli
+Türkçe ile İngilizce arasında değiştirir; seçim oturumda saklanır. Bu seçim yalnızca
+paneli ilgilendirir — müşterinin gördüğü mağaza, sipariş sayfası, e-postalar ve yasal
+metinler her hâlde Türkçe kalır. Ürün, kategori ve müşteri adları gibi girdiğiniz
+veriler de çevrilmez. Çeviriler `admin/lang/en.php` dosyasındaki sözlükten gelir:
+anahtar Türkçe metnin kendisidir, bu yüzden panelde bir metni değiştirirseniz
+sözlükteki anahtarı da aynı şekilde güncelleyin.
 
 **Mobil.** Tüm sayfalar 320 piksel genişliğe kadar yatay kaydırma olmadan çalışır.
 Telefonda üst menü sadeleşir, mağaza ve sipariş takibi bağlantıları başlığın altına iner.

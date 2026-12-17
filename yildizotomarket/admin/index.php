@@ -7,6 +7,7 @@ declare(strict_types=1);
 define('YOM_ADMIN', 1);
 require dirname(__DIR__) . '/api/lib.php';
 require __DIR__ . '/lib.php';
+require __DIR__ . '/i18n.php';
 $CFG = require __DIR__ . '/config.php';
 
 // ---------- Session sécurisée ----------
@@ -31,6 +32,9 @@ header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
+
+// Tampon de sortie : traduit la page quand l'anglais est choisi (bkz. i18n.php).
+ob_start('i18n_html');
 
 // Expiration automatique de la session après 8 h d'inactivité
 if (!empty($_SESSION['admin']) && (time() - (int)($_SESSION['seen'] ?? 0)) > 28800) {
@@ -64,10 +68,11 @@ if (!$authed) {
     ensure_data_dir();
     $flash = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
-    echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    echo '<!doctype html><html lang="' . admin_lang() . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>Giriş — Mağaza Yönetimi</title><link rel="icon" href="/favicon.png">'
         . '<style>' . admin_css() . '</style>' . theme_boot_script() . '</head><body><div class="wrap login"><div class="card">'
-        . '<div class="logo" style="margin-bottom:18px"><img src="/favicon.png" width="40" height="40" alt=""><div><b>' . h((string)cfg('company.brand')) . '</b><div class="muted">Mağaza yönetimi</div></div></div>';
+        . '<div class="logo" style="margin-bottom:18px"><img src="/favicon.png" width="40" height="40" alt=""><div><b>' . h((string)cfg('company.brand')) . '</b><div class="muted">Mağaza yönetimi</div></div></div>'
+        . '<div style="display:flex;justify-content:flex-end;margin:-4px 0 14px">' . lang_switch() . '</div>';
     foreach ($flash as [$t, $m]) echo '<div class="flash ' . h($t) . '">' . $m . '</div>';
     echo '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="login">'
         . '<label for="pw">Şifre</label><input id="pw" type="password" name="password" autocomplete="current-password" required autofocus>'
