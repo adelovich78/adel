@@ -199,12 +199,31 @@ Ayrıca sitede **çerez/KVKK onay bandı** vardır; ziyaretçi “Kabul ediyorum
 
 ## 8. E-posta gönderimi
 
-Sistem cPanel’in `mail()` fonksiyonunu kullanır. Spam’e düşmemesi için:
+**Ayarlar → E-posta gönderimi** bölümünden iki yöntemden biri seçilir.
 
-- cPanel → Email Accounts’tan `no-reply@alanadiniz.com` hesabı açın ve bu adresi
-  Ayarlar → “Gönderen e-posta adresi” alanına yazın.
-- Alan adınız için **SPF** ve **DKIM** kayıtlarını cPanel → Email Deliverability üzerinden etkinleştirin.
-- Gönderim kayıtlarını Ayarlar → Sistem durumu bölümünden görebilirsiniz.
+**a) Sunucunun `mail()` fonksiyonu (varsayılan).** Alan adının posta kutuları da
+aynı hostingdeyse uygundur:
+
+- cPanel → Email Accounts’tan gönderen adresini (`info@` veya `no-reply@`)
+  gerçekten oluşturun ve Ayarlar → “Gönderen e-posta adresi” alanına yazın.
+- Alan adınız için **SPF** ve **DKIM** kayıtlarını cPanel → Email Deliverability
+  üzerinden etkinleştirin.
+
+**b) SMTP.** Alan adının e-postaları başka bir firmadaysa (ör. TurkTicaret) bu
+yöntem kullanılmalıdır; aksi hâlde e-postalar spam’e düşer veya hiç ulaşmaz:
+
+- Gönderim yöntemi olarak **SMTP**’yi seçin; sağlayıcının sunucu adresi, portu
+  (587 = STARTTLS, 465 = SSL), tam e-posta adresi ve şifresini girin.
+- **Gönderen e-posta adresi** alanını boş bırakın: SMTP kullanıcı adı gönderen
+  olarak kullanılır (çoğu sağlayıcının şartı).
+- Şifre yalnızca `shop-data/settings.json` içinde tutulur; web üzerinden
+  erişilemez ve panelde bir daha gösterilmez.
+- Sağlayıcının sertifikası alan adıyla uyuşmuyorsa **Sunucu sertifikasını
+  doğrula** kutusu kaldırılabilir; bağlantı yine şifreli kalır.
+
+Ayarları kaydettikten sonra aynı sayfadaki **Test e-postası** bölümünden deneme
+gönderin. Gönderim kayıtları ve hata ayrıntıları Ayarlar → **Sistem durumu →
+Son e-posta kayıtları** bölümünde görünür (şifre asla yazılmaz).
 
 ---
 
@@ -218,7 +237,7 @@ sitemap.php            /sitemap.xml olarak sunulur — tarihler otomatik güncel
 llms.php               /llms.txt olarak sunulur — yapay zekâ asistanları için mağaza künyesi
 robots.txt             Arama motoru ve yapay zekâ botları için kurallar
 api/lib.php            Ortak çekirdek
-api/lib/               settings · products · orders · subscribers · accounts · mailer · payment · legal · page
+api/lib/               settings · products · orders · subscribers · accounts · smtp · mailer · payment · legal · page
 api/products.php       Mağaza kataloğu (JSON)
 api/subscribe.php      Bülten kaydı
 api/me.php             Vitrindeki üyelik düğmesi için giriş durumu

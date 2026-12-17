@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '7.0');
+define('YOM_VERSION', '7.1');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -168,6 +168,7 @@ require __DIR__ . '/lib/products.php';
 require __DIR__ . '/lib/orders.php';
 require __DIR__ . '/lib/subscribers.php';
 require __DIR__ . '/lib/accounts.php';
+require __DIR__ . '/lib/smtp.php';
 require __DIR__ . '/lib/mailer.php';
 require __DIR__ . '/lib/payment.php';
 require __DIR__ . '/lib/legal.php';

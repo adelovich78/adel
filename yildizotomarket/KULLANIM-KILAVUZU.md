@@ -336,14 +336,61 @@ sitede **SSL (https)** açık olması gerekir.
 > doğrudan bankanın sayfasına girer. Panelde kayıtlı banka şifresi de yıldızlı
 > gösterilir.
 
-### 9.5 E-posta
+### 9.5 E-posta adresleri
 
 - **Sipariş bildirimlerinin gideceği e-posta** — yeni sipariş haberi buraya gelir.
-- **Gönderen e-posta adresi** — boş bırakılırsa `no-reply@alanadiniz` kullanılır.
-  Bu adresi hosting panelinizde oluşturmanız, e-postaların spam’e düşmesini
-  azaltır.
+- **Gönderen e-posta adresi** — müşterilere giden e-postalarda görünen adres.
+  SMTP kullanıyorsanız **boş bırakın**: SMTP kullanıcı adınız gönderen olarak
+  kullanılır. Çoğu sağlayıcı, gönderenin doğrulanmış posta kutusuyla aynı
+  olmasını ister; farklı yazarsanız e-postalar reddedilebilir.
 
-### 9.6 Yasal
+### 9.6 E-posta gönderimi (SMTP)
+
+Sipariş onayları, kargo bildirimleri, üyelik ve bülten e-postaları buradaki
+ayarla gönderilir. İki seçenek vardır.
+
+**1) Sunucunun mail() fonksiyonu (varsayılan)**
+E-postalar sitenin durduğu hosting sunucusundan çıkar. Alan adınızın posta
+kutuları da aynı hostingdeyse genellikle sorunsuz çalışır.
+
+**2) SMTP — posta sağlayıcınızın sunucusu**
+Alan adınızın e-postaları **başka bir firmadaysa** (ör. TurkTicaret) bu seçeneği
+kullanın. Aksi hâlde e-postalar çoğu zaman spam’e düşer veya hiç ulaşmaz.
+
+Doldurulacak alanlar — hepsini **posta sağlayıcınızdan** isteyin:
+
+| Alan | Açıklama |
+|---|---|
+| **Gönderim yöntemi** | “SMTP (posta sağlayıcınızın sunucusu)” seçin. |
+| **SMTP sunucu adresi** | Sağlayıcınızın verdiği adres, ör. `mail.yildizotomarket.com`. |
+| **Port** | 587 (STARTTLS) veya 465 (SSL). |
+| **Güvenlik** | Port 587 ise STARTTLS, 465 ise SSL / TLS. |
+| **Kullanıcı adı** | Posta kutusunun **tam adresi**, ör. `info@yildizotomarket.com`. |
+| **Şifre** | O posta kutusunun şifresi. |
+| **Bağlantı zaman aşımı** | 15 saniye yeterlidir. |
+| **Sunucu sertifikasını doğrula** | İşaretli kalsın. Yalnızca sertifika hatası alırsanız kaldırın. |
+
+**Şifre güvenliği:** şifre yalnızca sunucudaki `shop-data` klasöründe saklanır,
+web üzerinden erişilemez ve kaydettikten sonra sayfada bir daha gösterilmez
+(sadece `••••••••` görünür). Şifreyi değiştirmek istemiyorsanız alanı **boş
+bırakın**, eski şifre korunur.
+
+**Test:** ayarları kaydettikten sonra sayfanın altındaki **Test e-postası**
+bölümünden bir adrese deneme mesajı gönderin. Gelmezse:
+
+1. Spam klasörünü kontrol edin.
+2. Aynı sayfadaki **Sistem durumu → Son e-posta kayıtları** bölümüne bakın;
+   hatanın sebebi oraya yazılır (şifre asla yazılmaz).
+3. Sık görülen hatalar:
+   - *“Kullanıcı adı veya şifre reddedildi”* → kullanıcı adı tam e-posta adresi
+     mi, şifre doğru mu?
+   - *“Bağlanılamadı”* → sunucu adresi veya port yanlış.
+   - *“TLS el sıkışması başarısız”* → port/güvenlik eşleşmiyor (587 ↔ STARTTLS,
+     465 ↔ SSL) veya sağlayıcının sertifikası alan adınızla uyuşmuyor; ikinci
+     durumda **Sunucu sertifikasını doğrula** kutusunu kaldırın.
+   - *“Gönderen adresi reddedildi”* → “Gönderen e-posta adresi” alanını boşaltın.
+
+### 9.7 Yasal
 
 - **Cayma hakkı süresi (gün)** — en az 14.
 - **Garanti açıklaması** — müşteriye gösterilen garanti metni.
@@ -422,9 +469,15 @@ tutuyor olabilir. cPanel Dosya Yöneticisi’nden bu dosyayı ve
 - Sorun sürerse cPanel’den `shop-data/sessions` klasörünü silin.
 
 **E-posta gitmiyor**
-Önce **Özet → Sistem durumu** kutusuna bakın. `mail()` kullanılamıyorsa hosting
-firmanıza başvurun. Ayrıca **Ayarlar → E-posta** bölümündeki gönderen adresini
-hosting panelinizde gerçekten oluşturun.
+1. **Ayarlar** sayfasının altındaki **Test e-postası** bölümünden deneme
+   gönderin; hemen altındaki **Son e-posta kayıtları** hatanın sebebini yazar.
+2. Alan adınızın posta kutuları başka bir firmadaysa (ör. TurkTicaret)
+   **Ayarlar → E-posta gönderimi** bölümünden **SMTP**’yi seçip sağlayıcınızın
+   sunucu bilgilerini girin. Ayrıntılar için bkz. [9.6](#96-e-posta-gönderimi-smtp).
+3. Gönderen adresini SMTP kullanıcı adınızdan farklı yazmayın; en iyisi
+   **Gönderen e-posta adresi** alanını boş bırakmaktır.
+4. E-postalar gidiyor ama spam’e düşüyorsa alan adınızın **SPF** kaydına
+   gönderim yapan sunucuyu ekletin.
 
 **Fotoğraf yüklenmiyor**
 Dosya 8 MB’tan büyük olabilir veya biçimi desteklenmiyordur. Yalnızca JPG, PNG

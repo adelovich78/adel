@@ -72,6 +72,16 @@ function default_settings(): array
             'order_prefix'    => 'YOM',
             'marketing_optin' => true,
         ],
+        'mail' => [
+            'transport' => 'php',          // 'php' = sunucunun mail() fonksiyonu, 'smtp' = dış posta sunucusu
+            'host'      => '',             // ör. mail.yildizotomarket.com
+            'port'      => 587,            // 587 = STARTTLS, 465 = SSL
+            'secure'    => 'tls',          // tls | ssl | none
+            'user'      => '',             // tam e-posta adresi
+            'pass'      => '',             // posta kutusu şifresi (sadece shop-data içinde tutulur)
+            'verify'    => true,           // sunucu sertifikasını doğrula (sertifika adı uyuşmuyorsa kapatılabilir)
+            'timeout'   => 15,
+        ],
         'legal' => [
             'updated'       => '',
             'return_days'   => 14,

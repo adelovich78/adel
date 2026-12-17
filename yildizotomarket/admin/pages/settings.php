@@ -4,6 +4,7 @@ defined('YOM_ADMIN') || exit;
 
 function handle_settings(array $CFG): void
 {
+    if (($_POST['do'] ?? '') === 'mailtest') { handle_mail_test(); return; }
     if (($_POST['do'] ?? '') !== 'save') return;
 
     $s = settings();
@@ -79,6 +80,22 @@ function handle_settings(array $CFG): void
         if ($s['store'][$k] !== '' && !valid_email($s['store'][$k])) throw new RuntimeException('E-posta adresi geçersiz: ' . h($s['store'][$k]));
     }
 
+    // ---- E-posta gönderimi ----
+    $s['mail']['transport'] = ($_POST['mail_transport'] ?? 'php') === 'smtp' ? 'smtp' : 'php';
+    $s['mail']['host']      = mb_strtolower($txt('mail_host', 120));
+    $s['mail']['port']      = max(1, min(65535, (int)($_POST['mail_port'] ?? 587)));
+    $s['mail']['secure']    = in_array($_POST['mail_secure'] ?? 'tls', ['tls', 'ssl', 'none'], true) ? (string)$_POST['mail_secure'] : 'tls';
+    $s['mail']['user']      = $txt('mail_user', 120);
+    $s['mail']['verify']    = !empty($_POST['mail_verify']);
+    $s['mail']['timeout']   = max(5, min(60, (int)($_POST['mail_timeout'] ?? 15)));
+    $mp = trim((string)($_POST['mail_pass'] ?? ''));                 // şifre : boş bırakılırsa korunur
+    $s['mail']['pass']      = ($mp === '' || $mp === '********') ? (string)cfg('mail.pass') : mb_substr($mp, 0, 200);
+    if ($s['mail']['transport'] === 'smtp') {
+        if ($s['mail']['host'] === '') throw new RuntimeException('SMTP seçiliyken sunucu adresi zorunludur.');
+        if ($s['mail']['user'] === '') throw new RuntimeException('SMTP seçiliyken kullanıcı adı (e-posta) zorunludur.');
+        if ($s['mail']['pass'] === '') throw new RuntimeException('SMTP seçiliyken şifre zorunludur.');
+    }
+
     $s['legal']['return_days'] = max(14, min(60, (int)($_POST['legal_return_days'] ?? 14)));
     $s['legal']['warranty']    = mb_substr(trim((string)($_POST['legal_warranty'] ?? '')), 0, 1000);
     $s['legal']['updated']     = date('Y-m-d');
@@ -89,10 +106,35 @@ function handle_settings(array $CFG): void
     go('p=settings');
 }
 
+/** Ayarlar sayfasındaki “Test e-postası gönder” düğmesi. */
+function handle_mail_test(): void
+{
+    $to = trim((string)($_POST['mailtest_to'] ?? ''));
+    if ($to === '') $to = mail_to_shop();
+    if (!valid_email($to)) throw new RuntimeException('Test için geçerli bir e-posta adresi girin.');
+
+    $body = '<h2 style="margin:0 0 10px;font-size:19px">Test e-postası</h2>'
+        . '<p style="margin:0 0 12px">Bu mesajı okuyabiliyorsanız site e-posta gönderebiliyor demektir.</p>'
+        . '<table style="font-size:14px;line-height:1.7">'
+        . '<tr><td style="color:#6b7590;padding-right:14px">Gönderim yöntemi</td><td><b>' . (smtp_ready() ? 'SMTP · ' . h((string)cfg('mail.host')) . ':' . (int)cfg('mail.port') : 'Sunucunun mail() fonksiyonu') . '</b></td></tr>'
+        . '<tr><td style="color:#6b7590;padding-right:14px">Gönderen</td><td>' . h(mail_from()) . '</td></tr>'
+        . '<tr><td style="color:#6b7590;padding-right:14px">Tarih</td><td>' . date('d.m.Y H:i:s') . '</td></tr>'
+        . '</table>';
+
+    $ok = send_mail($to, 'Test e-postası · ' . (string)cfg('company.brand'), $body, (string)cfg('company.email'));
+    log_event('admin', 'test e-postası: ' . $to . ' · ' . ($ok ? 'ok' : 'hata'));
+    if ($ok) {
+        flash('Test e-postası gönderildi · ' . $to);
+    } else {
+        flash('Test e-postası gönderilemedi. Ayrıntı için aşağıdaki “Son e-posta kayıtları” bölümüne bakın.', 'err');
+    }
+    go('p=settings');
+}
+
 function render_settings(array $CFG): void
 {
     $s = settings(true);
-    $c = $s['company']; $sh = $s['shipping']; $pay = $s['payment']; $st = $s['store']; $lg = $s['legal'];
+    $c = $s['company']; $sh = $s['shipping']; $pay = $s['payment']; $st = $s['store']; $lg = $s['legal']; $ml = $s['mail'];
     $in = fn(string $name, $val, string $type = 'text', string $ph = '', string $hint = '') =>
         '<div><label>' . h($name) . '</label><input type="' . $type . '" name="' . h($ph) . '" value="' . h((string)$val) . '">'
         . ($hint !== '' ? '<div class="hint">' . $hint . '</div>' : '') . '</div>';
@@ -225,6 +267,47 @@ function render_settings(array $CFG): void
         . $in('Gönderen e-posta adresi', $st['mail_from'], 'email', 'store_mail_from', 'Boş bırakılırsa no-reply@alanadiniz kullanılır. Hosting panelinizde bu adresi oluşturmanız e-postaların spam’e düşmesini azaltır.')
         . '</div></fieldset>';
 
+    // ---- E-posta gönderimi ----
+    $smtpOn   = (string)$ml['transport'] === 'smtp';
+    $smtpMiss = $smtpOn ? smtp_config_missing() : [];
+    echo '<fieldset><legend>E-posta gönderimi</legend>';
+    if ($smtpOn && $smtpMiss) {
+        echo '<div class="flash err">SMTP seçili ama bazı bilgiler eksik; tamamlanana kadar e-postalar gönderilemez.<br><b>'
+            . h(implode(', ', $smtpMiss)) . '</b></div>';
+    } elseif ($smtpOn) {
+        echo '<div class="flash ok">E-postalar SMTP ile gönderiliyor.<br><b>' . h((string)$ml['host']) . ':' . (int)$ml['port']
+            . '</b> · <b>' . h((string)$ml['user']) . '</b></div>';
+    } else {
+        echo '<div class="flash info">E-postalar sunucunun kendi mail() fonksiyonuyla gönderiliyor. '
+            . 'Alan adınızın e-postaları başka bir firmada (ör. TurkTicaret) tutuluyorsa bu yöntem çoğu zaman spam’e düşer veya hiç ulaşmaz; aşağıdan SMTP’yi seçin.</div>';
+    }
+    echo '<div class="grid g2">'
+        . '<div><label>Gönderim yöntemi</label><select name="mail_transport">'
+        . '<option value="php"' . (!$smtpOn ? ' selected' : '') . '>Sunucunun mail() fonksiyonu (hosting)</option>'
+        . '<option value="smtp"' . ($smtpOn ? ' selected' : '') . '>SMTP (posta sağlayıcınızın sunucusu)</option>'
+        . '</select><div class="hint">Posta kutularınız hosting’de değil, başka bir firmadaysa SMTP seçin.</div></div>'
+        . '<div><label>Güvenlik</label><select name="mail_secure">'
+        . '<option value="tls"' . ($ml['secure'] === 'tls' ? ' selected' : '') . '>STARTTLS (genellikle port 587)</option>'
+        . '<option value="ssl"' . ($ml['secure'] === 'ssl' ? ' selected' : '') . '>SSL / TLS (genellikle port 465)</option>'
+        . '<option value="none"' . ($ml['secure'] === 'none' ? ' selected' : '') . '>Şifresiz (önerilmez)</option>'
+        . '</select></div>'
+        . '</div>'
+        . '<div class="grid g4" style="margin-top:14px">'
+        . $in('SMTP sunucu adresi', $ml['host'], 'text', 'mail_host', 'Sağlayıcınızın verdiği sunucu adresini yazın.<br><code>mail.yildizotomarket.com</code>')
+        . $in('Port', (string)$ml['port'], 'number', 'mail_port')
+        . $in('Kullanıcı adı (tam e-posta adresi)', $ml['user'], 'text', 'mail_user', 'Posta kutusunun tam adresi.<br><code>info@yildizotomarket.com</code>')
+        . '<div><label>Şifre</label><input type="password" name="mail_pass" value="' . (trim((string)$ml['pass']) !== '' ? '********' : '') . '" autocomplete="new-password">'
+        . '<div class="hint">Posta kutusunun şifresi. Değiştirmeyecekseniz boş bırakın.</div></div>'
+        . '</div>'
+        . '<div class="grid g2" style="margin-top:12px">'
+        . $in('Bağlantı zaman aşımı (saniye)', (string)$ml['timeout'], 'number', 'mail_timeout')
+        . '</div>'
+        . '<label class="chk" style="margin-top:12px"><input type="checkbox" name="mail_verify" value="1" ' . ($ml['verify'] ? 'checked' : '') . '> Sunucu sertifikasını doğrula (önerilir)</label>'
+        . '<div class="hint">Sertifika hatası alıyorsanız ve sağlayıcınızın sertifikası alan adınızla uyuşmuyorsa bu kutuyu kaldırın; bağlantı yine şifreli kalır.</div>'
+        . '<div class="hint" style="margin-top:12px">Şifre yalnızca sunucudaki shop-data klasöründe saklanır; web üzerinden erişilemez ve bu sayfada bir daha gösterilmez.<br>'
+        . 'Mağaza bölümündeki “Gönderen e-posta adresi” boş bırakılırsa SMTP kullanıcı adı gönderen olarak kullanılır; çoğu sağlayıcı gönderenin doğrulanmış kutuyla aynı olmasını ister.</div>'
+        . '</fieldset>';
+
     echo '<fieldset><legend>Yasal</legend><div class="grid g2">'
         . $in('Cayma hakkı süresi (gün)', (string)$lg['return_days'], 'number', 'legal_return_days', 'Kanuni asgari süre 14 gündür; artırabilirsiniz, azaltamazsınız.')
         . '<div><label>Garanti açıklaması</label><textarea name="legal_warranty" maxlength="1000">' . h((string)$lg['warranty']) . '</textarea></div>'
@@ -233,14 +316,27 @@ function render_settings(array $CFG): void
     echo '<div class="sticky-actions"><button class="btn amber">Ayarları kaydet</button>'
         . '<a class="btn ghost" href="/yasal/" target="_blank" rel="noopener">Yasal sayfaları gör ↗</a></div></form>';
 
+    // Test e-postası : ayrı bir form, çünkü ana formun kaydetme düğmesiyle karışmamalı.
+    echo '<div class="card"><h2>Test e-postası</h2>'
+        . '<p class="muted" style="margin:0 0 12px">Önce ayarları kaydedin, sonra bir adrese deneme mesajı gönderin. '
+        . 'Gelmezse spam klasörünü ve aşağıdaki e-posta kayıtlarını kontrol edin.</p>'
+        . '<form method="post" class="grid g2" style="align-items:end">' . csrf_field()
+        . $in('Alıcı adresi', mail_to_shop(), 'email', 'mailtest_to', 'Boş bırakılırsa sipariş bildirim adresine gönderilir.')
+        . '<div><button class="btn" name="do" value="mailtest">Test e-postası gönder</button></div>'
+        . '</form></div>';
+
     // Diagnostic
     echo '<div class="card"><h2>Sistem durumu</h2><table>'
         . '<tr><th>Veri klasörü</th><td>' . (is_writable(DATA_DIR) ? '✔ yazılabilir' : '✖ yazılamıyor — hosting panelinden 755 izni verin') . ' <span class="muted">' . h(DATA_DIR) . '</span></td></tr>'
         . '<tr><th>Fotoğraf işleme (GD)</th><td>' . (function_exists('imagewebp') ? '✔ WEBP desteği var' : '△ WEBP yok, fotoğraflar orijinal biçimde kaydedilir') . '</td></tr>'
-        . '<tr><th>E-posta gönderimi</th><td>' . (function_exists('mail') ? '✔ mail() kullanılabilir' : '✖ mail() kapalı — hosting desteğine yazın') . '</td></tr>'
+        . '<tr><th>E-posta gönderimi</th><td>' . (smtp_ready()
+            ? ('✔ SMTP · ' . h((string)$ml['host']) . ':' . (int)$ml['port'] . ' · ' . h((string)$ml['user']))
+            : ($smtpOn ? '✖ SMTP seçili ama bilgiler eksik' : (function_exists('mail') ? '✔ mail() kullanılabilir' : '✖ mail() kapalı — hosting desteğine yazın'))) . '</td></tr>'
+        . '<tr><th>Gönderen adresi</th><td>' . h(mail_from()) . '</td></tr>'
         . '<tr><th>HTTPS</th><td>' . ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? '✔ etkin' : '✖ kapalı — cPanel’de AutoSSL’i açın ve .htaccess’teki yönlendirmeyi etkinleştirin') . '</td></tr>'
         . '<tr><th>Kart ile ödeme</th><td>' . ($cd['enabled'] ? (pay_enabled() ? ('✔ açık · ' . h(pay_gateways()[$cd['gateway']] ?? $cd['gateway']) . ($cd['test_mode'] ? ' · TEST modu' : ' · canlı')) : '✖ açık ama bilgiler eksik') : '○ kapalı') . '</td></tr>'
-        . '<tr><th>Ödeme kayıtları</th><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;max-height:200px;overflow:auto">' . h(implode("\n", pay_log_tail(12)) ?: 'kayıt yok') . '</td></tr>'
-        . '<tr><th>Son e-posta kayıtları</th><td class="muted">' . h(implode(' · ', array_slice(array_reverse(array_filter(explode("\n", (string)@file_get_contents(MAIL_LOG)))), 0, 3)) ?: 'kayıt yok') . '</td></tr>'
+        . '<tr><th>Ödeme kayıtları</th><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto">' . h(implode("\n", pay_log_tail(12)) ?: 'kayıt yok') . '</td></tr>'
+        . '<tr><th>Son e-posta kayıtları</th><td class="muted" style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto">'
+            . h(implode("\n", array_slice(array_filter(explode("\n", (string)@file_get_contents(MAIL_LOG)), fn($l) => trim($l) !== ''), -14)) ?: 'kayıt yok') . '</td></tr>'
         . '</table></div>';
 }

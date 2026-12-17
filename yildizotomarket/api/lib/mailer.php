@@ -6,6 +6,12 @@ function mail_from(): string
 {
     $set = trim((string)cfg('store.mail_from'));
     if ($set !== '') return $set;
+    // SMTP ile gönderirken çoğu sunucu, gönderenin doğrulanan kutu ile aynı
+    // olmasını ister; bu yüzden boş bırakıldığında SMTP kullanıcısı kullanılır.
+    if (smtp_ready()) {
+        $user = trim((string)cfg('mail.user'));
+        if (valid_email($user)) return $user;
+    }
     $host = preg_replace('/^www\./', '', (string)($_SERVER['HTTP_HOST'] ?? 'yildizotomarket.com'));
     return 'no-reply@' . $host;
 }
@@ -31,16 +37,29 @@ function send_mail(string $to, string $subject, string $html, string $replyTo = 
     if ($replyTo !== '' && valid_email($replyTo)) $headers[] = 'Reply-To: ' . $replyTo;
     if ($extraHeader !== '') $headers[] = $extraHeader;
 
-    $ok = false;
+    $subjectEnc = mb_encode_mimeheader($subject, 'UTF-8');
+    $body       = mail_html($subject, $html);
+
+    $ok = false; $via = 'mail()'; $detail = '';
     try {
-        if (function_exists('mail')) {
-            $ok = @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), mail_html($subject, $html), implode("\r\n", $headers), '-f' . $from);
+        if (smtp_ready()) {
+            $via = 'SMTP';
+            [$ok, $detail] = smtp_send($to, $subjectEnc, $body, $headers, $from);
+        } elseif (function_exists('mail')) {
+            $ok = @mail($to, $subjectEnc, $body, implode("\r\n", $headers), '-f' . $from);
+        } else {
+            $detail = 'mail() kapalı ve SMTP yapılandırılmamış.';
         }
-    } catch (Throwable $e) { $ok = false; }
+    } catch (Throwable $e) { $ok = false; $detail = $e->getMessage(); }
 
     try {
         ensure_data_dir();
-        @file_put_contents(MAIL_LOG, sprintf("[%s] %s → %s · %s\n", date('c'), $ok ? 'OK ' : 'HATA', $to, $subject), FILE_APPEND | LOCK_EX);
+        $line = sprintf("[%s] %s → %s · %s · %s\n", date('c'), $ok ? 'OK ' : 'HATA', $to, $subject, $via);
+        if (!$ok && $detail !== '') {
+            // Hata ayrıntısı günlüğe girintili eklenir; şifre asla yazılmaz.
+            $line .= '    ' . str_replace("\n", "\n    ", smtp_scrub($detail)) . "\n";
+        }
+        @file_put_contents(MAIL_LOG, $line, FILE_APPEND | LOCK_EX);
     } catch (Throwable $e) { /* journal facultatif */ }
     return $ok;
 }
