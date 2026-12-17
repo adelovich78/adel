@@ -63,10 +63,20 @@ function page_foot(): void
     echo '</main><footer class="ft"><div class="wrap">'
         . '<div class="ftcols">'
         . '<div><b>' . e($c['brand']) . '</b><p>' . e($c['address']) . '<br>' . e($c['phone']) . ' · ' . e($c['email']) . '<br>' . e($c['hours']) . '</p></div>'
-        . '<div><b>Yasal bilgiler</b><div class="ftlinks">' . $links . '<a href="#" data-cookie-prefs>Çerez tercihleri</a></div></div>'
+        . '<div><b>Yasal bilgiler</b><div class="ftlinks">' . $links . '<a href="#" data-cookie-prefs>Çerez tercihleri</a>'
+        . '<a class="ftadmin" href="/admin/" rel="nofollow">Yönetim paneli</a></div></div>'
         . '</div>'
         . '<p class="ftc">© ' . date('Y') . ' ' . e(seller_name() ?: $c['brand']) . ' · Tüm hakları saklıdır. Bu site üzerinden yapılan satışlar 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerine tabidir.</p>'
+        . webina_credit()
         . '</div></footer><script src="/site-extras.js?v=' . YOM_VERSION . '" defer></script></body></html>';
+}
+
+/** Webina künyesi. Alt bilgi her iki temada da koyu olduğu için açık logo kullanılır. */
+function webina_credit(): string
+{
+    return '<div class="ftcredit"><a href="https://webina.com.tr" target="_blank" rel="noopener">'
+        . '<img src="/assets/webina-light.webp" width="400" height="330" alt="Webina — Digital Creation Agency" loading="lazy" decoding="async">'
+        . '<span>Tasarım ve geliştirme: <b>Webina</b> · Digital Creation Agency</span></a></div>';
 }
 
 function page_css(): string
@@ -183,6 +193,15 @@ html[data-theme="dark"] .steps li.on{background:var(--amber);color:#1b1300;borde
 .ftlinks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .ft a{color:var(--ft-fg);text-decoration:none}.ft a:hover{color:var(--ft-head);text-decoration:underline}
 .ftc{border-top:1px solid var(--ft-rule);margin-top:22px;padding-top:16px;color:var(--ft-c);font-size:12.5px}
+.ftlinks a.ftadmin{color:var(--ft-c);font-size:12.5px;opacity:.75}
+.ftlinks a.ftadmin:hover{opacity:1}
+.ftcredit{margin-top:14px;padding-top:14px;border-top:1px solid var(--ft-rule)}
+.ftcredit a{display:inline-flex;align-items:center;gap:11px;flex-wrap:wrap;color:var(--ft-c);font-size:12.5px;text-decoration:none;opacity:.85;transition:opacity .15s}
+.ftcredit a:hover{opacity:1;text-decoration:none}
+.ftcredit b{display:inline;margin:0;color:inherit;font-family:inherit}
+.ftcredit img{height:52px;width:auto;display:block}
+@media(max-width:600px){.ftcredit{padding-bottom:46px}}
+@media print{.ftcredit img{display:none}}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .toc a{background:var(--chip-bg);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;text-decoration:none;color:var(--fg)}
 .toc a.on{background:var(--navy);color:#fff;border-color:var(--navy)}

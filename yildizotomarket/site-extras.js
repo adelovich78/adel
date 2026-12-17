@@ -35,7 +35,8 @@
       newsErr: 'Lütfen e-posta adresinizi ve onay kutusunu kontrol edin.',
       cartBtn: 'Siparişi tamamla', items: 'ürün', track: 'Sipariş takibi', contact: 'İletişim ve iade',
       toDark: 'Koyu temaya geç', toLight: 'Açık temaya geç',
-      account: 'Giriş yap / üye ol', myAccount: 'Hesabım', accountLink: 'Hesabım ve siparişlerim'
+      account: 'Giriş yap / üye ol', myAccount: 'Hesabım', accountLink: 'Hesabım ve siparişlerim',
+      adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme'
     },
     en: {
       cookieTitle: 'Cookie and privacy notice',
@@ -49,7 +50,8 @@
       newsErr: 'Please check your e-mail address and the consent box.',
       cartBtn: 'Complete order', items: 'items', track: 'Order tracking', contact: 'Contact & returns',
       toDark: 'Switch to dark theme', toLight: 'Switch to light theme',
-      account: 'Sign in / register', myAccount: 'My account', accountLink: 'My account and orders'
+      account: 'Sign in / register', myAccount: 'My account', accountLink: 'My account and orders',
+      adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development'
     }
   };
   function t(k) { return (T[lang()] || T.tr)[k]; }
@@ -103,7 +105,29 @@
     + '#yom-cart{position:fixed;right:18px;bottom:88px;z-index:2147482000;background:#f2a516;color:#1b1300;border-radius:999px;padding:14px 20px;font:800 15px Manrope,sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(6,16,31,.3);display:none;align-items:center;gap:10px}'
     + '#yom-cart:hover{filter:brightness(.96)}'
     + '#yom-cart i{font-style:normal;background:#0a1630;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px}'
-    + '@media(max-width:600px){#yom-cart{right:12px;bottom:84px;padding:12px 16px;font-size:14px}}';
+    + '@media(max-width:600px){#yom-cart{right:12px;bottom:84px;padding:12px 16px;font-size:14px}}'
+    // Yönetim paneli bağlantısı : görünür ama dikkat çekmeyen
+    + '.yom-links a.yom-admin{color:var(--yl-muted);font-size:12.5px;opacity:.75}'
+    + '.yom-links a.yom-admin:hover{opacity:1;text-decoration:underline}'
+    // Webina künyesi
+    + '.yom-credit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--yl-rule)}'
+    + '.yom-credit a{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--yl-muted);font-size:12.5px;opacity:.85;transition:opacity .15s}'
+    + '.yom-credit a:hover{opacity:1}'
+    + '.yom-credit img{height:52px;width:auto;display:block}'
+    + '.yom-credit .wb-d{display:none}'
+    + 'html[data-theme="light"] .yom-credit .wb-d{display:block}'
+    + 'html[data-theme="light"] .yom-credit .wb-l{display:none}'
+    // Başa dön düğmesi — sol altta, sepet ve WhatsApp düğmelerinden uzakta
+    + '#yom-top{position:fixed;left:18px;bottom:18px;z-index:2147481000;width:44px;height:44px;border:1px solid var(--yl-rule);border-radius:999px;'
+    + 'background:var(--yl-ck-bg);color:var(--yl-ck-fg);box-shadow:0 10px 26px rgba(6,16,31,.26);cursor:pointer;padding:0;'
+    + 'display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s}'
+    + '#yom-top.on{opacity:.92;visibility:visible;transform:none}'
+    + '#yom-top:hover{opacity:1}'
+    + '#yom-top:focus-visible{outline:2px solid #f2a516;outline-offset:2px}'
+    + '#yom-top svg{width:20px;height:20px}'
+    // Telefonda başa dön düğmesi künyenin üstüne gelmesin
+    + '@media(max-width:600px){#yom-top{left:12px;bottom:12px;width:40px;height:40px}.yom-credit{padding-bottom:46px}}'
+    + '@media print{#yom-top{display:none}}';
 
   function injectCss() {
     if (document.getElementById('yom-x-css')) return;
@@ -127,6 +151,7 @@
       + '<a href="/hesap/">' + t('accountLink') + '</a>'
       + '<a href="/yasal/?s=iade">' + t('contact') + '</a>'
       + '<a href="#cerez" data-cookie-prefs>' + t('cookiePolicy') + '</a>'
+      + '<a class="yom-admin" href="/admin/" rel="nofollow">' + t('adminLink') + '</a>'
       + '</div></div>'
       + '<div class="yom-news"><h4>' + t('newsTitle') + '</h4><p style="margin:0 0 10px">' + t('newsText') + '</p>'
       + '<form id="yom-news-f" novalidate><div style="display:flex;gap:8px;flex-wrap:wrap">'
@@ -138,8 +163,49 @@
       + '</div>'
       + '<p class="yom-note">Bu site üzerinden yapılan satışlar 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerine tabidir. '
       + 'Siparişlerde ön bilgilendirme formu ve mesafeli satış sözleşmesi, onayınızın ardından e-posta ile tarafınıza gönderilir.</p>'
+      + webinaCredit()
       + '</div>';
     return wrap;
+  }
+
+  /** Webina künyesi — açık / koyu temaya göre iki logo. */
+  function webinaCredit() {
+    return '<div class="yom-credit"><a href="https://webina.com.tr" target="_blank" rel="noopener">'
+      + '<img class="wb-l" src="/assets/webina-light.webp" width="400" height="330" alt="Webina — Digital Creation Agency" loading="lazy" decoding="async">'
+      + '<img class="wb-d" src="/assets/webina-dark.webp" width="400" height="328" alt="Webina — Digital Creation Agency" loading="lazy" decoding="async">'
+      + '<span>' + t('credit') + ': <b>Webina</b> · Digital Creation Agency</span></a></div>';
+  }
+
+  // ---------- Başa dön ----------
+  function topBtn() {
+    var b = document.getElementById('yom-top');
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'yom-top';
+      b.type = 'button';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>';
+      b.addEventListener('click', function () {
+        var smooth = !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo(smooth ? { top: 0, behavior: 'smooth' } : 0, 0);
+      });
+      document.body.appendChild(b);
+    }
+    b.setAttribute('aria-label', t('toTop'));
+    b.title = t('toTop');
+    return b;
+  }
+  function wireTopBtn() {
+    var b = topBtn(), tick = false;
+    function upd() {
+      tick = false;
+      b.classList.toggle('on', (window.pageYOffset || document.documentElement.scrollTop) > 420);
+    }
+    window.addEventListener('scroll', function () {
+      if (tick) return;
+      tick = true;
+      window.requestAnimationFrame ? requestAnimationFrame(upd) : setTimeout(upd, 60);
+    }, { passive: true });
+    upd();
   }
 
   function wireNews(root) {
@@ -389,6 +455,7 @@
     cartBtn();
     userBtn();
     themeBtn();
+    topBtn();
     productSchema();
   }
 
@@ -400,6 +467,7 @@
   ready(function () {
     injectCss();
     wireExistingThemeBtns();    // PHP sayfalarında tema düğmesi beklemeden çalışır
+    wireTopBtn();               // başa dön düğmesi her sayfada çalışır
     // Vitrin React'in yerleşmesini bekle, sonra ekle
     setTimeout(mount, 400);
     setTimeout(mount, 1600);
