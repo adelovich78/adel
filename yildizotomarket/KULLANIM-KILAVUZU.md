@@ -322,6 +322,12 @@ meslek odası varsa doldurun.
 **ETBİS:** E-ticaret yapan işletmelerin `etbis.ticaret.gov.tr` adresine kayıt
 olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazın.
 
+> **İşletme bilgileri hazır gelir.** Ticaret unvanı, yetkili, vergi dairesi,
+> vergi numarası ve havale hesabı (banka, hesap sahibi, IBAN) vergi levhanıza
+> göre önceden doldurulmuştur. Bu alanlardan birini boş bırakırsanız kayıtlı
+> değer yerine bu hazır bilgi kullanılır; yazdığınız bir değer ise hiçbir zaman
+> değiştirilmez.
+
 > **Vergi / TC kimlik no alanı:** vergi levhanızdaki **vergi kimlik numarasını**
 > yazın. Bu numara “Satıcı ve İşletme Bilgileri” sayfasında herkese açık olarak
 > yayımlanır; vergi numaranız varken TC kimlik numaranızı yazmayın.

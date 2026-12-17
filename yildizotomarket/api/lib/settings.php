@@ -93,20 +93,53 @@ function default_settings(): array
     ];
 }
 
+/**
+ * Yasal olarak yayımlanması zorunlu alanlar. Kayıtlı ayarlarda boş
+ * bırakılmışlarsa varsayılan değer kullanılır: site bu bilgiler olmadan
+ * mevzuata uygun olmaz ve eski kurulumlarda bu alanlar boş kalmıştı.
+ */
+function settings_fallback_keys(): array
+{
+    return [
+        'company' => ['legal_name', 'owner', 'tax_office', 'tax_no'],
+        'payment' => ['iban', 'iban_name', 'bank'],
+    ];
+}
+
+/** Varsayılanı değişen, kullanıcının elle değiştirmediği metinler. */
+function settings_migrations(): array
+{
+    return [
+        // İşyeri adresi vergi levhasına göre düzeltildi (26/7 → 26/A).
+        'company.address' => [
+            'Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/7, 07080 Kepez / Antalya'
+                => 'Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/A, 07080 Kepez / Antalya',
+        ],
+    ];
+}
+
 function settings(bool $fresh = false): array
 {
     static $cache = null;
     if ($cache !== null && !$fresh) return $cache;
     $saved = read_json(SETTINGS_FILE) ?? [];
     $out = default_settings();
+    $fb  = settings_fallback_keys();
+    $mig = settings_migrations();
     foreach ($out as $grp => $vals) {
         foreach ($vals as $k => $def) {
             if (!array_key_exists($k, (array)($saved[$grp] ?? []))) continue;   // non enregistré : on garde le défaut
             $v = $saved[$grp][$k];
-            if (is_bool($def))      $out[$grp][$k] = (bool)$v;
-            elseif (is_float($def)) $out[$grp][$k] = (float)$v;
-            elseif (is_int($def))   $out[$grp][$k] = (int)$v;
-            else                    $out[$grp][$k] = is_scalar($v) ? (string)$v : $def;
+            if (is_bool($def))      { $out[$grp][$k] = (bool)$v; continue; }
+            if (is_float($def))     { $out[$grp][$k] = (float)$v; continue; }
+            if (is_int($def))       { $out[$grp][$k] = (int)$v; continue; }
+            $v = is_scalar($v) ? (string)$v : $def;
+            // Zorunlu alan boş kaydedilmişse varsayılana düşülür.
+            if (trim($v) === '' && (string)$def !== '' && in_array($k, $fb[$grp] ?? [], true)) $v = (string)$def;
+            // Eski varsayılan aynen duruyorsa yenisiyle değiştirilir.
+            $map = $mig[$grp . '.' . $k] ?? null;
+            if ($map && isset($map[$v])) $v = $map[$v];
+            $out[$grp][$k] = $v;
         }
     }
     return $cache = $out;
