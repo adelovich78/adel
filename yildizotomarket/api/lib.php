@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '7.5');
+define('YOM_VERSION', '7.6');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -140,6 +140,13 @@ function rate_limit(string $action, int $max, int $windowSec): bool
 // ---------------------------------------------------------------
 function money(float $v): string { return number_format($v, (abs($v - floor($v)) < 0.005) ? 0 : 2, ',', '.'); }
 function money_tl(float $v): string { return money($v) . ' ₺'; }
+
+/** IBAN'ı okunur yazar: TR84 0001 5001 5800 7312 4924 22. Yanlış kopyalamayı önler. */
+function iban_yaz(string $iban): string
+{
+    $x = strtoupper(preg_replace('/\s+/', '', $iban) ?? '');
+    return $x === '' ? '' : trim(chunk_split($x, 4, ' '));
+}
 
 function price_in(string $s): ?float
 {

@@ -133,7 +133,7 @@ function mail_order_customer(array $o): bool
     if ($o['payment']['method'] === 'havale') {
         $pay = '<div style="background:#f6f8fc;border:1px solid #e3e7ef;border-radius:12px;padding:14px;margin-top:16px">'
             . '<b>Havale / EFT bilgileri</b><br>' . nl2br(e(trim(
-                (string)cfg('payment.bank') . "\n" . (string)cfg('payment.iban_name') . "\nIBAN: " . (string)cfg('payment.iban')
+                (string)cfg('payment.bank') . "\n" . (string)cfg('payment.iban_name') . "\nIBAN: " . iban_yaz((string)cfg('payment.iban'))
             ))) . '<br><span style="color:#6b7590;font-size:13px">Açıklama kısmına sipariş numaranızı (' . e($o['no']) . ') yazınız. '
             . 'Ödemesi 3 iş günü içinde ulaşmayan siparişler iptal edilir.</span></div>';
     }

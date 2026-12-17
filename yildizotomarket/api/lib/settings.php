@@ -9,7 +9,7 @@ function default_settings(): array
             'brand'      => 'Yıldız Oto Market',
             'legal_name' => 'Yıldız Ticaret',                     // Ticaret unvanı (vergi levhasındaki)
             'owner'      => 'Mehmet Yıldız',                      // Yetkili kişi
-            'address'    => 'Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/7, 07080 Kepez / Antalya',
+            'address'    => 'Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/A, 07080 Kepez / Antalya',
             'phone'      => '0242 332 00 55',
             'whatsapp'   => '902423320055',
             'email'      => 'info@yildizotomarket.com',
@@ -37,9 +37,9 @@ function default_settings(): array
         ],
         'payment' => [
             'transfer'      => true,
-            'iban'          => '',
-            'iban_name'     => '',
-            'bank'          => '',
+            'iban'          => 'TR840001500158007312492422',
+            'iban_name'     => 'Mehmet Yıldız',
+            'bank'          => 'VakıfBank',
             'cod'           => true,          // Kapıda ödeme
             'cod_fee'       => 60.0,
             'store'         => true,          // Mağazada ödeme

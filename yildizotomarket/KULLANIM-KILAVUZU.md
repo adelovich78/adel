@@ -559,5 +559,5 @@ Bu klasörü asla silmeyin ve içeriğini elle düzenlemeyin.
 
 ---
 
-*Yıldız Oto Market · Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/7, 07080 Kepez /
+*Yıldız Oto Market · Kanal Mah. Ahmet Vefik Paşa Cd. No: 26/A, 07080 Kepez /
 Antalya · 0242 332 00 55 · info@yildizotomarket.com*

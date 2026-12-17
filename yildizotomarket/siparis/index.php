@@ -100,7 +100,7 @@ if ($doneNo !== '') {
             . 'E-posta birkaç dakika içinde ulaşmazsa gereksiz (spam) klasörünü kontrol edin.</p>';
         if ($o['payment']['method'] === 'havale') {
             echo '<div class="flash info"><b>Havale / EFT bilgileri</b><br>'
-                . nl2br(e(trim((string)cfg('payment.bank') . "\n" . (string)cfg('payment.iban_name') . "\nIBAN: " . (string)cfg('payment.iban'))))
+                . nl2br(e(trim((string)cfg('payment.bank') . "\n" . (string)cfg('payment.iban_name') . "\nIBAN: " . iban_yaz((string)cfg('payment.iban')))))
                 . '<br>Açıklamaya sipariş numaranızı (' . e($o['no']) . ') yazmayı unutmayın.</div>';
         }
         echo '<p><a class="btn amber" href="' . e('/siparis-takip/?no=' . rawurlencode($o['no']) . '&t=' . rawurlencode($o['token'])) . '">Siparişimi takip et</a> '
