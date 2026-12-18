@@ -13,7 +13,7 @@ function handle_settings(array $CFG): void
     $num = fn(string $k) => (float)str_replace(',', '.', (string)($_POST[$k] ?? '0'));
 
     foreach (['brand', 'legal_name', 'owner', 'address', 'phone', 'whatsapp', 'email', 'web',
-              'tax_office', 'tax_no', 'mersis', 'etbis', 'kep', 'chamber', 'hours'] as $k) {
+              'tax_office', 'tax_no', 'mersis', 'trade_reg', 'etbis', 'kep', 'chamber', 'hours'] as $k) {
         $s['company'][$k] = $txt('company_' . $k);
     }
     if ($s['company']['brand'] === '') $errs[] = 'Marka / işletme adı boş olamaz.';
@@ -201,7 +201,8 @@ function render_settings(array $CFG): void
         . '<div class="grid g4" style="margin-top:14px">'
         . $in('Vergi dairesi *', $c['tax_office'], 'text', 'company_tax_office')
         . $in('Vergi / TC kimlik no *', $c['tax_no'], 'text', 'company_tax_no', 'Vergi levhanızdaki vergi kimlik numarası. Bu numara yasal metinlerde herkese açık yayımlanır; vergi numaranız varsa TC kimlik numaranızı yazmayın.')
-        . $in('MERSİS no', $c['mersis'], 'text', 'company_mersis')
+        . $in('MERSİS no', $c['mersis'], 'text', 'company_mersis', 'Varsa 16 haneli numara; yoksa boş bırakın, ticaret sicil numarası yeterlidir.')
+        . $in('Ticaret sicil no', $c['trade_reg'], 'text', 'company_trade_reg', 'Yazar kasa fişinizdeki “TİC SİC NO”.')
         . $in('KEP adresi', $c['kep'], 'text', 'company_kep')
         . '</div>'
         . '<div style="margin-top:14px">' . $in('ETBİS kayıt / doğrulama bağlantısı', $c['etbis'], 'text', 'company_etbis',

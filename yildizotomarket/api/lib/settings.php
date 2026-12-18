@@ -19,6 +19,8 @@ function default_settings(): array
             // yasal metinlerde yayımlanır ve kimlik numarası herkese açılmamalıdır.
             'tax_no'     => '9630015154',
             'mersis'     => '',
+            // Ticaret sicil numarası (fişte "TİC SİC NO" olarak yazar).
+            'trade_reg'  => '07/171532',
             'etbis'      => '',                                   // ETBİS kayıt / doğrulama bağlantısı
             'kep'        => '',
             'chamber'    => 'Antalya Esnaf ve Sanatkârlar Odaları Birliği',
@@ -101,7 +103,7 @@ function default_settings(): array
 function settings_fallback_keys(): array
 {
     return [
-        'company' => ['legal_name', 'owner', 'tax_office', 'tax_no'],
+        'company' => ['legal_name', 'owner', 'tax_office', 'tax_no', 'trade_reg'],
         'payment' => ['iban', 'iban_name', 'bank'],
     ];
 }

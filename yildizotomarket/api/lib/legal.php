@@ -63,6 +63,7 @@ function seller_table(): string
         'İnternet sitesi'      => e((string)$c['web']),
         'Vergi dairesi / no'   => lv(trim((string)$c['tax_office'] . ' / ' . (string)$c['tax_no'], ' /'), 'Vergi bilgisi girilmeli'),
         'MERSİS no'            => lv((string)$c['mersis'], 'Varsa girilmeli'),
+        'Ticaret sicil no'     => lv((string)$c['trade_reg'], 'Ticaret sicil numarası girilmeli'),
         'ETBİS kayıt'          => lv((string)$c['etbis'], 'ETBİS doğrulama bağlantısı girilmeli'),
         'KEP adresi'           => lv((string)$c['kep'], 'Varsa girilmeli'),
         'Meslek odası'         => e((string)$c['chamber']),

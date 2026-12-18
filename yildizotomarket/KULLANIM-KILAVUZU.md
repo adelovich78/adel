@@ -334,8 +334,13 @@ Buradaki bilgiler sipariş sayfasında, e-postalarda ve yasal metinlerde
 ### 9.1 İşletme ve yasal bilgiler
 
 Ticaret unvanı, vergi dairesi ve numarası, adres, telefon ve e-posta
-**mesafeli satış mevzuatı gereği zorunludur**. MERSİS no, KEP adresi ve
-meslek odası varsa doldurun.
+**mesafeli satış mevzuatı gereği zorunludur**. KEP adresi ve meslek odası
+varsa doldurun.
+
+**MERSİS no / Ticaret sicil no:** Mevzuat ikisinden **birini** ister.
+Ticaret sicil numaranız yazar kasa fişinizin üstünde **“TİC SİC NO”** olarak
+yazar ve hazır olarak girilmiştir (`07/171532`). 16 haneli MERSİS numaranız
+varsa onu da ekleyebilirsiniz; yoksa MERSİS alanını boş bırakın.
 
 **ETBİS:** E-ticaret yapan işletmelerin `etbis.ticaret.gov.tr` adresine kayıt
 olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazın.
