@@ -22,7 +22,8 @@ Her işlem, panelde göreceğiniz düğme ve alan adlarıyla anlatılmıştır.
 11. [Şifre](#11-şifre)
 12. [Günlük iş akışı](#12-günlük-iş-akışı)
 13. [Sık karşılaşılan sorunlar](#13-sık-karşılaşılan-sorunlar)
-14. [Yedekleme](#14-yedekleme)
+14. [Fotoğraf dönüştürücü](#14-fotoğraf-dönüştürücü-png--jpg--webp)
+15. [Yedekleme](#15-yedekleme)
 
 ---
 
@@ -116,6 +117,14 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 Sistem fotoğrafı otomatik olarak küçültür ve WEBP biçimine çevirir; büyük
 dosya yüklemeniz sorun olmaz. Ana fotoğrafın yanına **5 adede kadar ek
 fotoğraf** ekleyebilirsiniz.
+
+**Fotoğraf yüklenmiyorsa.** “Fotoğraf sunucunun izin verdiği boyutu aşıyor”
+uyarısını görürseniz dosya, barındırma hesabınızın yükleme sınırından büyüktür.
+Sistem artık büyük fotoğrafları **göndermeden önce tarayıcınızda küçültüp
+WEBP’e çeviriyor**, bu yüzden normalde bu uyarıyı görmezsiniz. Yine de olursa
+fotoğrafı **Fotoğraf dönüştürücü** sayfasından geçirin (bkz. bölüm 14) veya
+cPanel → **MultiPHP INI Editor**’dan `upload_max_filesize` ve `post_max_size`
+değerlerini 16 MB yapın.
 
 **Ek fotoğraflar nerede görünür?** Mağaza listesinde yalnızca ana fotoğraf
 görünür. Ek fotoğraflar, müşteri ürüne tıklayıp **ürün sayfasını** açtığında
@@ -602,7 +611,29 @@ tamamen gizle* açık mı?
 
 ---
 
-## 14. Yedekleme
+## 14. Fotoğraf dönüştürücü (PNG / JPG → WEBP)
+
+Üst menüdeki **Fotoğraf dönüştürücü** sayfası, elinizdeki PNG ve JPG
+fotoğrafları **WEBP** biçimine çevirir: aynı görüntü, çoğu zaman %90’dan fazla
+küçük dosya. Böylece fotoğraflar hızlı açılır ve yükleme sınırına takılmaz.
+
+1. **Fotoğraf dönüştürücü** sayfasını açın.
+2. Fotoğrafları kutunun üzerine sürükleyin veya **Dosya seç** ile seçin.
+3. İsterseniz **en uzun kenar** (varsayılan 1600 piksel) ve **kalite**
+   (varsayılan %86) değerlerini değiştirin.
+4. Her fotoğrafın altındaki **İndir** düğmesiyle tek tek, **Hepsini indir** ile
+   topluca bilgisayarınıza kaydedin.
+5. İndirdiğiniz WEBP dosyalarını ürün formunda fotoğraf olarak kullanın.
+
+> **Fotoğraflarınız hiçbir yere gönderilmez.** Dönüştürme tamamen kendi
+> bilgisayarınızda, tarayıcının içinde yapılır; sunucuya hiçbir dosya
+> yüklenmez. İnternet bağlantınız yavaş olsa bile hızlı çalışır.
+
+> Ürün eklerken fotoğraflar **zaten otomatik** olarak küçültülüp çevriliyor.
+> Bu araç, fotoğrafları önceden hazırlamak için: örneğin tedarikçiden gelen
+> büyük görselleri toplu çevirmek ya da kendi arşivinizi küçültmek.
+
+## 15. Yedekleme
 
 Bütün verileriniz (ürünler, siparişler, müşteriler, ayarlar, fotoğraflar)
 hosting’inizdeki tek bir klasörde durur:

@@ -59,10 +59,97 @@ function note_fail(string $ip): void
     write_json(attempts_file(), $a);
 }
 
+/** "8M", "2048K" gibi php.ini değerlerini bayta çevirir. */
+function ini_bytes(string $v): int
+{
+    $v = trim($v);
+    if ($v === '') return 0;
+    $n = (int)$v;
+    switch (strtolower(substr($v, -1))) {
+        case 'g': return $n * 1024 * 1024 * 1024;
+        case 'm': return $n * 1024 * 1024;
+        case 'k': return $n * 1024;
+    }
+    return $n;
+}
+
+/**
+ * Sunucunun izin verdiği gerçek yükleme sınırı (MB).
+ * Paneldeki sınır daha büyük olsa bile PHP'nin upload_max_filesize /
+ * post_max_size değerlerini aşan dosya sunucuya hiç ulaşmaz.
+ */
+function upload_limit_mb(int $panelMb): int
+{
+    $lim = [$panelMb * 1024 * 1024];
+    foreach (['upload_max_filesize', 'post_max_size'] as $k) {
+        $b = ini_bytes((string)ini_get($k));
+        if ($b > 0) $lim[] = $b;
+    }
+    return max(1, (int)floor(min($lim) / (1024 * 1024)));
+}
+
+/**
+ * Fotoğrafı göndermeden önce tarayıcıda küçültüp WEBP'e çevirir.
+ * Telefonla çekilen fotoğraflar 5–10 MB olabiliyor ve sunucunun yükleme
+ * sınırına takılıyor; burada en uzun kenar 1600 piksele indirilip WEBP'e
+ * çevrilerek dosya birkaç yüz KB'a düşüyor. WEBP'i kodlayamayan eski bir
+ * tarayıcıda JPEG'e düşülür; ikisi de olmazsa dosya olduğu gibi gönderilir.
+ */
+function upload_shrink_script(): string
+{
+    return '<script>(function(){'
+        . 'var ENBOY=1600,ESIK=600*1024,bekleyen=0;'
+        . 'function kilit(){var b=document.querySelector(".sticky-actions button.amber")'
+        . '||document.querySelector("form button[type=submit]");if(!b)return;'
+        . 'b.disabled=bekleyen>0;b.style.opacity=bekleyen>0?.6:\'\';}'
+        . 'function kucult(f,cb){'
+        . 'if(!window.HTMLCanvasElement||!/^image\\/(jpeg|png|webp)$/.test(f.type)||f.size<=ESIK)return cb(f);'
+        . 'var url=URL.createObjectURL(f),im=new Image();'
+        . 'im.onerror=function(){URL.revokeObjectURL(url);cb(f);};'
+        . 'im.onload=function(){'
+        . 'var k=Math.min(1,ENBOY/im.width,ENBOY/im.height);'
+        . 'var w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));'
+        . 'var c=document.createElement("canvas");c.width=w;c.height=h;'
+        . 'var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);'
+        . 'URL.revokeObjectURL(url);'
+        . 'if(!c.toBlob)return cb(f);'
+        . 'var ad=f.name.replace(/\\.[^.]+$/,"");'
+        . 'function bitir(b,tur,uzanti){'
+        . 'if(!b||b.size>=f.size)return cb(f);'
+        . 'try{cb(new File([b],ad+uzanti,{type:tur}));}catch(e){cb(f);}}'
+        . 'c.toBlob(function(b){'
+        . 'if(b&&b.type==="image/webp")return bitir(b,"image/webp",".webp");'
+        . 'c.toBlob(function(j){bitir(j,"image/jpeg",".jpg");},"image/jpeg",0.85);'
+        . '},"image/webp",0.86);};'
+        . 'im.src=url;}'
+        . 'function bagla(inp){'
+        . 'if(!inp||!window.DataTransfer||!window.File)return;'
+        . 'inp.addEventListener("change",function(){'
+        . 'if(inp.dataset.hazir==="1"){inp.dataset.hazir="";return;}'
+        . 'var liste=Array.prototype.slice.call(inp.files||[]);if(!liste.length)return;'
+        . 'bekleyen++;kilit();'
+        . 'var sonuc=[],kalan=liste.length;'
+        . 'liste.forEach(function(f,i){kucult(f,function(y){sonuc[i]=y;if(--kalan===0){'
+        . 'try{var dt=new DataTransfer();sonuc.forEach(function(z){dt.items.add(z);});'
+        . 'inp.dataset.hazir="1";inp.files=dt.files;}catch(e){}'
+        . 'bekleyen--;kilit();'
+        . 'var pv=document.getElementById("pv");'
+        . 'if(pv&&inp.id==="photo"&&inp.files[0])pv.src=URL.createObjectURL(inp.files[0]);'
+        . '}});});});}'
+        . 'bagla(document.getElementById("photo"));bagla(document.getElementById("gallery"));'
+        . '})();</script>';
+}
+
 /** Traitement d'une image importée : redimensionnement + conversion WEBP. */
 function handle_upload(array $f, string $id, int $maxMb): ?string
 {
     if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
+    // 1 ve 2: dosya sunucunun sınırını aşıyor. Kullanıcıya gerçek sınırı söyle.
+    if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE) {
+        throw new RuntimeException('Fotoğraf sunucunun izin verdiği boyutu aşıyor (en fazla '
+            . upload_limit_mb($maxMb) . ' MB). Fotoğrafı küçültüp tekrar deneyin.');
+    }
+    if ($f['error'] === UPLOAD_ERR_PARTIAL) throw new RuntimeException('Fotoğraf eksik yüklendi, tekrar deneyin.');
     if ($f['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('Fotoğraf yüklenemedi (hata ' . $f['error'] . ').');
     if ($f['size'] > $maxMb * 1024 * 1024) throw new RuntimeException("Fotoğraf en fazla {$maxMb} MB olabilir.");
     $info = @getimagesize($f['tmp_name']);
@@ -145,6 +232,7 @@ function admin_nav(string $page): string
         'subscribers' => 'Aboneler',
         'settings'    => 'Ayarlar',
         'legal'       => 'Yasal metinler',
+        'webp'        => 'Fotoğraf dönüştürücü',
     ];
     $new = count(array_filter(orders_load(), fn($o) => ($o['status'] ?? '') === 'new'));
     $out = '';

@@ -212,6 +212,16 @@ return [
 'Vazgeç' => 'Cancel',
 'Kaydettiğiniz anda sitedeki mağazada görünür. Alanların Türkçe olanları zorunludur; İngilizce alanlar boş bırakılırsa Türkçesi kullanılır.' => 'It appears in the shop as soon as you save. The Turkish fields are required; if an English field is left empty the Turkish text is used.',
 'Fotoğraf yüklenemedi' => 'The photo could not be uploaded',
+'Fotoğraf dönüştürücü' => 'Photo converter',
+'Fotoğrafları buraya sürükleyin' => 'Drag your photos here',
+'En uzun kenar (piksel)' => 'Longest side (pixels)',
+'Mağaza için 1200–1600 yeterlidir.' => '1200–1600 is enough for the shop.',
+'Kalite (%)' => 'Quality (%)',
+'86 iyi bir dengedir.' => '86 is a good balance.',
+'Sonuç' => 'Result',
+'Hepsini indir' => 'Download all',
+'İndir' => 'Download',
+'Fotoğraflar' => 'Photos',
 'Fotoğraf kaydedilemedi.' => 'The photo could not be saved.',
 'Sadece JPG, PNG veya WEBP fotoğraf yüklenebilir.' => 'Only JPG, PNG or WEBP photos can be uploaded.',
 
@@ -672,7 +682,7 @@ return [
 'Kanuni asgari süre %s gündür; artırabilirsiniz, azaltamazsınız.' => 'The statutory minimum is %s days; you may increase it but not reduce it.',
 'Son seçenek işaretli ürünlerde sipariş sayfasında ve sözleşmelerde tüketiciye bilgilendirme gösterilir (Mesafeli Sözleşmeler Yönetmeliği m.%s).' => 'When the last option is ticked, a notice is shown to the consumer on the order page and in the contracts (Distance Contracts Regulation, art. %s).',
 'Ek fotoğraflar (en fazla %s)' => 'Extra photos (%s max)',
-'JPG, PNG veya WEBP — en fazla %s MB. Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir; sistem otomatik olarak küçültüp WEBP’e çevirir.' => 'JPG, PNG or WEBP — %s MB max. A photo on a white or transparent background works best; the system resizes it and converts it to WEBP automatically.',
+'JPG, PNG veya WEBP — en fazla %s MB. Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir. Büyük fotoğraflar gönderilmeden önce tarayıcınızda otomatik küçültülür; sistem ayrıca WEBP’e çevirir.' => 'JPG, PNG or WEBP — %s MB max. A photo on a white or transparent background works best. Large photos are shrunk in your browser before they are sent, and the system also converts them to WEBP.',
 'Yeni şifre (en az %s karakter, harf + rakam)' => 'New password (at least %s characters, letters + digits)',
 'TR ile başlayan %s karakter.' => '%s characters starting with TR.',
 'Bu metinler, Türk mevzuatına göre hazırlanmış şablonlardır (%s sayılı Kanun, Mesafeli Sözleşmeler Yönetmeliği, %s sayılı Kanun, %s sayılı KVKK). Yayına almadan önce bir hukuk danışmanına kontrol ettirmeniz ve ETBİS kaydınızı tamamlamanız önerilir.' => 'These documents are templates drawn up under Turkish law (Law no. %s, the Distance Contracts Regulation, Law no. %s, KVKK no. %s). Have them checked by a lawyer and complete your ETBİS registration before going live.',
@@ -687,6 +697,9 @@ return [
 'Yüzde -%s ile +%s arasında ve sıfırdan farklı olmalı.' => 'The percentage must be between -%s and +%s and not zero.',
 'Fotoğraf en fazla %s MB olabilir.' => 'The photo may be at most %s MB.',
 'Fotoğraf yüklenemedi (hata %s).' => 'The photo could not be uploaded (error %s).',
+'Fotoğraf sunucunun izin verdiği boyutu aşıyor (en fazla %s MB). Fotoğrafı küçültüp tekrar deneyin.' => 'The photo is larger than the server allows (%s MB max). Resize it and try again.',
+'Fotoğraf eksik yüklendi, tekrar deneyin.' => 'The photo was only partly uploaded, please try again.',
+'Gönderdiğiniz dosyalar sunucunun izin verdiği toplam boyutu aştı (en fazla %s MB). Daha küçük bir fotoğraf seçin.' => 'The files you sent exceed the total size the server allows (%s MB max). Choose a smaller photo.',
 'Kategori yeniden adlandırıldı ve %s üründe güncellendi.' => 'Category renamed and updated on %s products.',
 'Bu kategoride %s ürün var. Önce ürünleri başka kategoriye taşıyın.' => 'This category holds %s products. Move them to another category first.',
 'Bu alt kategoride %s ürün var.' => 'This sub-category holds %s products.',
@@ -699,6 +712,10 @@ return [
 
 // ---------- Cümle parçaları (birleşik mesajlar) ----------
 'frag' => [
+'PNG ve JPG fotoğrafları' => 'Converts PNG and JPG photos to',
+'biçimine çevirir: aynı görüntü, çok daha küçük dosya. Dönüştürme tamamen bu sayfada, kendi bilgisayarınızda yapılır; fotoğraflar hiçbir yere gönderilmez. Ürün eklerken fotoğraflar zaten otomatik küçültülüyor; bu araç, fotoğrafları önceden hazırlamak (örneğin tedarikçiden gelen büyük görselleri toplu çevirmek) için.' => ': the same picture in a much smaller file. Everything happens on this page, on your own computer; the photos are never sent anywhere. Photos are already shrunk automatically when you add a product; this tool is for preparing photos in advance (for example converting large supplier images in bulk).',
+'Sunucunun yükleme sınırı şu anda' => 'The server upload limit is currently',
+'. Dönüştürülen fotoğraflar genellikle birkaç yüz KB olur.' => '. Converted photos are usually a few hundred KB.',
 'Test e-postası gönderildi · ' => 'Test e-mail sent · ',
 ' — ek hükümler' => ' — additional clauses',
 'Ön Bilgilendirme Formu' => 'Pre-information form',
@@ -733,6 +750,10 @@ return [
 
 // ---------- Betik ve öznitelik içindeki metinler ----------
 'lit' => [
+'Dönüştürülüyor…' => 'Converting…',
+'" fotoğraf dönüştürüldü · "' => '" photo(s) converted · "',
+'" (%{o} daha küçük)"' => '" ({o}% smaller)"',
+'"İndir"' => '"Download"',
 'Alt kategori silinsin mi?' => 'Delete this sub-category?',
 'Kategori silinsin mi?' => 'Delete this category?',
 'Fiyatlar toplu olarak güncellenecek. Emin misiniz?' => 'Prices will be updated in bulk. Are you sure?',

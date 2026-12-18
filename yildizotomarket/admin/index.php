@@ -92,7 +92,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'l
 }
 
 // ---------- Routage ----------
-$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password'];
+$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password', 'webp'];
 $page = (string)($_GET['p'] ?? 'dashboard');
 if (!in_array($page, $pages, true)) $page = 'dashboard';
 $module = in_array($page, ['product', 'products'], true) ? 'products'
@@ -102,6 +102,13 @@ require __DIR__ . '/pages/' . $module . '.php';
 // ---------- Traitement des formulaires ----------
 try {
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        // Gönderi post_max_size'ı aşarsa PHP $_POST ve $_FILES'ı boşaltır: form
+        // hiç ulaşmamış gibi görünür. Bunu "geçersiz istek" yerine açık bir
+        // mesajla bildir, yoksa büyük fotoğrafta sebep anlaşılmaz.
+        if (!$_POST && !$_FILES && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            throw new RuntimeException('Gönderdiğiniz dosyalar sunucunun izin verdiği toplam boyutu aştı (en fazla '
+                . upload_limit_mb((int)$CFG['max_upload_mb']) . ' MB). Daha küçük bir fotoğraf seçin.');
+        }
         check_csrf();
         $fn = 'handle_' . $module;
         if (function_exists($fn)) $fn($CFG);

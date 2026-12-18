@@ -1,0 +1,101 @@
+<?php
+// Fotoğraf dönüştürücü: PNG / JPG fotoğrafları WEBP'e çevirir.
+// Her şey tarayıcıda yapılır; dosyalar sunucuya hiç gönderilmez, bu yüzden
+// yükleme sınırına takılmaz ve sunucuda yer kaplamaz.
+defined('YOM_ADMIN') || exit;
+
+function render_webp(array $CFG): void
+{
+    $sinir = upload_limit_mb((int)$CFG['max_upload_mb']);
+
+    echo '<h1>Fotoğraf dönüştürücü</h1>'
+        . '<p class="muted" style="margin:0 0 18px;max-width:760px">'
+        . 'PNG ve JPG fotoğrafları <b>WEBP</b> biçimine çevirir: aynı görüntü, çok daha küçük dosya. '
+        . 'Dönüştürme tamamen bu sayfada, kendi bilgisayarınızda yapılır; fotoğraflar hiçbir yere gönderilmez. '
+        . 'Ürün eklerken fotoğraflar zaten otomatik küçültülüyor; bu araç, fotoğrafları önceden hazırlamak '
+        . '(örneğin tedarikçiden gelen büyük görselleri toplu çevirmek) için.</p>';
+
+    echo '<fieldset><legend>Fotoğraflar</legend>'
+        . '<div id="wb-at" style="border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;background:var(--soft)">'
+        . '<p style="margin:0 0 12px;font-weight:700">Fotoğrafları buraya sürükleyin</p>'
+        . '<p class="muted" style="margin:0 0 14px">veya</p>'
+        . '<input id="wb-dosya" type="file" accept="image/jpeg,image/png,image/webp" multiple>'
+        . '</div>'
+        . '<div class="grid g4" style="margin-top:16px">'
+        . '<div><label for="wb-boy">En uzun kenar (piksel)</label>'
+        . '<input id="wb-boy" type="number" value="1600" min="200" max="4000" step="100">'
+        . '<div class="hint">Mağaza için 1200–1600 yeterlidir.</div></div>'
+        . '<div><label for="wb-kal">Kalite (%)</label>'
+        . '<input id="wb-kal" type="number" value="86" min="40" max="100" step="1">'
+        . '<div class="hint">86 iyi bir dengedir.</div></div>'
+        . '</div>'
+        . '<p class="hint" style="margin:14px 0 0">Sunucunun yükleme sınırı şu anda <b>' . $sinir . ' MB</b>. '
+        . 'Dönüştürülen fotoğraflar genellikle birkaç yüz KB olur.</p>'
+        . '</fieldset>';
+
+    echo '<div id="wb-sonuc" style="display:none">'
+        . '<fieldset><legend>Sonuç</legend>'
+        . '<p id="wb-ozet" class="muted" style="margin:0 0 14px"></p>'
+        . '<div id="wb-liste" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px"></div>'
+        . '<p style="margin:18px 0 0"><button type="button" id="wb-hepsi" class="btn amber">Hepsini indir</button></p>'
+        . '</fieldset></div>';
+
+    // Dönüştürme tamamen tarayıcıda: canvas ile yeniden boyutlandır, WEBP'e çevir.
+    echo '<script>(function(){'
+        . 'var giris=document.getElementById("wb-dosya"),at=document.getElementById("wb-at"),'
+        . 'sonuc=document.getElementById("wb-sonuc"),liste=document.getElementById("wb-liste"),'
+        . 'ozet=document.getElementById("wb-ozet"),hepsi=document.getElementById("wb-hepsi"),'
+        . 'cikti=[];'
+        . 'function kb(n){return n>=1024*1024?(n/1024/1024).toFixed(2)+" MB":Math.round(n/1024)+" KB";}'
+        . 'function cevir(f,cb){'
+        . 'if(!/^image\\/(jpeg|png|webp)$/.test(f.type))return cb(null);'
+        . 'var boy=parseInt(document.getElementById("wb-boy").value,10)||1600;'
+        . 'var kal=(parseInt(document.getElementById("wb-kal").value,10)||86)/100;'
+        . 'var url=URL.createObjectURL(f),im=new Image();'
+        . 'im.onerror=function(){URL.revokeObjectURL(url);cb(null);};'
+        . 'im.onload=function(){'
+        . 'var k=Math.min(1,boy/im.width,boy/im.height);'
+        . 'var w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));'
+        . 'var c=document.createElement("canvas");c.width=w;c.height=h;'
+        . 'var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);'
+        . 'URL.revokeObjectURL(url);'
+        . 'if(!c.toBlob)return cb(null);'
+        . 'c.toBlob(function(b){'
+        . 'if(!b)return cb(null);'
+        . 'cb({ad:f.name.replace(/\\.[^.]+$/,"")+(b.type==="image/webp"?".webp":".jpg"),'
+        . 'blob:b,eski:f.size,yeni:b.size,en:w,boy:h});'
+        . '},"image/webp",kal);};'
+        . 'im.src=url;}'
+        . 'function indir(o){var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.ad;'
+        . 'document.body.appendChild(a);a.click();document.body.removeChild(a);'
+        . 'setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}'
+        . 'function goster(){'
+        . 'liste.innerHTML="";var e=0,y=0;'
+        . 'cikti.forEach(function(o){e+=o.eski;y+=o.yeni;'
+        . 'var d=document.createElement("div");'
+        . 'd.style.cssText="border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)";'
+        . 'var i=document.createElement("img");i.src=URL.createObjectURL(o.blob);'
+        . 'i.style.cssText="width:100%;height:150px;object-fit:contain;background:var(--soft);border-radius:8px";'
+        . 'var p=document.createElement("p");p.style.cssText="margin:8px 0 10px;font-size:12.5px;word-break:break-all";'
+        . 'p.innerHTML="<b>"+o.ad+"</b><br>"+o.en+"×"+o.boy+" · "+kb(o.eski)+" → <b>"+kb(o.yeni)+"</b>";'
+        . 'var b=document.createElement("button");b.type="button";b.className="btn";b.textContent="İndir";'
+        . 'b.addEventListener("click",function(){indir(o);});'
+        . 'd.appendChild(i);d.appendChild(p);d.appendChild(b);liste.appendChild(d);});'
+        . 'var oran=e>0?Math.round((1-y/e)*100):0;'
+        . 'ozet.textContent=cikti.length+" fotoğraf dönüştürüldü · "+kb(e)+" → "+kb(y)'
+        . '+" (%{o} daha küçük)".replace("{o}",oran);'
+        . 'sonuc.style.display="";}'
+        . 'function isle(dosyalar){'
+        . 'var l=Array.prototype.slice.call(dosyalar||[]);if(!l.length)return;'
+        . 'ozet.textContent="Dönüştürülüyor…";sonuc.style.display="";'
+        . 'var kalan=l.length;cikti=[];'
+        . 'l.forEach(function(f){cevir(f,function(o){if(o)cikti.push(o);if(--kalan===0)goster();});});}'
+        . 'giris.addEventListener("change",function(){isle(giris.files);});'
+        . 'hepsi.addEventListener("click",function(){cikti.forEach(function(o,i){setTimeout(function(){indir(o);},i*350);});});'
+        . '["dragenter","dragover"].forEach(function(t){at.addEventListener(t,function(e){e.preventDefault();'
+        . 'at.style.borderColor="var(--amber)";});});'
+        . '["dragleave","drop"].forEach(function(t){at.addEventListener(t,function(e){e.preventDefault();'
+        . 'at.style.borderColor="var(--line)";});});'
+        . 'at.addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files)isle(e.dataTransfer.files);});'
+        . '})();</script>';
+}
