@@ -178,6 +178,17 @@ değiştirir; geri alınamaz, bu yüzden onay sorar.
 - Bir kategoriyi yeniden adlandırdığınızda, o kategorideki bütün ürünler
   otomatik olarak güncellenir.
 
+> **Kategoriler hazır gelir.** Oto elektrik, akü, aydınlatma, bakım ve
+> aksesuar için 33 kategori ve 197 alt kategori sistemde tanımlıdır
+> (akü, ampul & lamba, sigorta & röle, filtre, klima, lastik & jant,
+> güvenlik ekipmanı, el aletleri, motosiklet ve diğerleri). Ürün
+> eklerken bunları listeden seçersiniz; eksik olanı kendiniz
+> eklersiniz, kullanmadıklarınız mağazada görünmez.
+
+**Önemli:** Mağazada yalnızca **içinde ürün olan** kategoriler görünür.
+Boş kategori müşteriye gösterilmez, bu yüzden listenin uzun olması
+siteyi kalabalıklaştırmaz.
+
 ---
 
 ## 6. Siparişler
@@ -338,6 +349,20 @@ olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazı
   ama sipariş alınmaz (tatil, sayım vb.). Gösterilecek mesajı da yazabilirsiniz.
 - **Minimum sipariş tutarı**, **KDV oranı**, **“Stok azaldı” eşiği**.
 - **Sipariş no ön eki** — sipariş numaralarının başındaki harfler (örn. `YOM`).
+
+> **Mağazadaki arama kutusu.** Müşteri, mağaza bölümünün üstündeki kutuya
+> yazarak ürün arar; marka, stok kodu (SKU) ve kategori adı da aranır.
+> Bu yüzden ürün eklerken **Marka** ve **Stok kodu** alanlarını doldurmak
+> aramayı belirgin şekilde güçlendirir. Marka alanı dolu ürün varsa,
+> aramanın yanında bir **marka süzgeci** de otomatik olarak belirir.
+> Müşteri ayrıca fiyata ve isme göre sıralayabilir, “Sadece stoktakiler”i
+> seçebilir. Arama kutusuna yazıldığı anda kategori seçimi kendiliğinden
+> “Tümü”ne döner, böylece bütün mağazada arama yapılır.
+
+> **“Şu an açık / Şu an kapalı” yazısı.** Sayfanın üstündeki bu bilgi
+> çalışma saatlerine göre kendiliğinden değişir: Pazar hariç 08:00 – 20:00
+> arasında yeşil yanıp söner, dışında kırmızı görünür. Elle açılıp
+> kapatılmaz; saatleri değiştirmek için bize haber verin.
 
 ### 9.3 Kargo ve teslimat
 

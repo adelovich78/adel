@@ -37,7 +37,12 @@
       toDark: 'Koyu temaya geç', toLight: 'Açık temaya geç',
       account: 'Giriş yap / üye ol', myAccount: 'Hesabım', accountLink: 'Hesabım ve siparişlerim',
       adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme',
-      accInfo: 'Hesabınızdaki bilgiler kullanılacak', accEdit: 'Değiştir'
+      accInfo: 'Hesabınızdaki bilgiler kullanılacak', accEdit: 'Değiştir',
+      searchPh: 'Ürün, marka veya kod ara…', allBrands: 'Tüm markalar',
+      sortDef: 'Sıralama: varsayılan', sortUp: 'Fiyat: düşükten yükseğe',
+      sortDown: 'Fiyat: yüksekten düşüğe', sortName: 'İsme göre (A–Z)',
+      inStock: 'Sadece stoktakiler', clearF: 'Temizle',
+      foundOne: 'ürün', noResult: 'Aramanıza uygun ürün bulunamadı.'
     },
     en: {
       cookieTitle: 'Cookie and privacy notice',
@@ -53,7 +58,12 @@
       toDark: 'Switch to dark theme', toLight: 'Switch to light theme',
       account: 'Sign in / register', myAccount: 'My account', accountLink: 'My account and orders',
       adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development',
-      accInfo: 'Your account details will be used', accEdit: 'Change'
+      accInfo: 'Your account details will be used', accEdit: 'Change',
+      searchPh: 'Search by product, brand or code…', allBrands: 'All brands',
+      sortDef: 'Sort: default', sortUp: 'Price: low to high',
+      sortDown: 'Price: high to low', sortName: 'Name (A–Z)',
+      inStock: 'In stock only', clearF: 'Clear',
+      foundOne: 'products', noResult: 'No product matches your search.'
     }
   };
   function t(k) { return (T[lang()] || T.tr)[k]; }
@@ -129,7 +139,35 @@
     + '#yom-top svg{width:20px;height:20px}'
     // Telefonda başa dön düğmesi künyenin üstüne gelmesin
     + '@media(max-width:600px){#yom-top{left:12px;bottom:12px;width:40px;height:40px}.yom-credit{padding-bottom:46px}}'
-    + '@media print{#yom-top{display:none}}';
+    + '@media print{#yom-top{display:none}}'
+    // Mağaza arama çubuğu: vitrinin kendi renk değişkenlerini kullanır,
+    // böylece açık ve koyu temada kendiliğinden uyumlu kalır.
+    + '#yom-ara{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;'
+    + 'font-family:Manrope,system-ui,sans-serif}'
+    + '#yom-ara .yf{position:relative;flex:1 1 260px;min-width:180px}'
+    + '#yom-ara .yf svg{position:absolute;left:12px;top:50%;margin-top:-9px;width:18px;height:18px;opacity:.55;pointer-events:none}'
+    + '#yom-ara input[type=search]{width:100%;height:44px;border:1px solid var(--border);border-radius:999px;'
+    + 'background:var(--card);color:var(--foreground);padding:0 16px 0 38px;font:600 14px Manrope,sans-serif;-webkit-appearance:none}'
+    + '#yom-ara select{height:44px;border:1px solid var(--border);border-radius:999px;background:var(--card);'
+    + 'color:var(--foreground);padding:0 34px 0 14px;font:600 14px Manrope,sans-serif;cursor:pointer;'
+    + 'appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);'
+    + 'background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}'
+    + '#yom-ara input[type=search]:focus,#yom-ara select:focus{outline:none;border-color:var(--primary)}'
+    + '#yom-ara .ystok{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--border);'
+    + 'border-radius:999px;background:var(--card);color:var(--foreground);font:600 14px Manrope,sans-serif;cursor:pointer;white-space:nowrap}'
+    + '#yom-ara .ystok input{width:16px;height:16px;accent-color:#f2a516;cursor:pointer}'
+    + '#yom-ara .ytemiz{height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;'
+    + 'color:var(--muted-foreground);font:700 14px Manrope,sans-serif;cursor:pointer}'
+    + '#yom-ara .yoff{display:none}'
+    + '#yom-ara .ytemiz:hover{color:var(--foreground);border-color:var(--primary)}'
+    + '#yom-ara .ysonuc{flex:1 0 100%;font:600 13px Manrope,sans-serif;color:var(--muted-foreground);min-height:18px}'
+    + '#yom-ara .ysonuc.bos{color:var(--destructive)}'
+    // Kategori düğmeleri çubuğun hemen altına gelsin (vitrinin mt-10'u fazla)
+    + '#yom-ara + div{margin-top:16px}'
+    + '@media(max-width:520px){#yom-ara{gap:8px}'
+    + '#yom-ara select,#yom-ara .ystok,#yom-ara .ytemiz{flex:1 1 46%;min-width:0;font-size:13px}'
+    + '#yom-ara select{padding-right:28px;text-overflow:ellipsis}'
+    + '#yom-ara .ystok{padding:0 12px;overflow:hidden}}';
 
   function injectCss() {
     if (document.getElementById('yom-x-css')) return;
@@ -613,6 +651,239 @@
   }
 
   // ---------- Montaj ----------
+  // ---------- Mağaza: hızlı arama ve filtreler ----------
+  // Vitrin derlenmiş React olduğu için kartların kendisine dokunulmaz:
+  // /api/products.php verisi kart görselinin adresiyle eşleştirilir,
+  // eşleşmeyen kartlar gizlenir, sıralama CSS "order" ile yapılır.
+  var araUrun = null;        // görsel adresi -> ürün
+  var araMarka = [];         // açılır listedeki markalar
+  var araDil = null;         // çubuğun yazıldığı dil
+  var araDurum = { q: '', brand: '', sort: '', stock: false };
+  var araTumuSecildi = false;
+
+  // Türkçe harfleri sadeleştirir: "akü" yazan da "aku" yazan da bulsun.
+  function araNorm(s) {
+    s = String(s == null ? '' : s);
+    try { s = s.toLocaleLowerCase('tr'); } catch (e) { s = s.toLowerCase(); }
+    return s.replace(/[çğıöşüâîû]/g, function (c) {
+      return { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' }[c] || c;
+    });
+  }
+
+  function araIzgara() {
+    var sec = document.getElementById('store');
+    if (!sec) return null;
+    var gs = sec.querySelectorAll('div.grid');
+    for (var i = 0; i < gs.length; i++) if (gs[i].querySelector('article')) return gs[i];
+    return null;
+  }
+
+  // Izgaranın hemen üstündeki kategori düğmeleri satırı
+  function araKategoriSatiri() {
+    var g = araIzgara();
+    var prev = g && g.previousElementSibling;
+    return (prev && prev.querySelector && prev.querySelector('button')) ? prev : null;
+  }
+
+  // Ürün verisi bir kez alınır; anahtar, kart görselinin yolu.
+  function araVeri(cb) {
+    if (araUrun) { cb(); return; }
+    fetch('/api/products.php', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.products) || [], m = {}, mk = {};
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
+          if (p && p.img) m[p.img] = p;
+          if (p && p.brand) mk[p.brand] = 1;
+        }
+        araUrun = m;
+        araMarka = Object.keys(mk).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+        cb();
+      })
+      .catch(function () { araUrun = {}; araMarka = []; cb(); });
+  }
+
+  // Bir karta ait ürün kaydı (görsel yoluna göre)
+  function araKartUrun(a) {
+    var img = a.querySelector('img');
+    if (!img || !araUrun) return null;
+    var src = img.getAttribute('src') || '';
+    return araUrun[src] || null;
+  }
+
+  // Kartta aranacak metin: ad, marka, kod, kategori, hacim — iki dilde de.
+  function araMetin(a, p) {
+    if (a.__yomHay && a.__yomHaySrc === (p ? p.id : '')) return a.__yomHay;
+    var parts = [a.textContent || ''];
+    var img = a.querySelector('img');
+    if (img) parts.push(img.getAttribute('alt') || '');
+    if (p) {
+      parts.push(p.name && p.name.tr, p.name && p.name.en, p.brand, p.sku,
+        p.cat && p.cat.tr, p.cat && p.cat.en, p.sub && p.sub.tr, p.sub && p.sub.en, p.size_raw);
+    }
+    var hay = araNorm(parts.join(' '));
+    a.__yomHay = hay;
+    a.__yomHaySrc = p ? p.id : '';
+    return hay;
+  }
+
+  function araFiyat(a, p) {
+    if (p && typeof p.price === 'number') return p.price;
+    var el = a.querySelector('.font-display');
+    if (!el) return 0;
+    var n = parseFloat(araNorm(el.textContent).replace(/[^0-9,.]/g, '').replace(/\./g, '').replace(',', '.'));
+    return isNaN(n) ? 0 : n;
+  }
+
+  // Metin yazılınca kategori süzgeci "Tümü"ye alınır, yoksa arama
+  // yalnızca seçili kategoride çalışır ve kullanıcı ürünü bulamaz.
+  function araTumunuSec() {
+    var row = araKategoriSatiri();
+    var ilk = row && row.querySelector('button');
+    if (!ilk || /bg-gold/.test(ilk.className)) return;
+    ilk.click();
+  }
+
+  function araUygula() {
+    var g = araIzgara();
+    if (!g) return;
+    var bar = document.getElementById('yom-ara');
+    var kelime = araDurum.q ? araNorm(araDurum.q).split(/\s+/).filter(Boolean) : [];
+    var gorunen = [], toplam = 0;
+
+    for (var i = 0; i < g.children.length; i++) {
+      var a = g.children[i];
+      if (a.tagName !== 'ARTICLE') continue;
+      toplam++;
+      var p = araKartUrun(a), ok = true;
+      if (kelime.length) {
+        var hay = araMetin(a, p);
+        for (var k = 0; k < kelime.length; k++) if (hay.indexOf(kelime[k]) < 0) { ok = false; break; }
+      }
+      if (ok && araDurum.brand && (!p || p.brand !== araDurum.brand)) ok = false;
+      if (ok && araDurum.stock && p && p.stock_state === 'out') ok = false;
+      a.style.display = ok ? '' : 'none';
+      if (ok) gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
+    }
+
+    if (araDurum.sort) {
+      gorunen.sort(function (x, y) {
+        if (araDurum.sort === 'up') return x.fiyat - y.fiyat;
+        if (araDurum.sort === 'down') return y.fiyat - x.fiyat;
+        return String(x.ad).localeCompare(String(y.ad), 'tr');
+      });
+      for (var j = 0; j < gorunen.length; j++) gorunen[j].el.style.order = j + 1;
+    } else {
+      for (var j2 = 0; j2 < gorunen.length; j2++) gorunen[j2].el.style.order = '';
+    }
+
+    if (!bar) return;
+    var suzgecVar = !!(araDurum.q || araDurum.brand || araDurum.sort || araDurum.stock);
+    var sonuc = bar.querySelector('.ysonuc');
+    var temiz = bar.querySelector('.ytemiz');
+    if (temiz) temiz.className = suzgecVar ? 'ytemiz' : 'ytemiz yoff';
+    if (sonuc) {
+      if (!suzgecVar) { sonuc.textContent = ''; sonuc.className = 'ysonuc'; }
+      else if (!gorunen.length) { sonuc.textContent = t('noResult'); sonuc.className = 'ysonuc bos'; }
+      else { sonuc.textContent = gorunen.length + ' / ' + toplam + ' ' + t('foundOne'); sonuc.className = 'ysonuc'; }
+    }
+  }
+
+  function araCubugu() {
+    if (onShopPage) return;
+    var row = araKategoriSatiri();
+    if (!row) return;
+    var eski = document.getElementById('yom-ara');
+    // Dil değiştiyse çubuk yeniden yazılır, seçimler korunur.
+    if (eski && araDil !== lang()) { eski.parentNode.removeChild(eski); eski = null; }
+    if (eski) {
+      if (eski.nextElementSibling !== row) row.parentNode.insertBefore(eski, row);
+      return;
+    }
+    araDil = lang();
+
+    var bar = document.createElement('div');
+    bar.id = 'yom-ara';
+    bar.innerHTML =
+      '<div class="yf"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+      + 'stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>'
+      + '<input type="search" autocomplete="off" enterkeyhint="search"></div>'
+      + '<select class="ymarka"></select>'
+      + '<select class="ysira"></select>'
+      + '<label class="ystok"><input type="checkbox"><span></span></label>'
+      + '<button type="button" class="ytemiz yoff"></button>'
+      + '<span class="ysonuc"></span>';
+
+    var inp = bar.querySelector('input[type=search]');
+    var mk = bar.querySelector('.ymarka');
+    var sr = bar.querySelector('.ysira');
+    var st = bar.querySelector('.ystok');
+    var tz = bar.querySelector('.ytemiz');
+
+    inp.placeholder = t('searchPh');
+    inp.setAttribute('aria-label', t('searchPh'));
+    st.querySelector('span').textContent = t('inStock');
+    tz.textContent = t('clearF');
+
+    function opt(sel, val, label, secili) {
+      var o = document.createElement('option');
+      o.value = val; o.textContent = label; if (secili) o.selected = true;
+      sel.appendChild(o);
+    }
+    opt(mk, '', t('allBrands'), !araDurum.brand);
+    for (var i = 0; i < araMarka.length; i++) opt(mk, araMarka[i], araMarka[i], araDurum.brand === araMarka[i]);
+    if (!araMarka.length) mk.style.display = 'none';
+    mk.setAttribute('aria-label', t('allBrands'));
+
+    opt(sr, '', t('sortDef'), !araDurum.sort);
+    opt(sr, 'up', t('sortUp'), araDurum.sort === 'up');
+    opt(sr, 'down', t('sortDown'), araDurum.sort === 'down');
+    opt(sr, 'name', t('sortName'), araDurum.sort === 'name');
+    sr.setAttribute('aria-label', t('sortDef'));
+
+    inp.value = araDurum.q;
+    st.querySelector('input').checked = araDurum.stock;
+
+    inp.addEventListener('input', function () {
+      araDurum.q = inp.value;
+      if (araDurum.q) { if (!araTumuSecildi) { araTumuSecildi = true; araTumunuSec(); } }
+      else araTumuSecildi = false;
+      araUygula();
+    });
+    inp.addEventListener('search', function () { araDurum.q = inp.value; araUygula(); });
+    mk.addEventListener('change', function () { araDurum.brand = mk.value; araUygula(); });
+    sr.addEventListener('change', function () { araDurum.sort = sr.value; araUygula(); });
+    st.querySelector('input').addEventListener('change', function () {
+      araDurum.stock = st.querySelector('input').checked; araUygula();
+    });
+    tz.addEventListener('click', function () {
+      araDurum = { q: '', brand: '', sort: '', stock: false };
+      araTumuSecildi = false;
+      inp.value = ''; mk.value = ''; sr.value = ''; st.querySelector('input').checked = false;
+      araUygula();
+      inp.focus();
+    });
+
+    row.parentNode.insertBefore(bar, row);
+    araUygula();
+
+    // React kartları yeniden çizdiğinde (kategori, dil, sepet) süzgeç tekrar uygulanır.
+    if (window.MutationObserver && !bar.__yomMo) {
+      var g = araIzgara();
+      if (g) {
+        var mo = new MutationObserver(function () { araUygula(); });
+        mo.observe(g, { childList: true });
+        bar.__yomMo = mo;
+      }
+    }
+  }
+
+  function aramaKur() {
+    if (onShopPage || !document.getElementById('store')) return;
+    araVeri(araCubugu);
+  }
+
   function mount() {
     injectCss();
     var root = document.getElementById('yom-x');
@@ -629,6 +900,7 @@
     themeBtn();
     topBtn();
     productSchema();
+    aramaKur();
   }
 
   function ready(fn) {
@@ -645,6 +917,7 @@
     setTimeout(mount, 1600);
     setInterval(cartBtn, 1500);
     setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
+    setInterval(aramaKur, 1500);  // mağaza arama çubuğu silinirse geri gelir
     document.addEventListener('click', function (ev) {
       var p = ev.target.closest('[data-cookie-prefs]');
       if (!p) return;

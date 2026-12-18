@@ -153,3 +153,45 @@ html[data-theme="light"] .yom-theme-btn .yom-ico-moon { display: none; }
 @media (max-width: 360px) {
   .yom-user-btn, .yom-theme-btn { height: 1.95rem; width: 1.95rem; }
 }
+
+
+/* ------------------------------------------------------------------
+   Dükkân durumu: "Şu an açık" / "Şu an kapalı".
+   Kahraman bölümünde güven satırında yer alır. Açıkken yeşil ve yanıp
+   söner, kapalıyken kırmızı ve sabit durur. Yanıp sönme saniyede bir
+   kezden yavaştır (WCAG 2.3.1) ve hareketi azaltılmış cihazlarda durur.
+   ------------------------------------------------------------------ */
+.yom-durum {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.yom-durum > span:first-child {         /* renkli nokta biraz büyütülür */
+  height: .6rem;
+  width: .6rem;
+}
+
+/* Açık: yeşil yazı, nokta hâlesiyle birlikte yanıp söner. */
+.yom-acik { color: var(--success); }
+.yom-acik > span:first-child {
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 70%, transparent);
+  animation: yom-nabiz 1.8s ease-out infinite;
+}
+.yom-acik { animation: yom-yanip-sonme 1.8s ease-in-out infinite; }
+
+/* Kapalı: kırmızı yazı, hareket yok. */
+.yom-kapali { color: var(--destructive); }
+
+@keyframes yom-yanip-sonme {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .42; }
+}
+@keyframes yom-nabiz {
+  0%   { box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 70%, transparent); }
+  70%  { box-shadow: 0 0 0 .55rem color-mix(in oklab, var(--success) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yom-acik, .yom-acik > span:first-child { animation: none; }
+}

@@ -135,13 +135,16 @@ function render_categories(array $CFG): void
             . '<td>';
         if ($c['subs']) {
             foreach ($c['subs'] as $s) {
-                echo '<form method="post" style="display:inline-flex;gap:4px;align-items:center;margin:0 6px 6px 0">' . csrf_field()
+                // Ad alanı, ✓ ve ✕ tek parça kalsın: satır sonunda ✕ ayrı düşüp
+                // bir sonraki alt kategorinin yanında görünmesin.
+                echo '<span style="display:inline-flex;gap:4px;align-items:center;margin:0 10px 6px 0;white-space:nowrap">'
+                    . '<form method="post" style="display:inline-flex;gap:4px;align-items:center">' . csrf_field()
                     . '<input type="hidden" name="do" value="rensub"><input type="hidden" name="cat" value="' . h($c['tr']) . '"><input type="hidden" name="old" value="' . h($s['tr']) . '">'
-                    . '<input type="text" name="new" value="' . h($s['tr']) . '" style="width:130px;padding:5px 8px;font-size:13px">'
+                    . '<input type="text" name="new" value="' . h($s['tr']) . '" style="width:168px;max-width:100%;padding:5px 8px;font-size:13px">'
                     . '<button class="btn ghost sm" title="Adı kaydet">✓</button></form>'
                     . '<form method="post" style="display:inline" onsubmit="return confirm(\'Alt kategori silinsin mi?\')">' . csrf_field()
                     . '<input type="hidden" name="do" value="delsub"><input type="hidden" name="cat" value="' . h($c['tr']) . '"><input type="hidden" name="sub" value="' . h($s['tr']) . '">'
-                    . '<button class="btn red sm" title="Sil">✕</button></form> ';
+                    . '<button class="btn red sm" title="Sil">✕</button></form></span> ';
             }
         } else {
             echo '<span class="muted">—</span>';

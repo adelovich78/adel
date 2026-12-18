@@ -1,98 +1,987 @@
 [
   {
     "tr": "Akü",
-    "en": "Batteries"
+    "en": "Batteries",
+    "subs": [
+      {
+        "tr": "Binek akü",
+        "en": "Car batteries"
+      },
+      {
+        "tr": "Ticari & kamyon aküsü",
+        "en": "Commercial & truck batteries"
+      },
+      {
+        "tr": "Start-Stop (EFB) akü",
+        "en": "Start-Stop (EFB) batteries"
+      },
+      {
+        "tr": "AGM akü",
+        "en": "AGM batteries"
+      },
+      {
+        "tr": "Motosiklet aküsü",
+        "en": "Motorcycle batteries"
+      },
+      {
+        "tr": "Traktör & tarım aküsü",
+        "en": "Tractor & agricultural batteries"
+      },
+      {
+        "tr": "Jel & derin devir akü",
+        "en": "Gel & deep cycle batteries"
+      },
+      {
+        "tr": "Akü kutup başı & kablo",
+        "en": "Battery terminals & cables"
+      }
+    ]
   },
   {
     "tr": "Akü şarj & takviye",
-    "en": "Chargers & jump leads"
+    "en": "Chargers & jump leads",
+    "subs": [
+      {
+        "tr": "Akü şarj cihazı",
+        "en": "Battery chargers"
+      },
+      {
+        "tr": "Takviye kablosu",
+        "en": "Jump leads"
+      },
+      {
+        "tr": "Takviye cihazı (powerbank)",
+        "en": "Jump starters"
+      },
+      {
+        "tr": "Akü test cihazı",
+        "en": "Battery testers"
+      },
+      {
+        "tr": "Akü şalteri & koruma",
+        "en": "Battery switches & guards"
+      }
+    ]
   },
   {
     "tr": "Ampul & lamba",
-    "en": "Bulbs & lamps"
+    "en": "Bulbs & lamps",
+    "subs": [
+      {
+        "tr": "Far ampulü (H1 / H4 / H7)",
+        "en": "Headlight bulbs (H1 / H4 / H7)"
+      },
+      {
+        "tr": "Xenon & HID ampul",
+        "en": "Xenon & HID bulbs"
+      },
+      {
+        "tr": "Sinyal & stop ampulü",
+        "en": "Indicator & brake bulbs"
+      },
+      {
+        "tr": "Park & plaka ampulü",
+        "en": "Parking & plate bulbs"
+      },
+      {
+        "tr": "İç aydınlatma ampulü",
+        "en": "Interior bulbs"
+      },
+      {
+        "tr": "Sis farı ampulü",
+        "en": "Fog light bulbs"
+      },
+      {
+        "tr": "24V ampul (kamyon)",
+        "en": "24V bulbs (truck)"
+      }
+    ]
   },
   {
     "tr": "Far & stop lambası",
-    "en": "Headlights & tail lights"
+    "en": "Headlights & tail lights",
+    "subs": [
+      {
+        "tr": "Far",
+        "en": "Headlights"
+      },
+      {
+        "tr": "Stop lambası",
+        "en": "Tail lights"
+      },
+      {
+        "tr": "Sis farı",
+        "en": "Fog lights"
+      },
+      {
+        "tr": "Sinyal lambası",
+        "en": "Indicators"
+      },
+      {
+        "tr": "Far camı & onarım seti",
+        "en": "Headlight glass & restoration"
+      },
+      {
+        "tr": "Far ayar & kelepçe",
+        "en": "Headlight brackets & adjusters"
+      }
+    ]
   },
   {
     "tr": "LED aydınlatma",
-    "en": "LED lighting"
+    "en": "LED lighting",
+    "subs": [
+      {
+        "tr": "LED far ampulü",
+        "en": "LED headlight bulbs"
+      },
+      {
+        "tr": "LED şerit & iç aydınlatma",
+        "en": "LED strips & interior lighting"
+      },
+      {
+        "tr": "LED çalışma lambası",
+        "en": "LED work lights"
+      },
+      {
+        "tr": "LED tepe & ikaz lambası",
+        "en": "LED beacons & warning lights"
+      },
+      {
+        "tr": "Gündüz farı (DRL)",
+        "en": "Daytime running lights"
+      },
+      {
+        "tr": "LED plaka & sis",
+        "en": "LED plate & fog lights"
+      }
+    ]
   },
   {
     "tr": "Sigorta & röle",
-    "en": "Fuses & relays"
+    "en": "Fuses & relays",
+    "subs": [
+      {
+        "tr": "Sigorta (mini / midi / maxi)",
+        "en": "Fuses (mini / midi / maxi)"
+      },
+      {
+        "tr": "Cam sigorta",
+        "en": "Glass fuses"
+      },
+      {
+        "tr": "Sigorta kutusu & yuva",
+        "en": "Fuse boxes & holders"
+      },
+      {
+        "tr": "Röle",
+        "en": "Relays"
+      },
+      {
+        "tr": "Flaşör",
+        "en": "Flasher units"
+      },
+      {
+        "tr": "Şalter & anahtar",
+        "en": "Switches"
+      }
+    ]
   },
   {
     "tr": "Kablo & soket",
-    "en": "Cables & connectors"
+    "en": "Cables & connectors",
+    "subs": [
+      {
+        "tr": "Oto kablo (NYAF)",
+        "en": "Automotive wire"
+      },
+      {
+        "tr": "Soket & fiş",
+        "en": "Connectors & plugs"
+      },
+      {
+        "tr": "Kablo pabucu & terminal",
+        "en": "Lugs & terminals"
+      },
+      {
+        "tr": "Makaron & izole bant",
+        "en": "Heat shrink & insulating tape"
+      },
+      {
+        "tr": "Kablo kanalı & klips",
+        "en": "Conduit & clips"
+      },
+      {
+        "tr": "Akü kablosu",
+        "en": "Battery cable"
+      }
+    ]
   },
   {
     "tr": "Alternatör & marş",
-    "en": "Alternators & starters"
+    "en": "Alternators & starters",
+    "subs": [
+      {
+        "tr": "Alternatör",
+        "en": "Alternators"
+      },
+      {
+        "tr": "Marş motoru",
+        "en": "Starter motors"
+      },
+      {
+        "tr": "Konjektör & regülatör",
+        "en": "Voltage regulators"
+      },
+      {
+        "tr": "Alternatör kömürü",
+        "en": "Alternator brushes"
+      },
+      {
+        "tr": "Marş otomatiği",
+        "en": "Starter solenoids"
+      },
+      {
+        "tr": "Dinamo kasnağı & kayış",
+        "en": "Pulleys & belts"
+      }
+    ]
   },
   {
     "tr": "Sensörler",
-    "en": "Sensors"
+    "en": "Sensors",
+    "subs": [
+      {
+        "tr": "Hararet & ısı müşürü",
+        "en": "Temperature sensors"
+      },
+      {
+        "tr": "Yağ müşürü",
+        "en": "Oil pressure switches"
+      },
+      {
+        "tr": "ABS sensörü",
+        "en": "ABS sensors"
+      },
+      {
+        "tr": "Krank & eksantrik sensörü",
+        "en": "Crank & cam sensors"
+      },
+      {
+        "tr": "Lambda sensörü",
+        "en": "Lambda sensors"
+      },
+      {
+        "tr": "Hava akış & basınç sensörü",
+        "en": "Air flow & pressure sensors"
+      },
+      {
+        "tr": "Geri vites & fren müşürü",
+        "en": "Reverse & brake switches"
+      }
+    ]
   },
   {
     "tr": "Korna",
-    "en": "Horns"
+    "en": "Horns",
+    "subs": [
+      {
+        "tr": "Tek düdük korna",
+        "en": "Single horns"
+      },
+      {
+        "tr": "Çift düdük korna",
+        "en": "Twin horns"
+      },
+      {
+        "tr": "Hava kornası & kompresör",
+        "en": "Air horns & compressors"
+      },
+      {
+        "tr": "Geri vites ikaz sesi",
+        "en": "Reverse alarms"
+      }
+    ]
   },
   {
     "tr": "Kumanda & kilit",
-    "en": "Remotes & locks"
+    "en": "Remotes & locks",
+    "subs": [
+      {
+        "tr": "Anahtar kumanda",
+        "en": "Key remotes"
+      },
+      {
+        "tr": "Merkezi kilit seti",
+        "en": "Central locking kits"
+      },
+      {
+        "tr": "Immobilizer & alarm",
+        "en": "Immobilisers & alarms"
+      },
+      {
+        "tr": "Anahtar kabı & pil",
+        "en": "Key cases & batteries"
+      },
+      {
+        "tr": "Cam kaldırma motoru & anahtarı",
+        "en": "Window motors & switches"
+      }
+    ]
   },
   {
     "tr": "Araç içi şarj & USB",
-    "en": "In-car charging & USB"
+    "en": "In-car charging & USB",
+    "subs": [
+      {
+        "tr": "Çakmaklık şarj",
+        "en": "Cigarette lighter chargers"
+      },
+      {
+        "tr": "USB & Type-C kablo",
+        "en": "USB & Type-C cables"
+      },
+      {
+        "tr": "Telefon tutucu",
+        "en": "Phone holders"
+      },
+      {
+        "tr": "İnverter (12V - 220V)",
+        "en": "Power inverters (12V - 220V)"
+      },
+      {
+        "tr": "Çoklayıcı & priz",
+        "en": "Splitters & sockets"
+      },
+      {
+        "tr": "Kablosuz şarj",
+        "en": "Wireless chargers"
+      }
+    ]
   },
   {
     "tr": "Elektrik bakım",
-    "en": "Electrical care"
+    "en": "Electrical care",
+    "subs": [
+      {
+        "tr": "Kontak temizleyici",
+        "en": "Contact cleaners"
+      },
+      {
+        "tr": "Kutup başı koruyucu",
+        "en": "Terminal protectors"
+      },
+      {
+        "tr": "İzolasyon & conta spreyi",
+        "en": "Insulating & sealing sprays"
+      },
+      {
+        "tr": "Multimetre & test kalemi",
+        "en": "Multimeters & test lights"
+      },
+      {
+        "tr": "Nem alıcı & pas önleyici",
+        "en": "Moisture & rust inhibitors"
+      }
+    ]
   },
   {
     "tr": "Fren",
-    "en": "Brakes"
+    "en": "Brakes",
+    "subs": [
+      {
+        "tr": "Fren hidroliği (DOT 3 / 4 / 5.1)",
+        "en": "Brake fluid (DOT 3 / 4 / 5.1)"
+      },
+      {
+        "tr": "Fren balata temizleyici",
+        "en": "Brake cleaners"
+      },
+      {
+        "tr": "Fren balatası",
+        "en": "Brake pads"
+      },
+      {
+        "tr": "Fren diski & kampana",
+        "en": "Brake discs & drums"
+      },
+      {
+        "tr": "Fren hortumu & kaliper",
+        "en": "Brake hoses & calipers"
+      },
+      {
+        "tr": "El freni teli",
+        "en": "Handbrake cables"
+      }
+    ]
   },
   {
     "tr": "Antifriz & soğutma",
-    "en": "Antifreeze & cooling"
+    "en": "Antifreeze & cooling",
+    "subs": [
+      {
+        "tr": "Hazır antifriz",
+        "en": "Ready-mix antifreeze"
+      },
+      {
+        "tr": "Konsantre antifriz",
+        "en": "Concentrated antifreeze"
+      },
+      {
+        "tr": "Radyatör katkısı & kaçak önleyici",
+        "en": "Radiator additives & leak sealers"
+      },
+      {
+        "tr": "Radyatör & hortum",
+        "en": "Radiators & hoses"
+      },
+      {
+        "tr": "Termostat & devirdaim",
+        "en": "Thermostats & water pumps"
+      },
+      {
+        "tr": "Fan & fan müşürü",
+        "en": "Fans & fan switches"
+      }
+    ]
   },
   {
     "tr": "Sıvılar & saf su",
-    "en": "Fluids & distilled water"
+    "en": "Fluids & distilled water",
+    "subs": [
+      {
+        "tr": "Saf su",
+        "en": "Distilled water"
+      },
+      {
+        "tr": "Motor yağı",
+        "en": "Engine oil"
+      },
+      {
+        "tr": "Şanzıman & direksiyon yağı",
+        "en": "Transmission & steering fluid"
+      },
+      {
+        "tr": "Hidrolik yağ",
+        "en": "Hydraulic oil"
+      },
+      {
+        "tr": "Gres & makine yağı",
+        "en": "Grease & machine oil"
+      },
+      {
+        "tr": "AdBlue",
+        "en": "AdBlue"
+      }
+    ]
   },
   {
     "tr": "Motor bakım & katkılar",
-    "en": "Engine care & additives"
+    "en": "Engine care & additives",
+    "subs": [
+      {
+        "tr": "Yakıt katkısı",
+        "en": "Fuel additives"
+      },
+      {
+        "tr": "Enjektör temizleyici",
+        "en": "Injector cleaners"
+      },
+      {
+        "tr": "Motor içi temizleyici",
+        "en": "Engine flush"
+      },
+      {
+        "tr": "Turbo & DPF temizleyici",
+        "en": "Turbo & DPF cleaners"
+      },
+      {
+        "tr": "Radyatör temizleyici",
+        "en": "Radiator flush"
+      },
+      {
+        "tr": "Yağ eksiltme önleyici",
+        "en": "Oil stop-leak"
+      }
+    ]
   },
   {
     "tr": "Bakım spreyleri",
-    "en": "Care sprays"
+    "en": "Care sprays",
+    "subs": [
+      {
+        "tr": "Pas sökücü & yağlayıcı",
+        "en": "Rust removers & lubricants"
+      },
+      {
+        "tr": "Silikon sprey",
+        "en": "Silicone sprays"
+      },
+      {
+        "tr": "Zincir & kayış spreyi",
+        "en": "Chain & belt sprays"
+      },
+      {
+        "tr": "Motor temizleme spreyi",
+        "en": "Engine cleaning sprays"
+      },
+      {
+        "tr": "Gıcırtı & conta spreyi",
+        "en": "Squeak & seal sprays"
+      },
+      {
+        "tr": "Buji & kontak kurutucu",
+        "en": "Spark plug & contact dryers"
+      }
+    ]
   },
   {
     "tr": "Yapıştırıcı & mastik",
-    "en": "Adhesives & sealants"
+    "en": "Adhesives & sealants",
+    "subs": [
+      {
+        "tr": "Hızlı yapıştırıcı",
+        "en": "Super glue"
+      },
+      {
+        "tr": "Poliüretan mastik",
+        "en": "Polyurethane sealants"
+      },
+      {
+        "tr": "Silikon & conta yapıştırıcı",
+        "en": "Silicone & gasket makers"
+      },
+      {
+        "tr": "Çift taraflı bant",
+        "en": "Double-sided tape"
+      },
+      {
+        "tr": "Epoksi & macun",
+        "en": "Epoxy & putty"
+      },
+      {
+        "tr": "Cam yapıştırıcı",
+        "en": "Glass adhesives"
+      }
+    ]
   },
   {
     "tr": "Boya",
-    "en": "Paint"
+    "en": "Paint",
+    "subs": [
+      {
+        "tr": "Sprey boya",
+        "en": "Spray paint"
+      },
+      {
+        "tr": "Astar & vernik",
+        "en": "Primer & clear coat"
+      },
+      {
+        "tr": "Jant boyası",
+        "en": "Wheel paint"
+      },
+      {
+        "tr": "Çizik giderici & rötuş",
+        "en": "Scratch removers & touch-up"
+      },
+      {
+        "tr": "Zemin & şasi kaplama",
+        "en": "Underbody coating"
+      },
+      {
+        "tr": "Zımpara & bant",
+        "en": "Sandpaper & masking tape"
+      }
+    ]
   },
   {
     "tr": "Silecek & cam suyu",
-    "en": "Wipers & washer fluid"
+    "en": "Wipers & washer fluid",
+    "subs": [
+      {
+        "tr": "Silecek süpürgesi",
+        "en": "Wiper blades"
+      },
+      {
+        "tr": "Arka silecek",
+        "en": "Rear wipers"
+      },
+      {
+        "tr": "Cam suyu (yazlık)",
+        "en": "Washer fluid (summer)"
+      },
+      {
+        "tr": "Cam suyu (kışlık, antifrizli)",
+        "en": "Washer fluid (winter)"
+      },
+      {
+        "tr": "Cam temizleyici & yağmur kaydırıcı",
+        "en": "Glass cleaners & rain repellent"
+      },
+      {
+        "tr": "Buz çözücü",
+        "en": "De-icers"
+      },
+      {
+        "tr": "Silecek motoru & fıskiye",
+        "en": "Wiper motors & jets"
+      }
+    ]
+  },
+  {
+    "tr": "Lastik & jant",
+    "en": "Tyres & wheels",
+    "subs": [
+      {
+        "tr": "Lastik tamir seti",
+        "en": "Tyre repair kits"
+      },
+      {
+        "tr": "Hava pompası & kompresör",
+        "en": "Air pumps & compressors"
+      },
+      {
+        "tr": "Lastik basınç ölçer",
+        "en": "Tyre pressure gauges"
+      },
+      {
+        "tr": "Patlak lastik spreyi",
+        "en": "Tyre sealant sprays"
+      },
+      {
+        "tr": "Jant kapağı & bijon",
+        "en": "Wheel trims & bolts"
+      },
+      {
+        "tr": "Jant temizleyici & lastik parlatıcı",
+        "en": "Wheel cleaners & tyre shine"
+      },
+      {
+        "tr": "Supap & sibop",
+        "en": "Valves"
+      }
+    ]
+  },
+  {
+    "tr": "Filtre",
+    "en": "Filters",
+    "subs": [
+      {
+        "tr": "Yağ filtresi",
+        "en": "Oil filters"
+      },
+      {
+        "tr": "Hava filtresi",
+        "en": "Air filters"
+      },
+      {
+        "tr": "Yakıt filtresi",
+        "en": "Fuel filters"
+      },
+      {
+        "tr": "Polen filtresi",
+        "en": "Cabin filters"
+      },
+      {
+        "tr": "Mazot su ayırıcı",
+        "en": "Diesel water separators"
+      }
+    ]
+  },
+  {
+    "tr": "Klima & ısıtma",
+    "en": "Air conditioning & heating",
+    "subs": [
+      {
+        "tr": "Klima gazı & katkı",
+        "en": "Refrigerant & additives"
+      },
+      {
+        "tr": "Klima temizleyici & koku giderici",
+        "en": "A/C cleaners & deodorisers"
+      },
+      {
+        "tr": "Polen filtresi",
+        "en": "Cabin filters"
+      },
+      {
+        "tr": "Kalorifer radyatörü & rezistans",
+        "en": "Heater cores & resistors"
+      },
+      {
+        "tr": "Oto buzdolabı & ısıtıcı",
+        "en": "Car fridges & heaters"
+      },
+      {
+        "tr": "Klima kompresörü & kayışı",
+        "en": "A/C compressors & belts"
+      }
+    ]
+  },
+  {
+    "tr": "Oto temizlik & bakım",
+    "en": "Cleaning & detailing",
+    "subs": [
+      {
+        "tr": "Oto şampuanı",
+        "en": "Car shampoo"
+      },
+      {
+        "tr": "Cila & pasta",
+        "en": "Wax & polish"
+      },
+      {
+        "tr": "İç temizlik & torpido bakım",
+        "en": "Interior cleaners & dashboard care"
+      },
+      {
+        "tr": "Deri & süet bakım",
+        "en": "Leather & suede care"
+      },
+      {
+        "tr": "Mikrofiber & sünger",
+        "en": "Microfibre & sponges"
+      },
+      {
+        "tr": "Böcek & katran çıkarıcı",
+        "en": "Bug & tar removers"
+      },
+      {
+        "tr": "Oto kokusu",
+        "en": "Air fresheners"
+      },
+      {
+        "tr": "Kar küreme & cam kazıyıcı",
+        "en": "Snow brushes & ice scrapers"
+      }
+    ]
+  },
+  {
+    "tr": "Ses & multimedya",
+    "en": "Audio & multimedia",
+    "subs": [
+      {
+        "tr": "Teyp & multimedya",
+        "en": "Head units & multimedia"
+      },
+      {
+        "tr": "Hoparlör",
+        "en": "Speakers"
+      },
+      {
+        "tr": "Anfi & subwoofer",
+        "en": "Amplifiers & subwoofers"
+      },
+      {
+        "tr": "Anten",
+        "en": "Aerials"
+      },
+      {
+        "tr": "FM transmitter & bluetooth",
+        "en": "FM transmitters & Bluetooth"
+      },
+      {
+        "tr": "Ses yalıtım & kablo seti",
+        "en": "Sound deadening & wiring kits"
+      }
+    ]
   },
   {
     "tr": "Araç içi aksesuar",
-    "en": "Interior accessories"
+    "en": "Interior accessories",
+    "subs": [
+      {
+        "tr": "Paspas",
+        "en": "Floor mats"
+      },
+      {
+        "tr": "Koltuk kılıfı & minder",
+        "en": "Seat covers & cushions"
+      },
+      {
+        "tr": "Direksiyon kılıfı",
+        "en": "Steering wheel covers"
+      },
+      {
+        "tr": "Organizer & çöp kutusu",
+        "en": "Organisers & bins"
+      },
+      {
+        "tr": "Güneşlik & perde",
+        "en": "Sunshades & curtains"
+      },
+      {
+        "tr": "Araç içi kamera",
+        "en": "Dash cams"
+      },
+      {
+        "tr": "Çocuk koltuğu & aksesuarı",
+        "en": "Child seats & accessories"
+      },
+      {
+        "tr": "Oto halısı & bagaj havuzu",
+        "en": "Carpets & boot liners"
+      }
+    ]
   },
   {
     "tr": "Dış aksesuar",
-    "en": "Exterior accessories"
+    "en": "Exterior accessories",
+    "subs": [
+      {
+        "tr": "Branda & araç örtüsü",
+        "en": "Car covers"
+      },
+      {
+        "tr": "Çamurluk & paçalık",
+        "en": "Mudflaps"
+      },
+      {
+        "tr": "Port bagaj & tavan taşıyıcı",
+        "en": "Roof racks & carriers"
+      },
+      {
+        "tr": "Çeki demiri & römork prizi",
+        "en": "Tow bars & trailer sockets"
+      },
+      {
+        "tr": "Rüzgarlık & spoiler",
+        "en": "Wind deflectors & spoilers"
+      },
+      {
+        "tr": "Ayna & ayna camı",
+        "en": "Mirrors & mirror glass"
+      },
+      {
+        "tr": "Plakalık & logo",
+        "en": "Plate holders & badges"
+      }
+    ]
+  },
+  {
+    "tr": "Güvenlik & zorunlu ekipman",
+    "en": "Safety & legal kit",
+    "subs": [
+      {
+        "tr": "Trafik seti",
+        "en": "Roadside safety kits"
+      },
+      {
+        "tr": "Yangın söndürücü",
+        "en": "Fire extinguishers"
+      },
+      {
+        "tr": "İlk yardım çantası",
+        "en": "First aid kits"
+      },
+      {
+        "tr": "Reflektör & yelek",
+        "en": "Reflectors & vests"
+      },
+      {
+        "tr": "Kar zinciri & patinaj",
+        "en": "Snow chains & traction aids"
+      },
+      {
+        "tr": "Çekme halatı & sapan",
+        "en": "Tow ropes & straps"
+      }
+    ]
+  },
+  {
+    "tr": "El aletleri & ekipman",
+    "en": "Tools & equipment",
+    "subs": [
+      {
+        "tr": "Anahtar takımı",
+        "en": "Spanner sets"
+      },
+      {
+        "tr": "Tornavida & pense",
+        "en": "Screwdrivers & pliers"
+      },
+      {
+        "tr": "Kriko & sehpa",
+        "en": "Jacks & axle stands"
+      },
+      {
+        "tr": "Alet çantası & takım seti",
+        "en": "Tool bags & kits"
+      },
+      {
+        "tr": "Lehim & havya",
+        "en": "Soldering tools"
+      },
+      {
+        "tr": "Çalışma lambası & el feneri",
+        "en": "Work lamps & torches"
+      },
+      {
+        "tr": "Yağ tabancası & huni",
+        "en": "Oil guns & funnels"
+      }
+    ]
+  },
+  {
+    "tr": "Hırdavat & bağlantı",
+    "en": "Hardware & fasteners",
+    "subs": [
+      {
+        "tr": "Cıvata & somun",
+        "en": "Bolts & nuts"
+      },
+      {
+        "tr": "Klips & plastik tutucu",
+        "en": "Clips & fasteners"
+      },
+      {
+        "tr": "Kelepçe",
+        "en": "Hose clamps"
+      },
+      {
+        "tr": "Hortum & boru",
+        "en": "Hoses & pipes"
+      },
+      {
+        "tr": "O-ring & conta",
+        "en": "O-rings & gaskets"
+      },
+      {
+        "tr": "Kablo bağı & zip",
+        "en": "Cable ties"
+      }
+    ]
+  },
+  {
+    "tr": "Motosiklet",
+    "en": "Motorcycle",
+    "subs": [
+      {
+        "tr": "Motosiklet aküsü",
+        "en": "Motorcycle batteries"
+      },
+      {
+        "tr": "Motosiklet ampulü & LED",
+        "en": "Motorcycle bulbs & LED"
+      },
+      {
+        "tr": "Zincir bakım & yağı",
+        "en": "Chain care & lubricants"
+      },
+      {
+        "tr": "Motosiklet aksesuarı",
+        "en": "Motorcycle accessories"
+      },
+      {
+        "tr": "Kask & koruyucu",
+        "en": "Helmets & protection"
+      }
+    ]
   },
   {
     "tr": "Diğer",
-    "en": "Other"
+    "en": "Other",
+    "subs": []
   }
 ]
