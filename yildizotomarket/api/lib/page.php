@@ -2,14 +2,39 @@
 // Gabarit des pages publiques servies par PHP (commande, suivi, pages légales).
 defined('YOM_LIB') || exit;
 
+/**
+ * Ziyaretçinin dili: önce adresteki ?lang=, sonra site-extras.js'in yazdığı
+ * yildiz-lang çerezi. Vitrindeki dil seçimi localStorage'da tutulduğu için
+ * PHP onu ancak çerez üzerinden görebilir.
+ */
+function site_lang(): string
+{
+    $q = strtolower(trim((string)($_GET['lang'] ?? '')));
+    if ($q === 'en' || $q === 'tr') return $q;
+    $c = strtolower(trim((string)($_COOKIE['yildiz-lang'] ?? '')));
+    return $c === 'en' ? 'en' : 'tr';
+}
+
+/**
+ * Sayfanın dili. Varsayılan Türkçe: yasal metinler ve sipariş adımları
+ * yalnızca Türkçedir, yalnızca ürün sayfası page_lang('en') diyebilir.
+ */
+function page_lang(?string $set = null): string
+{
+    static $l = 'tr';
+    if ($set !== null) $l = $set === 'en' ? 'en' : 'tr';
+    return $l;
+}
+
 function page_head(string $title, string $desc = '', bool $noindex = false, string $ekCss = '', string $kanonik = ''): void
 {
-    $c = cfg('company');
+    $c  = cfg('company');
+    $en = page_lang() === 'en';
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     $full = $title . ' — ' . $c['brand'];
-    echo '<!doctype html><html lang="tr"><head><meta charset="utf-8">'
+    echo '<!doctype html><html lang="' . ($en ? 'en' : 'tr') . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . e($full) . '</title>'
         . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '')
@@ -27,12 +52,15 @@ function page_head(string $title, string $desc = '', bool $noindex = false, stri
         . '<style>' . page_css() . ($ekCss !== '' ? $ekCss : '') . '</style></head><body>'
         . '<header class="hd"><div class="wrap hdin">'
         . '<a class="brand" href="/"><img src="/assets/logo-vfdLcLwj.png" width="320" height="320" alt=""><span><b>YILDIZ</b><i>OTO MARKET</i></span></a>'
-        . '<nav class="hdnav"><a href="/#store">Mağaza</a><a href="/siparis-takip/">Sipariş takibi</a>'
+        . '<nav class="hdnav"><a href="/#store">' . ($en ? 'Store' : 'Mağaza') . '</a>'
+        . '<a href="/siparis-takip/">' . ($en ? 'Order tracking' : 'Sipariş takibi') . '</a>'
         . account_button()
         . theme_button()
         . (trim((string)$c['phone']) !== '' ? '<a href="tel:' . e(preg_replace('/\s+/', '', (string)$c['phone'])) . '" class="tel">' . e($c['phone']) . '</a>' : '')
         . '</nav>'
-        . '<div class="hdsub"><a href="/#store">Mağaza</a><a href="/siparis-takip/">Sipariş takibi</a><a href="/hesap/">Hesabım</a></div>'
+        . '<div class="hdsub"><a href="/#store">' . ($en ? 'Store' : 'Mağaza') . '</a>'
+        . '<a href="/siparis-takip/">' . ($en ? 'Order tracking' : 'Sipariş takibi') . '</a>'
+        . '<a href="/hesap/">' . ($en ? 'My account' : 'Hesabım') . '</a></div>'
         . '</div></header><main class="wrap main">';
 }
 
@@ -40,7 +68,10 @@ function page_head(string $title, string $desc = '', bool $noindex = false, stri
 function account_button(): string
 {
     $me = function_exists('acc_current_soft') ? acc_current_soft() : null;
-    $label = $me ? 'Hesabım · ' . (string)($me['name'] ?: $me['email']) : 'Giriş yap / üye ol';
+    $en = page_lang() === 'en';
+    $label = $me
+        ? ($en ? 'My account · ' : 'Hesabım · ') . (string)($me['name'] ?: $me['email'])
+        : ($en ? 'Sign in / register' : 'Giriş yap / üye ol');
     $ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         . '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
     return '<a class="yom-user-btn' . ($me ? ' on' : '') . '" href="/hesap/" aria-label="' . e($label) . '" title="' . e($label) . '">' . $ico . '</a>';
@@ -49,7 +80,8 @@ function account_button(): string
 /** Açık / koyu tema düğmesi (site-extras.js tarafından çalıştırılır). */
 function theme_button(): string
 {
-    return '<button type="button" class="yom-theme-btn" aria-label="Tema değiştir" title="Tema değiştir">'
+    $lbl = page_lang() === 'en' ? 'Switch theme' : 'Tema değiştir';
+    return '<button type="button" class="yom-theme-btn" aria-label="' . e($lbl) . '" title="' . e($lbl) . '">'
         . '<svg class="yom-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg>'
         . '<svg class="yom-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>'
         . '</button>';
@@ -57,15 +89,17 @@ function theme_button(): string
 
 function page_foot(): void
 {
-    $c = cfg('company');
+    $c  = cfg('company');
+    $en = page_lang() === 'en';
     $docs = legal_docs();
     $links = '';
     foreach ($docs as $slug => $label) $links .= '<a href="/yasal/?s=' . e($slug) . '">' . e($label) . '</a>';
     echo '</main><footer class="ft"><div class="wrap">'
         . '<div class="ftcols">'
         . '<div><b>' . e($c['brand']) . '</b><p>' . e($c['address']) . '<br>' . e($c['phone']) . ' · ' . e($c['email']) . '<br>' . e($c['hours']) . '</p></div>'
-        . '<div><b>Yasal bilgiler</b><div class="ftlinks">' . $links . '<a href="#" data-cookie-prefs>Çerez tercihleri</a>'
-        . '<a class="ftadmin" href="/admin/" rel="nofollow">Yönetim paneli</a></div></div>'
+        . '<div><b>' . ($en ? 'Legal information' : 'Yasal bilgiler') . '</b><div class="ftlinks">' . $links
+        . '<a href="#" data-cookie-prefs>' . ($en ? 'Cookie preferences' : 'Çerez tercihleri') . '</a>'
+        . '<a class="ftadmin" href="/admin/" rel="nofollow">' . ($en ? 'Admin panel' : 'Yönetim paneli') . '</a></div></div>'
         . '</div>'
         . '<p class="ftc">© ' . date('Y') . ' ' . e(seller_name() ?: $c['brand']) . ' · Tüm hakları saklıdır. Bu site üzerinden yapılan satışlar 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerine tabidir.</p>'
         . webina_credit()

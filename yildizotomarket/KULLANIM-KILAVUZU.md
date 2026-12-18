@@ -186,7 +186,7 @@ değiştirir; geri alınamaz, bu yüzden onay sorar.
   otomatik olarak güncellenir.
 
 > **Kategoriler hazır gelir.** Oto elektrik, akü, aydınlatma, bakım ve
-> aksesuar için 33 kategori ve 197 alt kategori sistemde tanımlıdır
+> aksesuar için 33 kategori ve 201 alt kategori sistemde tanımlıdır
 > (akü, ampul & lamba, sigorta & röle, filtre, klima, lastik & jant,
 > güvenlik ekipmanı, el aletleri, motosiklet ve diğerleri). Ürün
 > eklerken bunları listeden seçersiniz; eksik olanı kendiniz
@@ -370,6 +370,12 @@ olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazı
 > Müşteri ayrıca fiyata ve isme göre sıralayabilir, “Sadece stoktakiler”i
 > seçebilir. Arama kutusuna yazıldığı anda kategori seçimi kendiliğinden
 > “Tümü”ne döner, böylece bütün mağazada arama yapılır.
+
+> **Ürün sayfası Türkçe ve İngilizce açılır.** Müşteri sitenin dilini İngilizce
+> yaptıysa ürün sayfası da İngilizce açılır: ürün adı ve açıklaması için
+> **İngilizce alanlar** kullanılır, boşsa Türkçesi gösterilir. Bu yüzden
+> İngilizce ad ve açıklamayı doldurmanız sayfayı doğrudan iyileştirir. Sayfanın
+> sağ üstündeki **English / Türkçe** bağlantısı dili değiştirir.
 
 > **Ürün sayfası.** Müşteri mağazada bir ürüne tıkladığında o ürünün kendi
 > sayfası açılır (`/urun/?id=...`). Bu sayfada ürünün bütün fotoğrafları,

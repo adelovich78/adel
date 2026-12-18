@@ -17,10 +17,21 @@
   var CONSENT_KEY = 'yom_consent';
   var THEME_KEY = 'yom-theme';
   var path = location.pathname;
-  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme)/.test(path);
+  // PHP'nin kendi başlık ve alt bilgisini ürettiği sayfalar. Ürün sayfası da
+  // buraya dahildir: aksi hâlde vitrin alt bilgisi ikinci kez eklenir.
+  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme|urun)/.test(path);
 
   function lang() {
     try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; }
+  }
+  // PHP sayfaları (ürün sayfası) localStorage'ı okuyamaz; dil tercihi bu yüzden
+  // ayrıca çereze yazılır. Zorunlu bir çerezdir: hiçbir takip yapmaz.
+  var sonDil = null;
+  function dilCerezi() {
+    var d = lang();
+    if (d === sonDil) return;
+    sonDil = d;
+    try { document.cookie = LANG_KEY + '=' + d + ';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
   }
   var T = {
     tr: {
@@ -902,7 +913,7 @@
       if (!p || !p.id) return;
       ev.preventDefault();
       ev.stopPropagation();
-      location.href = '/urun/?id=' + encodeURIComponent(p.id);
+      location.href = '/urun/?id=' + encodeURIComponent(p.id) + (lang() === 'en' ? '&lang=en' : '');
     }, true);
   }
 
@@ -937,6 +948,7 @@
 
   ready(function () {
     injectCss();
+    dilCerezi();                // dil tercihi PHP sayfalarına çerezle aktarılır
     wireExistingThemeBtns();    // PHP sayfalarında tema düğmesi beklemeden çalışır
     wireTopBtn();               // başa dön düğmesi her sayfada çalışır
     // Vitrin React'in yerleşmesini bekle, sonra ekle
@@ -945,6 +957,7 @@
     setInterval(cartBtn, 1500);
     setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
     setInterval(aramaKur, 1500);  // mağaza arama çubuğu silinirse geri gelir
+    setInterval(dilCerezi, 1500); // dil değiştirilirse çerez de güncellenir
     document.addEventListener('click', function (ev) {
       var p = ev.target.closest('[data-cookie-prefs]');
       if (!p) return;

@@ -15,6 +15,7 @@ function urun_css(): string
 .urn-yol a:hover{color:var(--link);text-decoration:underline}
 .urn-yol b{color:var(--fg);font-weight:700}
 .urn-geri{margin-left:auto;white-space:nowrap}
+.urn-dil{font-weight:700}
 .urn-ust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
 .urn-gal{display:flex;gap:12px;align-items:flex-start}
 .urn-kucuk{display:flex;flex-direction:column;gap:10px;flex:none}
@@ -95,7 +96,17 @@ CSS;
  */
 function urun_js(string $id, int $maxQ): string
 {
-    $j = json_encode(['id' => $id, 'max' => $maxQ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $en = page_lang() === 'en';
+    // Sepet mesajları ve dil düğmesinin yazacağı tercih JavaScript'e buradan geçer.
+    $j = json_encode([
+        'id'    => $id,
+        'max'   => $maxQ,
+        'dil'   => $en ? 'en' : 'tr',
+        'ekle'  => $en ? 'Added to cart ({n}). ' : 'Sepete eklendi ({n} adet). ',
+        'tamam' => $en ? 'Complete your order' : 'Siparişi tamamla',
+        'devam' => $en ? 'Continue shopping' : 'Alışverişe devam et',
+        'limit' => $en ? 'You can buy at most {m} of this product.' : 'Bu üründen en fazla {m} adet alabilirsiniz.',
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     return <<<JS
 (function(){
   var U = $j;
@@ -123,6 +134,18 @@ function urun_js(string $id, int $maxQ): string
     });
   });
 
+  // Adreste ?lang= varsa vitrin de aynı dile geçsin: tercih burada yazılır.
+  try {
+    if (/[?&]lang=/.test(location.search)) localStorage.setItem('yildiz-lang', U.dil);
+    document.cookie = 'yildiz-lang=' + U.dil + ';path=/;max-age=31536000;samesite=lax';
+  } catch (e) {}
+  var dilBtn = document.querySelector('.urn-dil');
+  if (dilBtn) {
+    dilBtn.addEventListener('click', function(){
+      try { localStorage.setItem('yildiz-lang', dilBtn.getAttribute('data-dil')); } catch (e) {}
+    });
+  }
+
   if (!q) return;
 
   function sinirla(){
@@ -148,8 +171,9 @@ function urun_js(string $id, int $maxQ): string
     var yeni = Math.min(U.max, simdi + n);
     sepet[U.id] = yeni;
     try { localStorage.setItem('yildiz-cart', JSON.stringify(sepet)); } catch (e) {}
-    mesaj.innerHTML = 'Sepete eklendi (' + yeni + ' adet). <a href="/siparis/">Siparişi tamamla</a> &nbsp;·&nbsp; <a href="/#store">Alışverişe devam et</a>';
-    if (yeni === simdi && n > 0) mesaj.textContent = 'Bu üründen en fazla ' + U.max + ' adet alabilirsiniz.';
+    mesaj.innerHTML = U.ekle.replace('{n}', yeni)
+      + '<a href="/siparis/">' + U.tamam + '</a> &nbsp;·&nbsp; <a href="/#store">' + U.devam + '</a>';
+    if (yeni === simdi && n > 0) mesaj.textContent = U.limit.replace('{m}', U.max);
   });
 })();
 JS;
@@ -158,6 +182,23 @@ JS;
 // Adres iki biçimde gelebilir: /urun/?id=xxx (her sunucuda çalışır) ve
 // .htaccess kuralıyla /urun/xxx. Kanonik adres olarak ilkini kullanıyoruz,
 // böylece mod_rewrite kapalı olsa bile ürün sayfaları açılır.
+// Sayfa dili: vitrindeki TR/EN seçimi ?lang= veya yildiz-lang çerezinden gelir.
+page_lang(site_lang());
+$EN = page_lang() === 'en';
+
+/** Sayfa metinleri. Türkçe her zaman temel dildir, İngilizce ikinci dildir. */
+function ut(string $tr, string $en): string
+{
+    return page_lang() === 'en' ? $en : $tr;
+}
+/** İki dilli bir alandan o anki dildeki değeri verir; boşsa diğerine düşer. */
+function uf(array $v): string
+{
+    $en = page_lang() === 'en';
+    $a = trim((string)($v[$en ? 'en' : 'tr'] ?? ''));
+    return $a !== '' ? $a : trim((string)($v[$en ? 'tr' : 'en'] ?? ''));
+}
+
 $id = trim((string)($_GET['id'] ?? ''));
 if ($id === '') {
     $pi = trim((string)($_SERVER['PATH_INFO'] ?? ''), '/');
@@ -167,10 +208,12 @@ $p  = $id !== '' ? product_get($id) : null;
 
 if (!$p || !$p['active']) {
     http_response_code(404);
-    page_head('Ürün bulunamadı', '', true);
-    echo '<div class="card" style="max-width:560px"><h1>Ürün bulunamadı</h1>'
-        . '<p class="muted">Aradığınız ürün kaldırılmış veya adresi değişmiş olabilir.</p>'
-        . '<p><a class="btn amber" href="/#store">Mağazaya dön</a></p></div>';
+    $b = ut('Ürün bulunamadı', 'Product not found');
+    page_head($b, '', true);
+    echo '<div class="card" style="max-width:560px"><h1>' . e($b) . '</h1>'
+        . '<p class="muted">' . e(ut('Aradığınız ürün kaldırılmış veya adresi değişmiş olabilir.',
+            'The product you are looking for may have been removed or its address may have changed.')) . '</p>'
+        . '<p><a class="btn amber" href="/#store">' . e(ut('Mağazaya dön', 'Back to the store')) . '</a></p></div>';
     page_foot();
     exit;
 }
@@ -181,8 +224,14 @@ $maxQ  = max_qty($p);
 $sv    = cfg('shipping');
 $card  = cfg('card');
 $store = cfg('store');
-$ad    = trim($p['name']['tr']) !== '' ? $p['name']['tr'] : $p['name']['en'];
-$desc  = trim($p['desc']['tr']) !== '' ? $p['desc']['tr'] : $p['desc']['en'];
+$ad    = uf($p['name']);
+$desc  = uf($p['desc']);
+$kat   = uf($p['cat']);
+$alt   = uf($p['sub']);
+// Adresin diğer dildeki hâli: sayfadaki TR/EN düğmesi ve hreflang için.
+$adres = static function (string $pid, string $dil): string {
+    return '/urun/?id=' . rawurlencode($pid) . ($dil === 'en' ? '&lang=en' : '');
+};
 
 // Galeri: ana fotoğraf her zaman ilk sırada, sonra ek fotoğraflar.
 $fotolar = array_values(array_unique(array_filter(array_merge([$p['img']], $p['gallery']))));
@@ -196,14 +245,19 @@ if (!empty($card['enabled']) && (int)$card['max_installment'] > 1 && $pr['final'
 
 $ozet = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($desc)) ?? ''), 0, 155);
 page_head($ad, $ozet !== '' ? $ozet : ($ad . ' — ' . (string)cfg('company.brand')), false, urun_css(),
-    site_url('/urun/?id=' . rawurlencode($p['id'])));
+    site_url($adres($p['id'], $EN ? 'en' : 'tr')));
 
 // ---------- Yol çizgisi (breadcrumb) ----------
-echo '<nav class="urn-yol" aria-label="Sayfa yolu"><a href="/">Anasayfa</a>';
-if ($p['cat']['tr'] !== '') echo '<span>/</span><a href="/#store">' . e($p['cat']['tr']) . '</a>';
-if ($p['sub']['tr'] !== '') echo '<span>/</span><span>' . e($p['sub']['tr']) . '</span>';
+echo '<nav class="urn-yol" aria-label="' . e(ut('Sayfa yolu', 'Breadcrumb')) . '">'
+    . '<a href="/">' . e(ut('Anasayfa', 'Home')) . '</a>';
+if ($kat !== '') echo '<span>/</span><a href="/#store">' . e($kat) . '</a>';
+if ($alt !== '') echo '<span>/</span><span>' . e($alt) . '</span>';
 echo '<span>/</span><b>' . e($ad) . '</b>'
-    . '<a class="urn-geri" href="/#store">&lt; Mağazaya dön</a></nav>';
+    . '<span class="urn-geri"><a class="urn-dil" href="/urun/?id=' . e(rawurlencode($p['id']))
+    . '&amp;lang=' . ($EN ? 'tr' : 'en') . '" '
+    . 'data-dil="' . ($EN ? 'tr' : 'en') . '" hreflang="' . ($EN ? 'tr' : 'en') . '">'
+    . ($EN ? 'Türkçe' : 'English') . '</a>'
+    . ' &nbsp;·&nbsp; <a href="/#store">&lt; ' . e(ut('Mağazaya dön', 'Back to the store')) . '</a></span></nav>';
 
 // ---------- Üst blok: galeri + bilgiler ----------
 echo '<div class="urn-ust">';
@@ -214,52 +268,64 @@ if (count($fotolar) > 1) {
     echo '<div class="urn-kucuk">';
     foreach ($fotolar as $i => $f) {
         echo '<button type="button" class="urn-k' . ($i === 0 ? ' on' : '') . '" data-foto="' . e($f) . '" '
-            . 'aria-label="' . e($ad) . ' — fotoğraf ' . ($i + 1) . '">'
+            . 'aria-label="' . e($ad) . ' — ' . e(ut('fotoğraf', 'photo')) . ' ' . ($i + 1) . '">'
             . '<img src="' . e($f) . '" alt="" loading="lazy" decoding="async"></button>';
     }
     echo '</div>';
 }
 echo '<div class="urn-buyuk"><img id="urn-foto" src="' . e($fotolar[0]) . '" alt="' . e($ad) . '" width="900" height="900">';
-if ($pr['on_sale']) echo '<span class="urn-rozet">%' . (int)$pr['pct'] . ' indirim</span>';
-if ($st === STOCK_OUT) echo '<span class="urn-rozet yok">Stokta yok</span>';
+if ($pr['on_sale']) echo '<span class="urn-rozet">' . ($EN ? (int)$pr['pct'] . '% off' : '%' . (int)$pr['pct'] . ' indirim') . '</span>';
+if ($st === STOCK_OUT) echo '<span class="urn-rozet yok">' . e(ut('Stokta yok', 'Out of stock')) . '</span>';
 echo '</div></div>';
 
 // Bilgiler
 echo '<div class="urn-bilgi"><h1>' . e($ad) . '</h1><p class="urn-kod">';
 $kod = [];
-if ($p['brand'] !== '') $kod[] = 'Marka: <b>' . e($p['brand']) . '</b>';
-if ($p['sku'] !== '')   $kod[] = 'Stok kodu: <b>' . e($p['sku']) . '</b>';
+if ($p['brand'] !== '') $kod[] = e(ut('Marka', 'Brand')) . ': <b>' . e($p['brand']) . '</b>';
+if ($p['sku'] !== '')   $kod[] = e(ut('Stok kodu', 'Item code')) . ': <b>' . e($p['sku']) . '</b>';
 if ($p['size'] !== '')  $kod[] = e($p['size']);
 echo implode(' &nbsp;·&nbsp; ', $kod) . '</p>';
 
 echo '<p class="urn-fiyat">';
 if ($pr['on_sale']) echo '<s>₺' . money($pr['base']) . '</s> ';
 echo '<b>₺' . money($pr['final']) . '</b></p>';
-if ($pr['on_sale']) echo '<p class="urn-kazanc">Bu üründe ₺' . money($pr['save']) . ' kazanıyorsunuz.</p>';
-if ($taksit) echo '<p class="urn-taksit">₺' . money(round($pr['final'] / $taksit, 2)) . '’den başlayan taksitlerle (' . $taksit . ' taksite kadar)</p>';
+if ($pr['on_sale']) {
+    echo '<p class="urn-kazanc">' . ($EN
+        ? 'You save ₺' . money($pr['save']) . ' on this product.'
+        : 'Bu üründe ₺' . money($pr['save']) . ' kazanıyorsunuz.') . '</p>';
+}
+if ($taksit) {
+    $ay = money(round($pr['final'] / $taksit, 2));
+    echo '<p class="urn-taksit">' . ($EN
+        ? 'Instalments from ₺' . $ay . ' per month (up to ' . $taksit . ' instalments)'
+        : '₺' . $ay . '’den başlayan taksitlerle (' . $taksit . ' taksite kadar)') . '</p>';
+}
 
 // Stok durumu
-if ($st === STOCK_OUT) echo '<p class="urn-stok yok">Şu anda stokta yok</p>';
-elseif ($st === STOCK_LOW) echo '<p class="urn-stok az">Son ' . (int)$p['stock'] . ' adet</p>';
-else echo '<p class="urn-stok var">Stokta var</p>';
+if ($st === STOCK_OUT) echo '<p class="urn-stok yok">' . e(ut('Şu anda stokta yok', 'Currently out of stock')) . '</p>';
+elseif ($st === STOCK_LOW) echo '<p class="urn-stok az">' . ($EN
+    ? 'Only ' . (int)$p['stock'] . ' left'
+    : 'Son ' . (int)$p['stock'] . ' adet') . '</p>';
+else echo '<p class="urn-stok var">' . e(ut('Stokta var', 'In stock')) . '</p>';
 
 // Adet + sepete ekle
 if ($st !== STOCK_OUT) {
     echo '<div class="urn-al">'
-        . '<div class="urn-adet"><button type="button" id="urn-eksi" aria-label="Adedi azalt">−</button>'
-        . '<input id="urn-qty" type="number" inputmode="numeric" value="1" min="1" max="' . $maxQ . '" aria-label="Adet">'
-        . '<button type="button" id="urn-arti" aria-label="Adedi artır">+</button></div>'
-        . '<button type="button" class="urn-ekle" id="urn-ekle">Sepete Ekle</button>'
+        . '<div class="urn-adet"><button type="button" id="urn-eksi" aria-label="' . e(ut('Adedi azalt', 'Decrease quantity')) . '">−</button>'
+        . '<input id="urn-qty" type="number" inputmode="numeric" value="1" min="1" max="' . $maxQ . '" aria-label="' . e(ut('Adet', 'Quantity')) . '">'
+        . '<button type="button" id="urn-arti" aria-label="' . e(ut('Adedi artır', 'Increase quantity')) . '">+</button></div>'
+        . '<button type="button" class="urn-ekle" id="urn-ekle">' . e(ut('Sepete Ekle', 'Add to cart')) . '</button>'
         . '</div><p class="urn-mesaj" id="urn-mesaj" role="status"></p>';
 } else {
-    echo '<p><a class="btn ghost" href="/#store">Benzer ürünlere bak</a></p>';
+    echo '<p><a class="btn ghost" href="/#store">' . e(ut('Benzer ürünlere bak', 'See similar products')) . '</a></p>';
 }
 
 // Güven şeridi
 $kargoYazi = (float)$sv['free_over'] > 0
-    ? 'Kargo bedava: ₺' . money((float)$sv['free_over']) . ' üzeri'
-    : 'Hızlı ve güvenli teslimat';
-$teslimat = trim((string)$sv['eta']) !== '' ? (string)$sv['eta'] : 'Kargo ile gönderim';
+    ? ($EN ? 'Free shipping over ₺' . money((float)$sv['free_over'])
+           : 'Kargo bedava: ₺' . money((float)$sv['free_over']) . ' üzeri')
+    : ut('Hızlı ve güvenli teslimat', 'Fast and safe delivery');
+$teslimat = trim((string)$sv['eta']) !== '' ? (string)$sv['eta'] : ut('Kargo ile gönderim', 'Shipped by courier');
 $ik = static function (string $d): string {
     return '<svg class="urn-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
         . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
@@ -273,19 +339,29 @@ $ikIade   = '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>';
 
 echo '<ul class="urn-guven">'
     . '<li>' . $ik($ikKargo) . '<span>' . e($kargoYazi) . '<i>' . e($teslimat) . '</i></span></li>'
-    . '<li>' . $ik($ikEtiket) . '<span>%100 orijinal ürün<i>Faturalı satış</i></span></li>'
-    . '<li>' . $ik($ikKart) . '<span>' . ($taksit ? 'Kredi kartına ' . $taksit . ' taksit' : 'Güvenli ödeme') . '<i>' . ($taksit ? '3D Secure ile' : 'Havale, kapıda veya kart') . '</i></span></li>'
-    . '<li>' . $ik($ikIade) . '<span>' . ($p['no_return'] ? 'Bu üründe cayma hakkı yok' : '14 gün içinde iade') . '<i>' . ($p['no_return'] ? 'Yönetmelik madde 15' : 'Mesafeli Sözleşmeler Yönetmeliği') . '</i></span></li>'
+    . '<li>' . $ik($ikEtiket) . '<span>' . e(ut('%100 orijinal ürün', '100% genuine product'))
+        . '<i>' . e(ut('Faturalı satış', 'Sold with invoice')) . '</i></span></li>'
+    . '<li>' . $ik($ikKart) . '<span>'
+        . ($taksit ? ($EN ? $taksit . ' instalments by card' : 'Kredi kartına ' . $taksit . ' taksit')
+                   : ut('Güvenli ödeme', 'Secure payment'))
+        . '<i>' . ($taksit ? ut('3D Secure ile', 'with 3D Secure') : ut('Havale, kapıda veya kart', 'Transfer, cash on delivery or card'))
+        . '</i></span></li>'
+    . '<li>' . $ik($ikIade) . '<span>'
+        . ($p['no_return'] ? ut('Bu üründe cayma hakkı yok', 'No right of withdrawal for this product')
+                           : ut('14 gün içinde iade', 'Returns within 14 days'))
+        . '<i>' . ($p['no_return'] ? ut('Yönetmelik madde 15', 'Regulation, article 15')
+                                   : ut('Mesafeli Sözleşmeler Yönetmeliği', 'Distance Contracts Regulation'))
+        . '</i></span></li>'
     . '</ul>';
 
 echo '</div></div>';   // .urn-bilgi / .urn-ust
 
 // ---------- Sekmeler ----------
 $sekmeler = [
-    'ozellik' => 'Ürün Özellikleri',
-    'odeme'   => 'Ödeme Seçenekleri',
-    'teslim'  => 'Teslimat ve İade',
-    'benzer'  => 'Benzer Ürünler',
+    'ozellik' => ut('Ürün Özellikleri', 'Product Details'),
+    'odeme'   => ut('Ödeme Seçenekleri', 'Payment Options'),
+    'teslim'  => ut('Teslimat ve İade', 'Delivery and Returns'),
+    'benzer'  => ut('Benzer Ürünler', 'Similar Products'),
 ];
 echo '<div class="urn-sek"><div class="urn-sekbas" role="tablist">';
 $ilk = true;
@@ -303,15 +379,16 @@ if (trim($desc) !== '') {
         echo '<p>' . nl2br(e(trim($par))) . '</p>';
     }
 } else {
-    echo '<p class="muted">Bu ürün için henüz açıklama girilmemiş. Bilgi için bize ulaşabilirsiniz: '
+    echo '<p class="muted">' . e(ut('Bu ürün için henüz açıklama girilmemiş. Bilgi için bize ulaşabilirsiniz: ',
+        'No description has been added for this product yet. Call us for details: '))
         . e((string)cfg('company.phone')) . '</p>';
 }
 $tablo = [];
-if ($p['brand'] !== '')   $tablo['Marka'] = $p['brand'];
-if ($p['size'] !== '')    $tablo['Hacim / ağırlık'] = $p['size'];
-if ($p['sku'] !== '')     $tablo['Stok kodu'] = $p['sku'];
-if ($p['barcode'] !== '') $tablo['Barkod'] = $p['barcode'];
-if ($p['cat']['tr'] !== '') $tablo['Kategori'] = $p['cat']['tr'] . ($p['sub']['tr'] !== '' ? ' / ' . $p['sub']['tr'] : '');
+if ($p['brand'] !== '')   $tablo[ut('Marka', 'Brand')] = $p['brand'];
+if ($p['size'] !== '')    $tablo[ut('Hacim / ağırlık', 'Volume / weight')] = $p['size'];
+if ($p['sku'] !== '')     $tablo[ut('Stok kodu', 'Item code')] = $p['sku'];
+if ($p['barcode'] !== '') $tablo[ut('Barkod', 'Barcode')] = $p['barcode'];
+if ($kat !== '')          $tablo[ut('Kategori', 'Category')] = $kat . ($alt !== '' ? ' / ' . $alt : '');
 if ($tablo) {
     echo '<table class="urn-tablo"><tbody>';
     foreach ($tablo as $k => $v) echo '<tr><th>' . e($k) . '</th><td>' . e($v) . '</td></tr>';
@@ -322,32 +399,48 @@ echo '</section>';
 // Ödeme
 echo '<section class="urn-si" id="sek-odeme" role="tabpanel"><ul class="urn-liste">';
 if (!empty($card['enabled'])) {
-    echo '<li><b>Kredi / banka kartı</b> — ödeme, bankanın 3D Secure sayfasında yapılır. '
-        . 'Kart bilgileriniz sitemizde saklanmaz.' . ($taksit ? ' ' . $taksit . ' taksite kadar seçenek sunulur.' : '') . '</li>';
+    echo '<li><b>' . e(ut('Kredi / banka kartı', 'Credit / debit card')) . '</b> — '
+        . e(ut('ödeme, bankanın 3D Secure sayfasında yapılır. Kart bilgileriniz sitemizde saklanmaz.',
+            'payment is made on the bank’s 3D Secure page. Your card details are never stored on our site.'))
+        . ($taksit ? ' ' . e($EN ? 'Up to ' . $taksit . ' instalments are available.' : $taksit . ' taksite kadar seçenek sunulur.') : '') . '</li>';
 }
 if (!empty(cfg('payment.transfer'))) {
-    echo '<li><b>Havale / EFT</b> — sipariş sonrası IBAN bilgisi gösterilir ve e-posta ile gönderilir.</li>';
+    echo '<li><b>' . e(ut('Havale / EFT', 'Bank transfer')) . '</b> — '
+        . e(ut('sipariş sonrası IBAN bilgisi gösterilir ve e-posta ile gönderilir.',
+            'the IBAN is shown after your order and also sent by e-mail.')) . '</li>';
 }
 if (!empty(cfg('payment.cod'))) {
     $f = (float)cfg('payment.cod_fee');
-    echo '<li><b>Kapıda ödeme</b> — teslimatta nakit veya kart.' . ($f > 0 ? ' Kapıda ödeme ücreti ₺' . money($f) . '.' : '') . '</li>';
+    echo '<li><b>' . e(ut('Kapıda ödeme', 'Cash on delivery')) . '</b> — '
+        . e(ut('teslimatta nakit veya kart.', 'cash or card on delivery.'))
+        . ($f > 0 ? ' ' . ($EN ? 'Cash-on-delivery fee ₺' . money($f) . '.' : 'Kapıda ödeme ücreti ₺' . money($f) . '.') : '') . '</li>';
 }
 if (!empty(cfg('payment.store'))) {
-    echo '<li><b>Mağazada ödeme</b> — siparişi verip Kepez’deki dükkânımızdan teslim alabilirsiniz.</li>';
+    echo '<li><b>' . e(ut('Mağazada ödeme', 'Pay in store')) . '</b> — '
+        . e(ut('siparişi verip Kepez’deki dükkânımızdan teslim alabilirsiniz.',
+            'order online and collect from our shop in Kepez.')) . '</li>';
 }
 echo '</ul></section>';
 
 // Teslimat ve iade
 echo '<section class="urn-si" id="sek-teslim" role="tabpanel"><ul class="urn-liste">';
-echo '<li><b>Kargo</b> — ' . e(trim((string)$sv['carrier']) !== '' ? (string)$sv['carrier'] : 'Yurtiçi Kargo')
+echo '<li><b>' . e(ut('Kargo', 'Shipping')) . '</b> — '
+    . e(trim((string)$sv['carrier']) !== '' ? (string)$sv['carrier'] : 'Yurtiçi Kargo')
     . ($teslimat !== '' ? ' · ' . e($teslimat) : '') . '.</li>';
-if ((float)$sv['free_over'] > 0) echo '<li><b>Ücretsiz kargo</b> — ₺' . money((float)$sv['free_over']) . ' ve üzeri siparişlerde.</li>';
-elseif ((float)$sv['fee'] > 0)   echo '<li><b>Kargo ücreti</b> — ₺' . money((float)$sv['fee']) . '.</li>';
-echo '<li><b>Mağazadan teslim</b> — ' . e((string)cfg('company.address')) . '</li>';
-echo '<li><b>İade</b> — ' . ($p['no_return']
-        ? 'Bu ürün, niteliği gereği cayma hakkı kapsamı dışındadır (Mesafeli Sözleşmeler Yönetmeliği m.15).'
-        : 'Teslimden itibaren 14 gün içinde, kullanılmamış ve ambalajı bozulmamış ürünlerde cayma hakkınız vardır.')
-    . ' <a href="/yasal/?s=iade">İade koşulları</a></li>';
+if ((float)$sv['free_over'] > 0) {
+    echo '<li><b>' . e(ut('Ücretsiz kargo', 'Free shipping')) . '</b> — ' . ($EN
+        ? 'on orders of ₺' . money((float)$sv['free_over']) . ' and over.'
+        : '₺' . money((float)$sv['free_over']) . ' ve üzeri siparişlerde.') . '</li>';
+} elseif ((float)$sv['fee'] > 0) {
+    echo '<li><b>' . e(ut('Kargo ücreti', 'Shipping fee')) . '</b> — ₺' . money((float)$sv['fee']) . '.</li>';
+}
+echo '<li><b>' . e(ut('Mağazadan teslim', 'Collect in store')) . '</b> — ' . e((string)cfg('company.address')) . '</li>';
+echo '<li><b>' . e(ut('İade', 'Returns')) . '</b> — ' . e($p['no_return']
+        ? ut('Bu ürün, niteliği gereği cayma hakkı kapsamı dışındadır (Mesafeli Sözleşmeler Yönetmeliği m.15).',
+             'By its nature this product is outside the right of withdrawal (Distance Contracts Regulation, art. 15).')
+        : ut('Teslimden itibaren 14 gün içinde, kullanılmamış ve ambalajı bozulmamış ürünlerde cayma hakkınız vardır.',
+             'You may withdraw within 14 days of delivery, for unused products in undamaged packaging.'))
+    . ' <a href="/yasal/?s=iade">' . e(ut('İade koşulları', 'Return conditions')) . '</a></li>';
 echo '</ul></section>';
 
 // Benzer ürünler
@@ -355,7 +448,7 @@ echo '<section class="urn-si" id="sek-benzer" role="tabpanel">';
 $benzer = [];
 foreach (load_products() as $o) {
     if ($o['id'] === $p['id'] || !$o['active']) continue;
-    if ($o['cat']['tr'] !== $p['cat']['tr']) continue;
+    if (trim((string)$o['cat']['tr']) !== trim((string)$p['cat']['tr'])) continue;
     if (stock_state($o) === STOCK_OUT && !empty($store['hide_out_of_stock'])) continue;
     $benzer[] = $o;
     if (count($benzer) >= 8) break;
@@ -364,14 +457,15 @@ if ($benzer) {
     echo '<div class="urn-benzer">';
     foreach ($benzer as $o) {
         $op = pricing($o);
-        echo '<a class="urn-bk" href="/urun/?id=' . e(rawurlencode($o['id'])) . '">'
+        echo '<a class="urn-bk" href="' . e($adres($o['id'], $EN ? 'en' : 'tr')) . '">'
             . '<span class="urn-bkf"><img src="' . e($o['img']) . '" alt="" loading="lazy" decoding="async"></span>'
-            . '<span class="urn-bka">' . e($o['name']['tr'] ?: $o['name']['en']) . '</span>'
+            . '<span class="urn-bka">' . e(uf($o['name'])) . '</span>'
             . '<span class="urn-bkp">₺' . money($op['final']) . '</span></a>';
     }
     echo '</div>';
 } else {
-    echo '<p class="muted">Bu kategoride başka ürün yok. <a href="/#store">Tüm ürünlere bakın</a>.</p>';
+    echo '<p class="muted">' . e(ut('Bu kategoride başka ürün yok. ', 'There is no other product in this category. '))
+        . '<a href="/#store">' . e(ut('Tüm ürünlere bakın', 'See all products')) . '</a>.</p>';
 }
 echo '</section></div>';
 
@@ -387,7 +481,7 @@ $ld = [
         'price' => number_format($pr['final'], 2, '.', ''),
         'priceCurrency' => 'TRY',
         'availability' => $st === STOCK_OUT ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-        'url' => site_url('/urun/?id=' . rawurlencode($p['id'])),
+        'url' => site_url($adres($p['id'], $EN ? 'en' : 'tr')),
     ],
 ];
 if (trim($desc) !== '') $ld['description'] = mb_substr(trim($desc), 0, 600);

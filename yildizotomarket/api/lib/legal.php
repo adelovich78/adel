@@ -389,7 +389,7 @@ function legal_html(string $slug, ?array $o = null): array
             . '<h3>Kullandığımız çerez ve depolama türleri</h3>'
             . '<table class="ltable"><thead><tr><th>Ad</th><th>Tür</th><th>Amaç</th><th>Süre</th></tr></thead><tbody>'
             . '<tr><td>yildiz-cart</td><td>Zorunlu (localStorage)</td><td>Sepetinizdeki ürünleri saklar</td><td>Siz silene kadar</td></tr>'
-            . '<tr><td>yildiz-lang</td><td>İşlevsel (localStorage)</td><td>Dil tercihinizi (TR/EN) hatırlar</td><td>Siz silene kadar</td></tr>'
+            . '<tr><td>yildiz-lang</td><td>İşlevsel (localStorage + çerez)</td><td>Dil tercihinizi (TR/EN) hatırlar; ürün sayfasının doğru dilde açılması için aynı tercih çerez olarak da saklanır</td><td>12 ay</td></tr>'
             . '<tr><td>yom_consent</td><td>Zorunlu</td><td>Çerez tercihlerinizi saklar</td><td>12 ay</td></tr>'
             . '<tr><td>yom-theme</td><td>İşlevsel (localStorage)</td><td>Açık / koyu tema tercihinizi hatırlar</td><td>Siz silene kadar</td></tr>'
             . '<tr><td>yom_shop</td><td>Zorunlu (oturum)</td><td>Sipariş adımları ve üyelik girişi; yalnızca sipariş verirken veya üye girişi yaptığınızda oluşturulur</td><td>Tarayıcı kapanana kadar</td></tr>'
