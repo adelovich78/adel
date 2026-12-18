@@ -89,7 +89,9 @@ function upload_limit_mb(int $panelMb): int
 }
 
 /**
- * Fotoğrafı göndermeden önce tarayıcıda küçültüp WEBP'e çevirir.
+ * Seçilen her fotoğrafı, gönderilmeden önce tarayıcıda küçültüp WEBP'e çevirir.
+ * Kullanıcının hiçbir şey yapması gerekmez: fotoğrafı seçer, dönüştürme kendi
+ * kendine olur. Sonuç orijinalden küçük değilse dosya olduğu gibi gönderilir.
  * Telefonla çekilen fotoğraflar 5–10 MB olabiliyor ve sunucunun yükleme
  * sınırına takılıyor; burada en uzun kenar 1600 piksele indirilip WEBP'e
  * çevrilerek dosya birkaç yüz KB'a düşüyor. WEBP'i kodlayamayan eski bir
@@ -98,12 +100,12 @@ function upload_limit_mb(int $panelMb): int
 function upload_shrink_script(): string
 {
     return '<script>(function(){'
-        . 'var ENBOY=1600,ESIK=600*1024,bekleyen=0;'
+        . 'var ENBOY=1600,bekleyen=0;'
         . 'function kilit(){var b=document.querySelector(".sticky-actions button.amber")'
         . '||document.querySelector("form button[type=submit]");if(!b)return;'
         . 'b.disabled=bekleyen>0;b.style.opacity=bekleyen>0?.6:\'\';}'
         . 'function kucult(f,cb){'
-        . 'if(!window.HTMLCanvasElement||!/^image\\/(jpeg|png|webp)$/.test(f.type)||f.size<=ESIK)return cb(f);'
+        . 'if(!window.HTMLCanvasElement||!/^image\\/(jpeg|png|webp)$/.test(f.type))return cb(f);'
         . 'var url=URL.createObjectURL(f),im=new Image();'
         . 'im.onerror=function(){URL.revokeObjectURL(url);cb(f);};'
         . 'im.onload=function(){'
@@ -122,16 +124,18 @@ function upload_shrink_script(): string
         . 'c.toBlob(function(j){bitir(j,"image/jpeg",".jpg");},"image/jpeg",0.85);'
         . '},"image/webp",0.86);};'
         . 'im.src=url;}'
+        . 'function imza(inp){var o="",l=inp.files||[];'
+        . 'for(var i=0;i<l.length;i++)o+=l[i].name+":"+l[i].size+";";return o;}'
         . 'function bagla(inp){'
         . 'if(!inp||!window.DataTransfer||!window.File)return;'
         . 'inp.addEventListener("change",function(){'
-        . 'if(inp.dataset.hazir==="1"){inp.dataset.hazir="";return;}'
+        . 'if(inp.dataset.imza&&inp.dataset.imza===imza(inp))return;'
         . 'var liste=Array.prototype.slice.call(inp.files||[]);if(!liste.length)return;'
         . 'bekleyen++;kilit();'
         . 'var sonuc=[],kalan=liste.length;'
         . 'liste.forEach(function(f,i){kucult(f,function(y){sonuc[i]=y;if(--kalan===0){'
         . 'try{var dt=new DataTransfer();sonuc.forEach(function(z){dt.items.add(z);});'
-        . 'inp.dataset.hazir="1";inp.files=dt.files;}catch(e){}'
+        . 'inp.files=dt.files;inp.dataset.imza=imza(inp);}catch(e){}'
         . 'bekleyen--;kilit();'
         . 'var pv=document.getElementById("pv");'
         . 'if(pv&&inp.id==="photo"&&inp.files[0])pv.src=URL.createObjectURL(inp.files[0]);'

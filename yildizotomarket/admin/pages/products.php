@@ -391,8 +391,8 @@ function render_product(array $CFG): void
         . '<div><label for="photo">Ana fotoğraf ' . ($isNew ? '*' : '(değiştirmek için seçin)') . '</label>'
         . '<input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" ' . ($isNew ? 'required' : '') . '>'
         . '<div class="hint">JPG, PNG veya WEBP — en fazla ' . upload_limit_mb((int)$CFG['max_upload_mb']) . ' MB. '
-        . 'Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir. Büyük fotoğraflar gönderilmeden önce '
-        . 'tarayıcınızda otomatik küçültülür; sistem ayrıca WEBP’e çevirir.</div>'
+        . 'Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir. Seçtiğiniz her fotoğraf, '
+        . 'gönderilmeden önce tarayıcınızda otomatik küçültülüp WEBP’e çevrilir; sizin bir şey yapmanız gerekmez.</div>'
         . '<label style="margin-top:14px" for="gallery">Ek fotoğraflar (en fazla 5)</label>'
         . '<input id="gallery" type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>'
         . '<div class="hint">Ek fotoğraflar ürün sayfasında ana fotoğrafın yanında küçük resim olarak görünür; müşteri tıklayınca büyür.</div>';

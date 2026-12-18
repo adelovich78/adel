@@ -120,8 +120,10 @@ fotoğraf** ekleyebilirsiniz.
 
 **Fotoğraf yüklenmiyorsa.** “Fotoğraf sunucunun izin verdiği boyutu aşıyor”
 uyarısını görürseniz dosya, barındırma hesabınızın yükleme sınırından büyüktür.
-Sistem artık büyük fotoğrafları **göndermeden önce tarayıcınızda küçültüp
-WEBP’e çeviriyor**, bu yüzden normalde bu uyarıyı görmezsiniz. Yine de olursa
+Sistem artık **seçtiğiniz her fotoğrafı**, siz hiçbir şey yapmadan,
+göndermeden önce tarayıcınızda küçültüp **WEBP’e çeviriyor**; bu yüzden normalde
+bu uyarıyı hiç görmezsiniz. Fotoğrafı seçtikten sonra **Kaydet** düğmesi bir iki
+saniye soluk kalır: dönüştürme biter bitmez yeniden etkinleşir. Yine de olursa
 fotoğrafı **Fotoğraf dönüştürücü** sayfasından geçirin (bkz. bölüm 14) veya
 cPanel → **MultiPHP INI Editor**’dan `upload_max_filesize` ve `post_max_size`
 değerlerini 16 MB yapın.
