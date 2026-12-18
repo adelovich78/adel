@@ -219,6 +219,8 @@ function product_public(array $p): array
     return [
         'id'    => $p['id'],
         'img'   => $p['img'],
+        // Ek fotoğraflar: ürün sayfasındaki küçük resimler buradan gelir.
+        'gallery' => $p['gallery'],
         'price' => $pr['final'],
         'size'  => $sizeLine,
         'cat'   => $p['cat'],

@@ -879,9 +879,36 @@
     }
   }
 
+  // ---------- Ürün kartından ürün sayfasına ----------
+  // Vitrin, karta tıklayınca küçük bir pencere açıyor. Müşteri ürünün
+  // kendi sayfasını görsün diye (fotoğraf galerisi, adet, sekmeler)
+  // tıklamayı yakalayıp /urun/<id> adresine gönderiyoruz. Ürün verisi
+  // henüz yüklenmediyse hiçbir şey yapmayız; vitrinin penceresi açılır.
+  function urunSayfasi() {
+    if (onShopPage || urunSayfasi.kurulu) return;
+    urunSayfasi.kurulu = true;
+    document.addEventListener('click', function (ev) {
+      var sec = document.getElementById('store');
+      if (!sec || !araUrun) return;
+      var hedef = ev.target;
+      if (!hedef || !hedef.closest) return;
+      var btn = hedef.closest('button');
+      if (!btn || !sec.contains(btn)) return;
+      // "Sepete ekle" düğmesi kendi işini yapmaya devam etsin
+      if (/sepete ekle|add to cart/i.test(btn.textContent || '')) return;
+      var art = btn.closest('article');
+      if (!art) return;
+      var p = araKartUrun(art);
+      if (!p || !p.id) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      location.href = '/urun/?id=' + encodeURIComponent(p.id);
+    }, true);
+  }
+
   function aramaKur() {
     if (onShopPage || !document.getElementById('store')) return;
-    araVeri(araCubugu);
+    araVeri(function () { araCubugu(); urunSayfasi(); });
   }
 
   function mount() {

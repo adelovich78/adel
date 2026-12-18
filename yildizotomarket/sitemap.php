@@ -29,6 +29,13 @@ foreach (array_keys(legal_docs()) as $slug) {
     $urls[] = ['/yasal/?s=' . $slug, $legalTs, 'yearly', '0.3'];
 }
 
+// Ürün sayfaları: her ürünün kendi adresi haritaya girer.
+$urunTs = is_file(PRODUCTS_FILE) ? (int)filemtime(PRODUCTS_FILE) : 0;
+foreach (load_products() as $p) {
+    if (!$p['active']) continue;
+    $urls[] = ['/urun/?id=' . rawurlencode($p['id']), $urunTs, 'weekly', '0.8'];
+}
+
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 foreach ($urls as [$path, $ts, $freq, $prio]) {

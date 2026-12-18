@@ -380,6 +380,10 @@ function render_product(array $CFG): void
         . '<form method="post" enctype="multipart/form-data">' . csrf_field()
         . '<input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . h($p['id'] ?? '') . '">'
         . '<input type="hidden" name="back" value="' . ($isNew ? 'p=product' : 'p=product&id=' . h(urlencode((string)$id))) . '">';
+    if (!$isNew && $id !== '') {
+        echo '<p class="hint" style="margin:0 0 14px">Ürün sayfası: <a href="/urun/?id=' . h(rawurlencode((string)$id))
+            . '" target="_blank" rel="noopener">sitede nasıl göründüğüne bakın ↗</a></p>';
+    }
 
     // --- Fotoğraflar ---
     echo '<fieldset><legend>Fotoğraflar</legend><div class="grid" style="grid-template-columns:auto 1fr;align-items:start">'
@@ -388,7 +392,8 @@ function render_product(array $CFG): void
         . '<input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" ' . ($isNew ? 'required' : '') . '>'
         . '<div class="hint">JPG, PNG veya WEBP — en fazla ' . (int)$CFG['max_upload_mb'] . ' MB. Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir; sistem otomatik olarak küçültüp WEBP’e çevirir.</div>'
         . '<label style="margin-top:14px" for="gallery">Ek fotoğraflar (en fazla 5)</label>'
-        . '<input id="gallery" type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>';
+        . '<input id="gallery" type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>'
+        . '<div class="hint">Ek fotoğraflar ürün sayfasında ana fotoğrafın yanında küçük resim olarak görünür; müşteri tıklayınca büyür.</div>';
     if ($p && $p['gallery']) {
         echo '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">';
         foreach ($p['gallery'] as $g) {

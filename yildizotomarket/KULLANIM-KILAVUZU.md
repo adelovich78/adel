@@ -117,6 +117,13 @@ Sistem fotoğrafı otomatik olarak küçültür ve WEBP biçimine çevirir; büy
 dosya yüklemeniz sorun olmaz. Ana fotoğrafın yanına **5 adede kadar ek
 fotoğraf** ekleyebilirsiniz.
 
+**Ek fotoğraflar nerede görünür?** Mağaza listesinde yalnızca ana fotoğraf
+görünür. Ek fotoğraflar, müşteri ürüne tıklayıp **ürün sayfasını** açtığında
+ana fotoğrafın yanında küçük resim olarak sıralanır; müşteri birine tıklayınca
+büyük fotoğraf değişir. Ürünü düzenlerken formun üstündeki **“Ürün sayfası:
+sitede nasıl göründüğüne bakın ↗”** bağlantısıyla sonucu hemen
+görebilirsiniz.
+
 ### 4.2 Fiyat ve stok değiştirme (hızlı yol)
 
 **Ürünler** listesinde fiyat ve stok kutuları doğrudan satır üzerinde
@@ -358,6 +365,16 @@ olması zorunludur. Aldığınız doğrulama bağlantısını ilgili alana yazı
 > Müşteri ayrıca fiyata ve isme göre sıralayabilir, “Sadece stoktakiler”i
 > seçebilir. Arama kutusuna yazıldığı anda kategori seçimi kendiliğinden
 > “Tümü”ne döner, böylece bütün mağazada arama yapılır.
+
+> **Ürün sayfası.** Müşteri mağazada bir ürüne tıkladığında o ürünün kendi
+> sayfası açılır (`/urun/?id=...`). Bu sayfada ürünün bütün fotoğrafları,
+> fiyatı, indirim oranı, stok durumu, **adet seçimi** (– / +), sepete ekleme
+> düğmesi, kart taksit bilgisi, teslimat ve iade koşulları ile aynı
+> kategoriden **benzer ürünler** yer alır. Sayfa kendiliğinden oluşur; ayrıca
+> bir şey yapmanız gerekmez. Ürün sayfaları site haritasına da eklenir, yani
+> Google ürünlerinizi tek tek bulabilir. Sayfayı zenginleştirmek için
+> **Açıklama**, **Marka**, **Stok kodu**, **Hacim** alanlarını doldurun ve
+> birkaç **ek fotoğraf** yükleyin.
 
 > **“Şu an açık / Şu an kapalı” yazısı.** Sayfanın üstündeki bu bilgi
 > çalışma saatlerine göre kendiliğinden değişir: Pazar hariç 08:00 – 20:00

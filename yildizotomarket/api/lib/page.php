@@ -2,7 +2,7 @@
 // Gabarit des pages publiques servies par PHP (commande, suivi, pages légales).
 defined('YOM_LIB') || exit;
 
-function page_head(string $title, string $desc = '', bool $noindex = false): void
+function page_head(string $title, string $desc = '', bool $noindex = false, string $ekCss = '', string $kanonik = ''): void
 {
     $c = cfg('company');
     header('Content-Type: text/html; charset=utf-8');
@@ -14,6 +14,7 @@ function page_head(string $title, string $desc = '', bool $noindex = false): voi
         . '<title>' . e($full) . '</title>'
         . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '')
         . ($noindex ? '<meta name="robots" content="noindex, nofollow">' : '')
+        . ($kanonik !== '' ? '<link rel="canonical" href="' . e($kanonik) . '">' : '')
         . '<meta name="theme-color" content="#0a1630">'
         . '<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("yom-theme");'
         . 'if(t!=="light"&&t!=="dark"){t="dark";}d.setAttribute("data-theme",t);d.style.colorScheme=t;'
@@ -23,7 +24,7 @@ function page_head(string $title, string $desc = '', bool $noindex = false): voi
         . '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
         . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">'
-        . '<style>' . page_css() . '</style></head><body>'
+        . '<style>' . page_css() . ($ekCss !== '' ? $ekCss : '') . '</style></head><body>'
         . '<header class="hd"><div class="wrap hdin">'
         . '<a class="brand" href="/"><img src="/assets/logo-vfdLcLwj.png" width="320" height="320" alt=""><span><b>YILDIZ</b><i>OTO MARKET</i></span></a>'
         . '<nav class="hdnav"><a href="/#store">Mağaza</a><a href="/siparis-takip/">Sipariş takibi</a>'

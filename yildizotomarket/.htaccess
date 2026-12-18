@@ -16,6 +16,9 @@ Options -Indexes
   RewriteRule ^sitemap\.xml$ /sitemap.php [L]
   RewriteRule ^llms\.txt$ /llms.php [L]
 
+  # Fiche produit : /urun/<identifiant> → /urun/index.php?id=<identifiant>
+  RewriteRule ^urun/([A-Za-z0-9._~-]+)/?$ /urun/index.php?id=$1 [L,QSA]
+
   # Site d'une page : toute URL inexistante renvoie vers l'accueil
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
