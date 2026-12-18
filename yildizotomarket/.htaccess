@@ -17,6 +17,11 @@ Options -Indexes
   RewriteRule ^llms\.txt$ /llms.php [L]
 
   # Fiche produit : /urun/<identifiant> → /urun/index.php?id=<identifiant>
+  # Les deux conditions sont indispensables : sans elles, /urun/index.php
+  # correspond lui aussi au motif (le point fait partie de la classe) et Apache
+  # boucle sur sa propre réécriture, ce qui provoque une erreur 500.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^urun/([A-Za-z0-9._~-]+)/?$ /urun/index.php?id=$1 [L,QSA]
 
   # Site d'une page : toute URL inexistante renvoie vers l'accueil
