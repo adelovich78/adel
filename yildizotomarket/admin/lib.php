@@ -236,6 +236,7 @@ function admin_nav(string $page): string
         'subscribers' => 'Aboneler',
         'settings'    => 'Ayarlar',
         'legal'       => 'Yasal metinler',
+        'excel'       => 'Excel ile güncelle',
         'webp'        => 'Fotoğraf dönüştürücü',
     ];
     $new = count(array_filter(orders_load(), fn($o) => ($o['status'] ?? '') === 'new'));

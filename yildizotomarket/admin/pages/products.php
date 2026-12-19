@@ -265,6 +265,7 @@ function render_products(array $CFG): void
         . count($list) . ' ürün · ' . count(array_filter($list, fn($x) => $x['active'])) . ' tanesi sitede · '
         . $nSale . ' indirimli · ' . $nOut . ' stokta yok</div></div>'
         . '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        . '<a class="btn ghost" href="' . admin_url(['p' => 'excel', 'xlsx' => 1]) . '">Excel indir</a>'
         . '<a class="btn ghost" href="' . admin_url(['p' => 'products', 'csv' => 1]) . '">CSV indir</a>'
         . '<a class="btn amber" href="' . admin_url(['p' => 'product']) . '">+ Yeni ürün ekle</a></div></div>';
 

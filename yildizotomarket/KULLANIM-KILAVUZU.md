@@ -23,7 +23,8 @@ Her işlem, panelde göreceğiniz düğme ve alan adlarıyla anlatılmıştır.
 12. [Günlük iş akışı](#12-günlük-iş-akışı)
 13. [Sık karşılaşılan sorunlar](#13-sık-karşılaşılan-sorunlar)
 14. [Fotoğraf dönüştürücü](#14-fotoğraf-dönüştürücü-png--jpg--webp)
-15. [Yedekleme](#15-yedekleme)
+15. [Excel ile toplu güncelleme](#15-excel-ile-toplu-güncelleme)
+16. [Yedekleme](#16-yedekleme)
 
 ---
 
@@ -92,6 +93,11 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 ---
 
 ## 4. Ürünler
+
+> **Çok sayıda ürünün fiyatını veya stoğunu birden değiştirecekseniz**
+> tek tek açmayın: **Excel ile güncelle** sayfasından katalogu indirip
+> doldurun, geri yükleyin (bkz. [bölüm 15](#15-excel-ile-toplu-güncelleme)).
+> Envanter (sayım) için de aynı yol kullanılır.
 
 ### 4.1 Yeni ürün ekleme
 
@@ -560,6 +566,12 @@ olarak saklanır. Kimse — biz de dâhil — şifrenizi okuyamaz.
 7. Yeni aboneleri İYS’ye yükleyin.
 8. Sipariş CSV’sini indirip muhasebeye gönderin.
 
+**Ayda bir / sezon başında:**
+
+9. **Excel ile güncelle** sayfasından katalogu indirip depoda **sayım** yapın,
+   sayılan adetleri girip geri yükleyin (bkz. bölüm 15).
+10. Zam veya indirim dönemlerinde fiyatları yine aynı dosyadan toplu değiştirin.
+
 ---
 
 ## 13. Sık karşılaşılan sorunlar
@@ -635,7 +647,70 @@ küçük dosya. Böylece fotoğraflar hızlı açılır ve yükleme sınırına 
 > Bu araç, fotoğrafları önceden hazırlamak için: örneğin tedarikçiden gelen
 > büyük görselleri toplu çevirmek ya da kendi arşivinizi küçültmek.
 
-## 15. Yedekleme
+## 15. Excel ile toplu güncelleme
+
+Üstteki **Excel ile güncelle** sayfası iki işi yapar: bütün katalogu Excel
+dosyası olarak indirir, doldurduğunuz dosyayı geri alıp **fiyat ve stokları
+toplu olarak** günceller. Tek tek ürün açmanıza gerek kalmaz.
+
+### Envanter (sayım) nasıl yapılır
+
+1. **Excel ile güncelle** sayfasını açın, **Excel indir** düğmesine basın.
+   `urunler-2026-12-19.xlsx` gibi bir dosya iner.
+2. Dosyayı açın (Excel, LibreOffice veya Google E-Tablolar) ve **yazdırın**.
+   Başlık satırı dondurulmuştur, her sayfada görünür.
+3. Depoda sayımı yapın, saydığınız adetleri kâğıda yazın.
+4. Dosyaya dönün, saydığınız adetleri **“Sayılan adet”** sütununa girin.
+   Bu sütun sırf bunun için boş bırakılmıştır.
+5. Dosyayı kaydedin, **Excel ile güncelle** sayfasından yükleyin.
+6. Ekranda **değişiklik listesi** çıkar: hangi üründe ne eskiydi, ne olacak.
+   **Değişiklikleri uygula** derseniz siteye yazılır, **Vazgeç** derseniz
+   hiçbir şey değişmez.
+
+> **“Sayılan adet” yazdığınız ürünlerde stok takibi kendiliğinden açılır.**
+> Böylece her siparişte stok düşer ve sıfırlanınca ürün “stokta yok” olur.
+
+### Toplu fiyat değişikliği
+
+Aynı yol fiyat için de geçerli: dosyayı indirin, **Normal fiyat** (ve
+isterseniz **İndirimli fiyat**) sütunlarını değiştirip yükleyin. Excel’in
+kendi işlevlerini kullanabilirsiniz — örneğin bütün fiyatlara %10 zam için
+boş bir sütuna `=J2*1,10` yazıp aşağı çekin, çıkan değerleri **Normal fiyat**
+sütununa “değer olarak” yapıştırın.
+
+### Hangi sütunlar değiştirilebilir
+
+| Değiştirilebilir | Değiştirilemez |
+|---|---|
+| Ürün adı (TR/EN), marka, SKU, barkod, hacim | **Kod** — ürünün kimliği |
+| Kategori, alt kategori | **Fotoğraf** — panelden yüklenir |
+| Normal fiyat, indirimli fiyat, indirim tarihleri | |
+| Stok takibi, stok adedi, sayılan adet | |
+| Stokta yok, sitede, öne çıkan, kargo bedava, cayma hakkı dışı | |
+| Desi, açıklama (TR/EN) | |
+
+### Bilinmesi gerekenler
+
+- **Boş hücre “değiştirme” demektir.** Yalnızca **İndirimli fiyat** sütununu
+  boşaltırsanız o üründeki indirim kaldırılır.
+- **Kod sütununu değiştirmeyin.** Ürünler bu kodla bulunur; kodu tanınmayan
+  satırlar atlanır ve size liste hâlinde bildirilir.
+- **Başlık satırını silmeyin.** Gereksiz sütunları silebilir, sütunların
+  yerini değiştirebilirsiniz; başlıklar aynı kaldıkça sistem onları tanır.
+- Fiyatı `1250` ya da `1.250,50` biçiminde yazabilirsiniz; `₺` yazmanız
+  gerekmez. “evet / hayır” yerine `1 / 0` veya `var / yok` da olur.
+- **Bu sayfa ürün eklemez ve silmez.** Yeni ürünü **Ürünler → Yeni ürün
+  ekle** sayfasından ekleyin.
+- Anlaşılmayan bir hücre (örneğin fiyat yerine yazı) o hücre atlanarak
+  bildirilir; satırın geri kalanı yine de uygulanır.
+- Excel yerine **CSV** de yükleyebilirsiniz. Eski `.xls` dosyalarını önce
+  Excel’de açıp **.xlsx** olarak kaydedin.
+
+> **Hiçbir şey siz onaylamadan değişmez.** Dosyayı yükledikten sonra önce
+> karşılaştırma listesini görürsünüz; **Uygula** demeden katalog olduğu gibi
+> kalır.
+
+## 16. Yedekleme
 
 Bütün verileriniz (ürünler, siparişler, müşteriler, ayarlar, fotoğraflar)
 hosting’inizdeki tek bir klasörde durur:

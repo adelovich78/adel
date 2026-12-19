@@ -7,6 +7,7 @@ declare(strict_types=1);
 define('YOM_ADMIN', 1);
 require dirname(__DIR__) . '/api/lib.php';
 require __DIR__ . '/lib.php';
+require __DIR__ . '/xlsx.php';
 require __DIR__ . '/i18n.php';
 $CFG = require __DIR__ . '/config.php';
 
@@ -92,7 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'l
 }
 
 // ---------- Routage ----------
-$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password', 'webp'];
+$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password', 'excel', 'webp'];
 $page = (string)($_GET['p'] ?? 'dashboard');
 if (!in_array($page, $pages, true)) $page = 'dashboard';
 $module = in_array($page, ['product', 'products'], true) ? 'products'
@@ -119,9 +120,13 @@ try {
     go(is_string($back) && $back !== '' ? $back : 'p=' . $page);
 }
 
-// ---------- Export CSV (avant tout affichage) ----------
+// ---------- Export CSV / Excel (avant tout affichage) ----------
 if (isset($_GET['csv'])) {
     $fn = 'export_' . $module;
+    if (function_exists($fn)) $fn();
+}
+if (isset($_GET['xlsx'])) {
+    $fn = 'export_xlsx_' . $module;
     if (function_exists($fn)) $fn();
 }
 
@@ -130,6 +135,7 @@ $titles = [
     'dashboard' => 'Özet', 'products' => 'Ürünler', 'product' => 'Ürün', 'categories' => 'Kategoriler',
     'orders' => 'Siparişler', 'order' => 'Sipariş', 'customers' => 'Müşteriler', 'subscribers' => 'Aboneler',
     'settings' => 'Ayarlar', 'legal' => 'Yasal metinler', 'password' => 'Şifre',
+    'excel' => 'Excel ile güncelle', 'webp' => 'Fotoğraf dönüştürücü',
 ];
 admin_head($page, $titles[$page] ?? 'Yönetim');
 
