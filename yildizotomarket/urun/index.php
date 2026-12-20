@@ -23,7 +23,21 @@ function urun_css(): string
 .urn-k.on{border-color:var(--amber);box-shadow:0 0 0 2px color-mix(in oklab,var(--amber) 35%,transparent)}
 .urn-k img{width:100%;height:100%;object-fit:contain;display:block}
 .urn-buyuk{position:relative;flex:1;min-width:0;background:var(--img-bg);border:1px solid var(--line);border-radius:16px;padding:18px}
-.urn-buyuk img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}
+.urn-buyuk img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block;cursor:zoom-in}
+.urn-bus{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;background:color-mix(in oklab,var(--bg) 78%,transparent);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;pointer-events:none}
+.urn-bus svg{width:14px;height:14px}
+/* Büyüteç penceresi (fotoğrafa tıklayınca) */
+.urn-zm{position:fixed;inset:0;z-index:2000;background:rgba(6,11,24,.94);display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px)}
+.urn-zm.on{display:flex}
+.urn-zm-ic{position:relative;max-width:min(1120px,95vw);max-height:90vh;display:flex;align-items:center;justify-content:center}
+.urn-zm-ic img{max-width:min(1120px,95vw);max-height:90vh;width:auto;height:auto;object-fit:contain;display:block;border-radius:14px;background:#fff}
+.urn-zm-d{position:absolute;top:-6px;right:-6px;transform:translate(50%,-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0b1220;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.urn-zm-ok{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0b1220;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.urn-zm-ok.sol{left:clamp(6px,2vw,-22px)}
+.urn-zm-ok.sag{right:clamp(6px,2vw,-22px)}
+.urn-zm-d:hover,.urn-zm-ok:hover{background:var(--amber);color:#1b1300}
+.urn-zm-s{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:700;opacity:.85;white-space:nowrap}
+body.urn-kilit{overflow:hidden}
 .urn-rozet{position:absolute;left:14px;top:14px;background:var(--bd-sale-bg);color:var(--bd-sale-fg);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
 .urn-rozet.yok{background:var(--bd-out-bg);color:var(--bd-out-fg);top:auto;bottom:14px}
 .urn-bilgi h1{font-family:Sora,Manrope,sans-serif;font-size:27px;line-height:1.25;margin:0 0 8px}
@@ -83,6 +97,10 @@ function urun_css(): string
   .urn-gal{flex-direction:column-reverse}
   .urn-kucuk{flex-direction:row;overflow-x:auto;width:100%}
   .urn-k{width:60px;height:60px;flex:none}
+  .urn-zm-ok{width:40px;height:40px;font-size:22px}
+  .urn-zm-ok.sol{left:4px}
+  .urn-zm-ok.sag{right:4px}
+  .urn-bus{display:none}
   .urn-guven{grid-template-columns:1fr}
   .urn-geri{display:none}
   .urn-tablo th{width:130px}
@@ -115,13 +133,73 @@ function urun_js(string $id, int $maxQ): string
 
   // Küçük fotoğraflar
   var buyuk = document.getElementById('urn-foto');
-  document.querySelectorAll('.urn-k').forEach(function(b){
-    b.addEventListener('click', function(){
-      document.querySelectorAll('.urn-k').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on');
-      if (buyuk) buyuk.src = b.getAttribute('data-foto');
+  var kucukler = [].slice.call(document.querySelectorAll('.urn-k'));
+  var fotolar = kucukler.length
+    ? kucukler.map(function(b){ return b.getAttribute('data-foto'); })
+    : (buyuk ? [buyuk.getAttribute('src')] : []);
+  var sira = 0;
+
+  function fotoSec(i){
+    if (!fotolar.length) return;
+    sira = (i + fotolar.length) % fotolar.length;
+    if (buyuk) buyuk.src = fotolar[sira];
+    kucukler.forEach(function(x, k){ x.classList.toggle('on', k === sira); });
+    if (bkFoto && bk && bk.classList.contains('on')) bkFoto.src = fotolar[sira];
+    if (bkSayi) bkSayi.textContent = (sira + 1) + ' / ' + fotolar.length;
+  }
+  kucukler.forEach(function(b, i){ b.addEventListener('click', function(){ fotoSec(i); }); });
+
+  // ---------- Büyüteç: fotoğrafa tıklayınca tam ekran ----------
+  var bk = document.getElementById('urn-zm');
+  var bkFoto = document.getElementById('urn-zm-foto');
+  var bkSayi = document.getElementById('urn-zm-sayi');
+  var bkKapat = document.getElementById('urn-zm-kapat');
+  var sonOdak = null;
+
+  function bkAc(){
+    if (!bk || !fotolar.length) return;
+    sonOdak = document.activeElement;
+    bkFoto.src = fotolar[sira];
+    if (bkSayi) bkSayi.textContent = (sira + 1) + ' / ' + fotolar.length;
+    bk.classList.add('on');
+    document.body.classList.add('urn-kilit');
+    if (bkKapat) bkKapat.focus();
+  }
+  function bkKapa(){
+    if (!bk) return;
+    bk.classList.remove('on');
+    document.body.classList.remove('urn-kilit');
+    // Boş kaynak bırakma: tarayıcı sayfanın kendisini yeniden istemesin.
+    if (sonOdak && sonOdak.focus) sonOdak.focus();
+  }
+  if (buyuk && bk) {
+    buyuk.addEventListener('click', bkAc);
+    buyuk.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bkAc(); }
     });
+  }
+  if (bkKapat) bkKapat.addEventListener('click', bkKapa);
+  // Fotoğrafın dışına tıklayınca kapanır, fotoğrafın üstüne tıklayınca kapanmaz.
+  if (bk) bk.addEventListener('click', function(e){ if (e.target === bk || e.target.className === 'urn-zm-ic') bkKapa(); });
+  var bkSol = document.getElementById('urn-zm-sol'), bkSag = document.getElementById('urn-zm-sag');
+  if (bkSol) bkSol.addEventListener('click', function(){ fotoSec(sira - 1); });
+  if (bkSag) bkSag.addEventListener('click', function(){ fotoSec(sira + 1); });
+  document.addEventListener('keydown', function(e){
+    if (!bk || !bk.classList.contains('on')) return;
+    if (e.key === 'Escape') { e.preventDefault(); bkKapa(); }
+    else if (e.key === 'ArrowLeft' && fotolar.length > 1) fotoSec(sira - 1);
+    else if (e.key === 'ArrowRight' && fotolar.length > 1) fotoSec(sira + 1);
   });
+  // Telefonda parmakla kaydırarak fotoğraf değiştirme
+  if (bk && fotolar.length > 1) {
+    var dx = 0, bas = null;
+    bk.addEventListener('touchstart', function(e){ bas = e.touches[0].clientX; dx = 0; }, { passive: true });
+    bk.addEventListener('touchmove', function(e){ if (bas !== null) dx = e.touches[0].clientX - bas; }, { passive: true });
+    bk.addEventListener('touchend', function(){
+      if (bas !== null && Math.abs(dx) > 45) fotoSec(sira + (dx < 0 ? 1 : -1));
+      bas = null;
+    });
+  }
 
   // Sekmeler
   document.querySelectorAll('.urn-sb').forEach(function(b){
@@ -250,8 +328,19 @@ page_head($ad, $ozet !== '' ? $ozet : ($ad . ' — ' . (string)cfg('company.bran
 // ---------- Yol çizgisi (breadcrumb) ----------
 echo '<nav class="urn-yol" aria-label="' . e(ut('Sayfa yolu', 'Breadcrumb')) . '">'
     . '<a href="/">' . e(ut('Anasayfa', 'Home')) . '</a>';
-if ($kat !== '') echo '<span>/</span><a href="/#store">' . e($kat) . '</a>';
-if ($alt !== '') echo '<span>/</span><span>' . e($alt) . '</span>';
+// Kategori ve alt kategori, vitrini süzülmüş açar. Adreste her zaman
+// Türkçe ad kullanılır (değişmez anahtar); vitrin etiketi kendi dilinde yazar.
+$katAdres = static function (string $katTr, string $altTr = ''): string {
+    $q = ['kat' => $katTr];
+    if ($altTr !== '') $q['alt'] = $altTr;
+    return '/?' . http_build_query($q) . '#store';
+};
+if ($kat !== '') {
+    echo '<span>/</span><a href="' . e($katAdres((string)$p['cat']['tr'])) . '">' . e($kat) . '</a>';
+}
+if ($alt !== '') {
+    echo '<span>/</span><a href="' . e($katAdres((string)$p['cat']['tr'], (string)$p['sub']['tr'])) . '">' . e($alt) . '</a>';
+}
 echo '<span>/</span><b>' . e($ad) . '</b>'
     . '<span class="urn-geri"><a class="urn-dil" href="/urun/?id=' . e(rawurlencode($p['id']))
     . '&amp;lang=' . ($EN ? 'tr' : 'en') . '" '
@@ -273,10 +362,26 @@ if (count($fotolar) > 1) {
     }
     echo '</div>';
 }
-echo '<div class="urn-buyuk"><img id="urn-foto" src="' . e($fotolar[0]) . '" alt="' . e($ad) . '" width="900" height="900">';
+echo '<div class="urn-buyuk"><img id="urn-foto" src="' . e($fotolar[0]) . '" alt="' . e($ad) . '" width="900" height="900" '
+    . 'role="button" tabindex="0" title="' . e(ut('Büyütmek için tıklayın', 'Click to enlarge')) . '">';
 if ($pr['on_sale']) echo '<span class="urn-rozet">' . ($EN ? (int)$pr['pct'] . '% off' : '%' . (int)$pr['pct'] . ' indirim') . '</span>';
 if ($st === STOCK_OUT) echo '<span class="urn-rozet yok">' . e(ut('Stokta yok', 'Out of stock')) . '</span>';
+echo '<span class="urn-bus"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    . 'stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>'
+    . '<path d="M11 8v6M8 11h6"></path></svg>' . e(ut('Büyütmek için tıklayın', 'Click to enlarge')) . '</span>';
 echo '</div></div>';
+
+// Büyüteç penceresi: fotoğrafa tıklayınca açılır (bkz. urun_js).
+echo '<div class="urn-zm" id="urn-zm" role="dialog" aria-modal="true" aria-label="' . e($ad) . '">'
+    . '<div class="urn-zm-ic">'
+    . '<img id="urn-zm-foto" src="" alt="' . e($ad) . '">'
+    . '<button type="button" class="urn-zm-d" id="urn-zm-kapat" aria-label="' . e(ut('Kapat', 'Close')) . '">&times;</button>'
+    . (count($fotolar) > 1
+        ? '<button type="button" class="urn-zm-ok sol" id="urn-zm-sol" aria-label="' . e(ut('Önceki fotoğraf', 'Previous photo')) . '">&lsaquo;</button>'
+          . '<button type="button" class="urn-zm-ok sag" id="urn-zm-sag" aria-label="' . e(ut('Sonraki fotoğraf', 'Next photo')) . '">&rsaquo;</button>'
+          . '<span class="urn-zm-s" id="urn-zm-sayi"></span>'
+        : '')
+    . '</div></div>';
 
 // Bilgiler
 echo '<div class="urn-bilgi"><h1>' . e($ad) . '</h1><p class="urn-kod">';

@@ -94,6 +94,10 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 
 ## 4. Ürünler
 
+> **Ürün sayfasındaki yol çizgisi** (Anasayfa / Kategori / Alt kategori)
+> tıklanabilir: müşteri alt kategoriye basınca mağaza o alt kategoriye
+> süzülmüş açılır, süzgeci kaldırmak için yanındaki **×** yeter.
+
 > **Çok sayıda ürünün fiyatını veya stoğunu birden değiştirecekseniz**
 > tek tek açmayın: **Excel ile güncelle** sayfasından katalogu indirip
 > doldurun, geri yükleyin (bkz. [bölüm 15](#15-excel-ile-toplu-güncelleme)).
@@ -137,7 +141,9 @@ değerlerini 16 MB yapın.
 **Ek fotoğraflar nerede görünür?** Mağaza listesinde yalnızca ana fotoğraf
 görünür. Ek fotoğraflar, müşteri ürüne tıklayıp **ürün sayfasını** açtığında
 ana fotoğrafın yanında küçük resim olarak sıralanır; müşteri birine tıklayınca
-büyük fotoğraf değişir. Ürünü düzenlerken formun üstündeki **“Ürün sayfası:
+büyük fotoğraf değişir. Büyük fotoğrafa tıklayınca fotoğraf **tam ekran
+açılır**: oklarla diğer fotoğraflara geçilir, telefonda parmakla kaydırılır,
+**Esc** veya **×** ile kapatılır. Ürünü düzenlerken formun üstündeki **“Ürün sayfası:
 sitede nasıl göründüğüne bakın ↗”** bağlantısıyla sonucu hemen
 görebilirsiniz.
 
