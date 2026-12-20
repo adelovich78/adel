@@ -8,7 +8,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use App\Core\Router;
-use App\Controllers\{SiteController as Site, AuthController as AuthC, BookingController as Book, DashboardController as Dash, AdminController as Admin, ApiController as Api, PlacementController as Test};
+use App\Controllers\{SiteController as Site, AuthController as AuthC, BookingController as Book, DashboardController as Dash, AdminController as Admin, ApiController as Api, PlacementController as Test, RoomController as RoomC};
 
 $r = new Router();
 
@@ -68,6 +68,11 @@ $r->post('/events/{id}/register', [Book::class, 'registerEvent']);
 // Lien d'annulation des e-mails : la page affiche, le bouton libere la place
 $r->get('/events/cancel/{token}', [Book::class, 'cancelEvent']);
 $r->post('/events/cancel/{token}', [Book::class, 'cancelEventConfirm']);
+// Salle de l'evenement : la page, puis les trois adresses qu'elle interroge
+$r->get('/events/{id}/room/{token}', [RoomC::class, 'show']);
+$r->get('/events/{id}/room/{token}/poll', [RoomC::class, 'poll']);
+$r->post('/events/{id}/room/{token}/say', [RoomC::class, 'say']);
+$r->post('/events/{id}/room/{token}/hand', [RoomC::class, 'hand']);
 
 // --- Tableaux de bord
 $r->get('/dashboard', [Dash::class, 'index']);
@@ -88,6 +93,7 @@ $r->post('/admin/bookings/{id}/status', [Admin::class, 'bookingStatus']);
 $r->post('/admin/sessions/generate', [Admin::class, 'generateSessions']);
 // Avant les routes generiques, sinon /admin/{entity}/{id}/... les avalerait
 $r->post('/admin/{entity}/{id}/send-link', [Admin::class, 'sendLink']);
+$r->get('/admin/events/{id}/room', [Admin::class, 'enterRoom']);
 $r->get('/admin/{entity}', [Admin::class, 'list']);
 $r->get('/admin/{entity}/new', [Admin::class, 'form']);
 $r->get('/admin/{entity}/{id}/edit', [Admin::class, 'form']);

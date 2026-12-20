@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{DB, View, Auth, Booking, Payment, Mailer};
+use App\Core\{DB, View, Auth, Booking, Payment, Mailer, Reminders};
 
 final class AdminController
 {
@@ -127,7 +127,10 @@ final class AdminController
                     ['starts_at', 'datetime', 'Starts', 'required' => true], ['ends_at', 'datetime', 'Ends'],
                     ['capacity', 'number', 'Capacity'], ['price', 'decimal', 'Price'], ['min_level', 'select', 'Min level', 'options' => self::levels()],
                     ['location', 'text', 'Location'],
-                    ['meeting_link', 'text', 'Meeting link (Zoom / Meet)', 'help' => 'Sent with the reminders, and with the Send the link button below'],
+                    ['meeting_link', 'text', 'Meeting link or stream', 'help' => 'YouTube Live, Jitsi, Vimeo, Twitch, Zoom… sent with the reminders and by the button below'],
+                    ['room_enabled', 'bool', 'Room on the website', 'help' => 'The event happens on xy-academy.net: waiting screen, stream, chat and requests to speak'],
+                    ['room_notice', 'text', 'Waiting screen note (English)'],
+                    ['room_notice_tr', 'text', 'Waiting screen note (Turkish)'],
                     ['image', 'image', 'Image'], ['is_published', 'bool', 'Published'],
                 ],
             ],
@@ -431,6 +434,37 @@ final class AdminController
         Payment::markPaid((int)$id, 'manual_' . date('Ymd'));
         flash('success', 'Payment marked as paid.');
         back();
+    }
+
+    /**
+     * Fait entrer l'academie dans la salle de l'evenement.
+     *
+     * Elle n'y est pas inscrite comme une participante : on lui ouvre une
+     * inscription a son nom, marquee « attended », qui ne prend pas de place
+     * et lui donne son jeton d'entree. Ses messages portent sa qualite, et
+     * elle seule voit les mains levees.
+     */
+    public function enterRoom(string $id): void
+    {
+        $id = (int)$id;
+        $e = DB::one('SELECT id, room_enabled FROM events WHERE id = ?', [$id]);
+        if (!$e) abort(404, 'Not found');
+        if (!(int)$e['room_enabled']) {
+            flash('error', __('Open the room for this event first.'));
+            redirect("/admin/events/$id/edit");
+        }
+
+        $me = Auth::user();
+        $reg = DB::one('SELECT id, cancel_token FROM event_registrations WHERE event_id = ? AND user_id = ?', [$id, $me['id']]);
+        if (!$reg) {
+            $regId = DB::insert('event_registrations', [
+                'event_id' => $id, 'user_id' => (int)$me['id'],
+                'status' => 'attended', 'cancel_token' => bin2hex(random_bytes(16)),
+            ]);
+        } else {
+            $regId = (int)$reg['id'];
+        }
+        redirect('/events/' . $id . '/room/' . Reminders::cancelToken($regId));
     }
 
     /**

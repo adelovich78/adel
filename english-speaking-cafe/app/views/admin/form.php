@@ -62,6 +62,11 @@ $val = function (string $name) use ($row) {
   </div>
   <?php /* Le lien de reunion n'existe souvent qu'au dernier moment : ce bouton
            le porte a tout le monde sans toucher aux statuts. */ ?>
+  <?php if ($row && !empty($row['room_enabled'])): ?>
+  <a class="button is-small margin-top margin-small" href="<?= url('admin/events/' . (int)$row['id'] . '/room') ?>" target="_blank" rel="noopener">
+    <?= t('Enter the room') ?>
+  </a>
+  <?php endif; ?>
   <?php if ($extra['guests'] && $row): ?>
   <form method="post" action="<?= url('admin/events/' . (int)$row['id'] . '/send-link') ?>" class="margin-top margin-small">
     <?= csrf_field() ?>

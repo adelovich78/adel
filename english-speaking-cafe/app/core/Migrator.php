@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 30;
+    public const VERSION = 31;
 
     public static function run(): void
     {
@@ -44,6 +44,7 @@ final class Migrator
         if ($v < 28) self::v28();
         if ($v < 29) self::v29();
         if ($v < 30) self::v30();
+        if ($v < 31) self::v31();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -871,5 +872,44 @@ final class Migrator
     private static function v30(): void
     {
         self::addColumn('events', 'meeting_link', 'VARCHAR(255) NULL');
+    }
+
+    /**
+     * v31 — Salle de l'evenement, sur le site.
+     *
+     * Les inscrits entrent par leur lien personnel : ecran d'attente, flux
+     * video encastre, discussion et demandes de parole. Tout se passe sur
+     * xy-academy.net, sans marque exterieure et sans compte a creer.
+     */
+    private static function v31(): void
+    {
+        self::addColumn('events', 'room_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
+        self::addColumn('events', 'room_notice', 'VARCHAR(190) NULL');
+        self::addColumn('events', 'room_notice_tr', 'VARCHAR(190) NULL');
+
+        DB::q("CREATE TABLE IF NOT EXISTS event_chat (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            event_id INT UNSIGNED NOT NULL,
+            registration_id INT UNSIGNED NULL,
+            name VARCHAR(80) NOT NULL,
+            body VARCHAR(500) NOT NULL,
+            is_staff TINYINT(1) NOT NULL DEFAULT 0,
+            is_hidden TINYINT(1) NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_event (event_id, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        // Une ligne par personne presente : le compteur se lit en comptant
+        // celles vues dans la derniere minute, sans rien conserver ensuite.
+        DB::q("CREATE TABLE IF NOT EXISTS event_presence (
+            event_id INT UNSIGNED NOT NULL,
+            registration_id INT UNSIGNED NOT NULL,
+            name VARCHAR(80) NOT NULL,
+            hand_raised TINYINT(1) NOT NULL DEFAULT 0,
+            last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (event_id, registration_id),
+            KEY idx_seen (event_id, last_seen)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
 }

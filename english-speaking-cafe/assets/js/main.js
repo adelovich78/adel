@@ -517,3 +517,126 @@
     else if (io) io.observe(v); else load(v);
   });
 })();
+
+/* ---- Salle d'un événement : compte à rebours, discussion, présents ---- */
+(function () {
+  var room = document.querySelector('[data-room]');
+  if (!room) return;
+
+  var chat     = room.querySelector('[data-room-chat]');
+  var form     = room.querySelector('[data-room-form]');
+  var present  = room.querySelector('[data-room-present]');
+  var compte   = room.querySelector('[data-room-countdown]');
+  var main     = room.querySelector('[data-room-hand]');
+  var mainTxt  = room.querySelector('[data-room-hand-label]');
+  var vide     = room.querySelector('[data-room-empty]');
+  var mains    = room.querySelector('[data-room-hands]');
+  var mainsNb  = room.querySelector('[data-room-hands-count]');
+  var mainsListe = room.querySelector('[data-room-hands-list]');
+  var debut    = parseInt(room.dataset.starts, 10) * 1000;
+  var phase    = room.dataset.phase;
+  var dernier  = 0;
+
+  // On repart du dernier message déjà rendu par le serveur : sans cela le
+  // premier relevé les renverrait tous et la discussion s'afficherait double.
+  if (chat) Array.prototype.forEach.call(chat.querySelectorAll('.room_msg[data-id]'), function (el) {
+    var n = parseInt(el.dataset.id, 10);
+    if (n > dernier) dernier = n;
+  });
+
+  function bas() { if (chat) chat.scrollTop = chat.scrollHeight; }
+  bas();
+
+  function ajoute(m) {
+    if (!chat) return;
+    if (vide) { vide.remove(); vide = null; }
+    var d = document.createElement('div');
+    d.className = 'room_msg' + (m.staff ? ' is-staff' : '');
+    // Le meme repere que sur le rendu du serveur : sans lui un message
+    // arrive par releve ne compterait pas dans le dernier identifiant lu.
+    d.dataset.id = m.id;
+    var b = document.createElement('b');
+    b.textContent = m.name;
+    var s = document.createElement('span');
+    s.textContent = m.body;          // jamais innerHTML : le texte vient des participants
+    d.appendChild(b); d.appendChild(s);
+    // On ne recolle en bas que si la personne y était : sinon on la
+    // laisserait perdre sa place dès qu'un message arrive.
+    var colle = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
+    chat.appendChild(d);
+    if (colle) bas();
+  }
+
+  /* --- Compte à rebours --- */
+  function tic() {
+    if (!compte) return;
+    var reste = Math.max(0, debut - Date.now());
+    var s = Math.floor(reste / 1000);
+    var j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
+        m = Math.floor(s % 3600 / 60), sec = s % 60;
+    function d2(n) { return n < 10 ? '0' + n : '' + n; }
+    compte.textContent = j > 0 ? j + 'j ' + d2(h) + ':' + d2(m) + ':' + d2(sec)
+                               : d2(h) + ':' + d2(m) + ':' + d2(sec);
+  }
+  if (compte) { tic(); setInterval(tic, 1000); }
+
+  /* --- Relevé régulier --- */
+  var pause = 4000;
+  function releve() {
+    fetch(room.dataset.poll + '?since=' + dernier, { headers: { 'X-Requested-With': 'fetch' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        pause = 4000;
+        if (present && typeof d.present === 'number') present.textContent = d.present;
+        if (mains && d.hands) {
+          mains.hidden = d.hands.length === 0;
+          if (mainsNb) mainsNb.textContent = d.hands.length;
+          mainsListe.textContent = '';
+          d.hands.forEach(function (n) {
+            var s = document.createElement('span');
+            s.className = 'room_hand';
+            s.textContent = n;
+            mainsListe.appendChild(s);
+          });
+        }
+        (d.messages || []).forEach(function (m) { if (m.id > dernier) { dernier = m.id; ajoute(m); } });
+        // L'attente se termine : la page se recharge pour montrer le flux.
+        if (phase === 'early' && d.phase === 'live') location.reload();
+        if (phase !== 'over' && d.phase === 'over') location.reload();
+      })
+      .catch(function () { pause = Math.min(pause * 2, 30000); })   // réseau coupé : on espace
+      .then(function () { setTimeout(releve, pause); });
+  }
+  setTimeout(releve, 1500);
+
+  /* --- Envoi d'un message --- */
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var champ = form.querySelector('input[name="body"]');
+    var texte = champ.value.trim();
+    if (!texte) return;
+    champ.value = '';
+    var corps = new FormData();
+    corps.append('body', texte);
+    fetch(room.dataset.say, { method: 'POST', body: corps, headers: { 'X-CSRF-Token': room.dataset.csrf } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (!d || !d.ok) champ.value = texte; })   // refusé : on rend le texte
+      .catch(function () { champ.value = texte; });
+  });
+
+  /* --- Demande de parole --- */
+  if (main) main.addEventListener('click', function () {
+    var leve = main.getAttribute('aria-pressed') !== 'true';
+    var corps = new FormData();
+    corps.append('up', leve ? '1' : '0');
+    fetch(room.dataset.hand, { method: 'POST', body: corps, headers: { 'X-CSRF-Token': room.dataset.csrf } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.ok) return;
+        main.setAttribute('aria-pressed', d.up ? 'true' : 'false');
+        if (mainTxt) mainTxt.textContent = (d.up ? main.dataset.down : main.dataset.up) || mainTxt.textContent;
+      })
+      .catch(function () {});
+  });
+})();
