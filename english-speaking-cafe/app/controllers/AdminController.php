@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{DB, View, Auth, Booking, Payment, Mailer, Reminders};
+use App\Core\{DB, View, Auth, Booking, Payment, Mailer, Reminders, Room};
 
 final class AdminController
 {
@@ -319,6 +319,7 @@ final class AdminController
               WHERE r.event_id = ?
               ORDER BY FIELD(r.status,'confirmed','pending','attended','waitlist','no_show','cancelled'), r.created_at",
             [$row['id']]);
+        if ($key === 'events' && $row) $extra['slides'] = Room::slides((int)$row['id']);
         if ($key === 'sessions' && $row) $extra['roster'] = DB::all("SELECT b.*, u.first_name, u.last_name, u.cefr_level FROM bookings b JOIN users u ON u.id=b.user_id WHERE b.session_id = ? ORDER BY FIELD(b.status,'confirmed','pending','attended','no_show','waitlist','cancelled'), b.waitlist_position", [$row['id']]);
         if ($key === 'messages' && $row && !$row['is_read']) DB::update('contact_messages', ['is_read' => 1], 'id = ?', [$row['id']]);
         View::render('admin/form', ['title' => ($row ? 'Edit ' : 'New ') . $e['singular'], 'e' => $e, 'row' => $row, 'fields' => ($e['fields'])(), 'extra' => $extra], 'dashboard');
@@ -487,6 +488,70 @@ final class AdminController
             ? __(':n people have received the link.', ['n' => $n])
             : __('Nothing was sent: add the meeting link first, and check that someone is registered.'));
         redirect("/admin/$entity/$id/edit");
+    }
+
+    /**
+     * Deposer les pages a projeter pendant l'evenement.
+     *
+     * Des images, pas un PDF : un hebergement mutualise ne sait pas toujours
+     * convertir un PDF, alors qu'un export en JPEG ou PNG se fait en un clic
+     * depuis PowerPoint, Canva ou Google Slides.
+     */
+    public function addSlides(string $id): void
+    {
+        $id = (int)$id;
+        if (!DB::val('SELECT id FROM events WHERE id = ?', [$id])) abort(404, 'Not found');
+
+        // Le champ est multiple : PHP range alors chaque colonne en tableau.
+        $noms = $_FILES['slides']['name'] ?? [];
+        $suite = (int)DB::val('SELECT COALESCE(MAX(position), 0) FROM event_slides WHERE event_id = ?', [$id]);
+        $n = 0;
+
+        foreach (array_keys(is_array($noms) ? $noms : []) as $i) {
+            // handle_upload() lit $_FILES[$champ] : on lui presente un seul
+            // fichier a la fois, dans la forme qu'il attend.
+            $_FILES['slide_one'] = [
+                'name'     => $_FILES['slides']['name'][$i],
+                'type'     => $_FILES['slides']['type'][$i],
+                'tmp_name' => $_FILES['slides']['tmp_name'][$i],
+                'error'    => $_FILES['slides']['error'][$i],
+                'size'     => $_FILES['slides']['size'][$i],
+            ];
+            if ($_FILES['slide_one']['error'] === UPLOAD_ERR_NO_FILE) continue;
+            try {
+                $fichier = handle_upload('slide_one');
+            } catch (\Throwable $ex) {
+                continue;   // une image refusee n'arrete pas les autres
+            }
+            if (!$fichier) continue;
+            DB::insert('event_slides', ['event_id' => $id, 'position' => ++$suite, 'image' => $fichier]);
+            $n++;
+        }
+
+        flash($n ? 'success' : 'error', $n
+            ? __(':n slides added.', ['n' => $n])
+            : __('No image was added. Use JPG, PNG or WebP files.'));
+        redirect("/admin/events/$id/edit");
+    }
+
+    /** Retirer une page, et refermer le trou laisse dans l'ordre. */
+    public function deleteSlide(string $id, string $sid): void
+    {
+        $id = (int)$id;
+        $p = DB::one('SELECT id, image FROM event_slides WHERE id = ? AND event_id = ?', [(int)$sid, $id]);
+        if (!$p) abort(404, 'Not found');
+
+        DB::q('DELETE FROM event_slides WHERE id = ?', [$p['id']]);
+        @unlink(ROOT . '/uploads/' . basename((string)$p['image']));
+
+        // Les positions se resserrent, sinon les fleches sauteraient un rang.
+        $reste = DB::all('SELECT id FROM event_slides WHERE event_id = ? ORDER BY position, id', [$id]);
+        foreach ($reste as $i => $q) DB::update('event_slides', ['position' => $i + 1], 'id = ?', [$q['id']]);
+        // La page montree ne doit pas depasser ce qui reste.
+        Room::setSlide($id, Room::currentSlide($id));
+
+        flash('success', __('Slide removed.'));
+        redirect("/admin/events/$id/edit");
     }
 
     public function bookingStatus(string $id): void

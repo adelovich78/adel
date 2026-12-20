@@ -1,18 +1,24 @@
 <?php
 /**
- * Salle de l'événement : écran d'attente, flux encastré, discussion,
- * nombre de présents et demande de parole.
+ * Salle de l'événement : écran d'attente, flux encastré, pages projetées,
+ * discussion, nombre de présents et demande de parole.
  */
 $titre   = tf($r, 'title');
 $avis    = tf($r, 'room_notice');
 $debut   = strtotime((string)$r['starts_at']);
 $base    = url('events/' . (int)$r['event_id'] . '/room/' . $token);
 $salle   = $embed && $embed['kind'] === 'meeting';
+$pages   = $slides ?? [];
+$montree = max(0, min((int)($slide ?? 0), count($pages)));
+// Les pages passent devant dès qu'il y en a une d'ouverte ; la vidéo
+// recule en vignette, sans jamais être rechargée — sinon le direct repart.
+$vue     = $montree > 0 ? 'slide' : 'video';
 ?>
 <main class="room" data-room
       data-poll="<?= e($base . '/poll') ?>"
       data-say="<?= e($base . '/say') ?>"
       data-hand="<?= e($base . '/hand') ?>"
+      data-slide="<?= e($base . '/slide') ?>"
       data-starts="<?= (int)$debut ?>"
       data-phase="<?= e($phase) ?>"
       data-csrf="<?= e(\App\Core\Csrf::token()) ?>">
@@ -29,7 +35,7 @@ $salle   = $embed && $embed['kind'] === 'meeting';
       </div>
     </div>
 
-    <div class="room_screen">
+    <div class="room_screen" data-room-screen data-view="<?= e($vue) ?>" data-current="<?= (int)$montree ?>">
       <?php if ($phase === 'over'): ?>
         <div class="room_wait">
           <h2 class="heading-style-h3"><?= t('This event is over') ?></h2>
@@ -37,7 +43,7 @@ $salle   = $embed && $embed['kind'] === 'meeting';
           <a class="button is-secondary margin-top margin-small" href="<?= url('events') ?>"><?= t('All events') ?></a>
         </div>
 
-      <?php elseif ($phase === 'early' || !$embed): ?>
+      <?php elseif ($phase === 'early' || (!$embed && !$pages)): ?>
         <?php /* Rien à montrer encore : l'attente est une page en soi, avec le
                  compte à rebours, pour que personne ne croie à une panne. */ ?>
         <div class="room_wait" data-room-wait>
@@ -48,15 +54,51 @@ $salle   = $embed && $embed['kind'] === 'meeting';
         </div>
 
       <?php else: ?>
-        <div class="room_frame">
+        <?php if ($embed): ?>
+        <?php /* Une seule iframe pour toute la séance : elle change de taille,
+                 jamais d'adresse, sans quoi le direct repartirait du début. */ ?>
+        <div class="room_frame" data-room-frame>
           <iframe src="<?= e($embed['src']) ?>"
                   title="<?= e($titre) ?>"
                   allow="autoplay; fullscreen; picture-in-picture<?= $salle ? '; camera; microphone; display-capture' : '' ?>"
                   allowfullscreen
                   referrerpolicy="origin"></iframe>
         </div>
+        <?php endif; ?>
+
+        <?php if ($pages): ?>
+        <?php /* Toutes les pages sont posées d'avance : on n'en montre qu'une,
+                 et le passage de l'une à l'autre est alors immédiat. */ ?>
+        <div class="room_slides" data-room-slides>
+          <?php foreach ($pages as $i => $p): ?>
+            <img class="room_slide" data-n="<?= $i + 1 ?>"
+                 src="<?= e(media_url((string)$p['image'])) ?>"
+                 alt="<?= e(((string)($p['caption'] ?? '')) ?: t('Slide :n', ['n' => $i + 1])) ?>"
+                 <?= ($i + 1) === $montree ? '' : 'hidden' ?>>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($embed && $pages): ?>
+          <button type="button" class="room_swap" data-room-swap
+                  aria-label="<?= t('Swap the slide and the video') ?>" title="<?= t('Swap the slide and the video') ?>">
+            <?= icon('swap') ?>
+          </button>
+        <?php endif; ?>
       <?php endif; ?>
     </div>
+
+    <?php if ($phase !== 'over' && $pages && !empty($staff)): ?>
+    <?php /* Commandes de l'académie : la page changée ici change chez tout le
+             monde au relevé suivant, sans que personne ne recharge quoi que ce soit. */ ?>
+    <div class="room_deck" data-room-deck>
+      <button type="button" class="button is-tiny is-secondary" data-room-prev aria-label="<?= t('Previous slide') ?>">←</button>
+      <span class="room_deck-count"><b data-room-deck-n><?= (int)$montree ?></b> / <?= count($pages) ?></span>
+      <button type="button" class="button is-tiny is-secondary" data-room-next aria-label="<?= t('Next slide') ?>">→</button>
+      <button type="button" class="button is-tiny is-ghost" data-room-hide><?= t('Video only') ?></button>
+      <span class="room_deck-help"><?= t('Arrow keys work too.') ?></span>
+    </div>
+    <?php endif; ?>
 
     <?php if ($phase !== 'over'): ?>
     <div class="room_actions">
@@ -82,7 +124,7 @@ $salle   = $embed && $embed['kind'] === 'meeting';
       </div>
     </div>
     <?php endif; ?>
-    <div class="room_side-head"><?= icon('chat') ?> <b><?= t('Chat') ?></b><?= !empty($staff) ? ' <span class="room_staff-tag">' . t('You host') . '</span>' : '' ?></div>
+    <div class="room_side-head"><?= icon('message') ?> <b><?= t('Chat') ?></b><?= !empty($staff) ? ' <span class="room_staff-tag">' . t('You host') . '</span>' : '' ?></div>
 
     <div class="room_chat" data-room-chat>
       <?php foreach ($messages as $m): ?>

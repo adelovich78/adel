@@ -364,6 +364,8 @@ function icon(string $name, string $class = ''): string
         'facebook' => '<path fill="currentColor" stroke="none" d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06C2 17.08 5.66 21.25 10.44 22v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.49-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46H15.2c-1.24 0-1.63.78-1.63 1.57v1.9h2.78l-.45 2.91h-2.33V22C18.34 21.25 22 17.08 22 12.06Z"/>',
         'waveform' => '<path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>',
         'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        'hand' => '<path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11m0-1V3.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5.2-3l-2.6-4.5a1.5 1.5 0 0 1 2.6-1.5L8 14V6.5a1.5 1.5 0 0 1 3 0z"/>',
+        'swap' => '<path d="M7 4 3 8l4 4M3 8h12a4 4 0 0 1 4 4M17 20l4-4-4-4M21 16H9a4 4 0 0 1-4-4"/>',
     ][$name] ?? '';
     return '<svg class="icon ' . e($class) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
 }

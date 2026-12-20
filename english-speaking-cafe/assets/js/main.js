@@ -533,9 +533,15 @@
   var mains    = room.querySelector('[data-room-hands]');
   var mainsNb  = room.querySelector('[data-room-hands-count]');
   var mainsListe = room.querySelector('[data-room-hands-list]');
+  var ecran    = room.querySelector('[data-room-screen]');
+  var pages    = room.querySelectorAll('.room_slide');
+  var echange  = room.querySelector('[data-room-swap]');
+  var pupitre  = room.querySelector('[data-room-deck]');
+  var pupitreN = room.querySelector('[data-room-deck-n]');
   var debut    = parseInt(room.dataset.starts, 10) * 1000;
   var phase    = room.dataset.phase;
   var dernier  = 0;
+  var montree  = ecran ? parseInt(ecran.dataset.current, 10) || 0 : 0;
 
   // On repart du dernier message déjà rendu par le serveur : sans cela le
   // premier relevé les renverrait tous et la discussion s'afficherait double.
@@ -565,6 +571,57 @@
     var colle = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
     chat.appendChild(d);
     if (colle) bas();
+  }
+
+  /* --- Pages projetées ---
+     Les images sont déjà toutes dans la page : changer de page revient à
+     en démasquer une seule. La vidéo n'est jamais touchée, elle se contente
+     de changer de place, sinon un direct repartirait du début. */
+  function montre(n) {
+    if (!ecran || !pages.length) return;
+    n = Math.max(0, Math.min(n, pages.length));
+    var avant = montree;
+    montree = n;
+    ecran.dataset.current = n;
+    Array.prototype.forEach.call(pages, function (img) {
+      img.hidden = parseInt(img.dataset.n, 10) !== n;
+    });
+    if (pupitreN) pupitreN.textContent = n;
+    // Une page qui s'ouvre passe devant ; la dernière refermée rend
+    // l'écran à la vidéo. Entre les deux on respecte le choix du visiteur.
+    if (n > 0 && avant === 0) ecran.dataset.view = 'slide';
+    if (n === 0) ecran.dataset.view = 'video';
+  }
+
+  if (echange) echange.addEventListener('click', function () {
+    ecran.dataset.view = ecran.dataset.view === 'slide' ? 'video' : 'slide';
+  });
+
+  // Commandes de l'académie : la page part au serveur, qui la sert ensuite
+  // à tout le monde ; chez elle on l'affiche sans attendre le relevé.
+  function envoiePage(n) {
+    n = Math.max(0, Math.min(n, pages.length));
+    montre(n);
+    var corps = new FormData();
+    corps.append('n', String(n));
+    fetch(room.dataset.slide, { method: 'POST', body: corps, headers: { 'X-CSRF-Token': room.dataset.csrf } })
+      .catch(function () {});
+  }
+
+  if (pupitre) {
+    var prec = room.querySelector('[data-room-prev]');
+    var suiv = room.querySelector('[data-room-next]');
+    var cache = room.querySelector('[data-room-hide]');
+    if (prec) prec.addEventListener('click', function () { envoiePage(montree - 1); });
+    if (suiv) suiv.addEventListener('click', function () { envoiePage(montree < 1 ? 1 : montree + 1); });
+    if (cache) cache.addEventListener('click', function () { envoiePage(0); });
+    document.addEventListener('keydown', function (ev) {
+      // Jamais pendant qu'on écrit un message.
+      var cible = ev.target;
+      if (cible && (cible.tagName === 'INPUT' || cible.tagName === 'TEXTAREA' || cible.isContentEditable)) return;
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); envoiePage(montree < 1 ? 1 : montree + 1); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); envoiePage(montree - 1); }
+    });
   }
 
   /* --- Compte à rebours --- */
@@ -600,6 +657,9 @@
             mainsListe.appendChild(s);
           });
         }
+        // L'académie commande les pages : chez elle, le relevé n'a rien à
+        // imposer, sinon un aller-retour réseau ferait reculer sa page.
+        if (!pupitre && typeof d.slide === 'number' && d.slide !== montree) montre(d.slide);
         (d.messages || []).forEach(function (m) { if (m.id > dernier) { dernier = m.id; ajoute(m); } });
         // L'attente se termine : la page se recharge pour montrer le flux.
         if (phase === 'early' && d.phase === 'live') location.reload();

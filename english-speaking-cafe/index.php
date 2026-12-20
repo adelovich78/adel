@@ -73,6 +73,7 @@ $r->get('/events/{id}/room/{token}', [RoomC::class, 'show']);
 $r->get('/events/{id}/room/{token}/poll', [RoomC::class, 'poll']);
 $r->post('/events/{id}/room/{token}/say', [RoomC::class, 'say']);
 $r->post('/events/{id}/room/{token}/hand', [RoomC::class, 'hand']);
+$r->post('/events/{id}/room/{token}/slide', [RoomC::class, 'slide']);
 
 // --- Tableaux de bord
 $r->get('/dashboard', [Dash::class, 'index']);
@@ -94,6 +95,8 @@ $r->post('/admin/sessions/generate', [Admin::class, 'generateSessions']);
 // Avant les routes generiques, sinon /admin/{entity}/{id}/... les avalerait
 $r->post('/admin/{entity}/{id}/send-link', [Admin::class, 'sendLink']);
 $r->get('/admin/events/{id}/room', [Admin::class, 'enterRoom']);
+$r->post('/admin/events/{id}/slides', [Admin::class, 'addSlides']);
+$r->post('/admin/events/{id}/slides/{sid}/delete', [Admin::class, 'deleteSlide']);
 $r->get('/admin/{entity}', [Admin::class, 'list']);
 $r->get('/admin/{entity}/new', [Admin::class, 'form']);
 $r->get('/admin/{entity}/{id}/edit', [Admin::class, 'form']);

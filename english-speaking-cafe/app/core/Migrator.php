@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 31;
+    public const VERSION = 32;
 
     public static function run(): void
     {
@@ -45,6 +45,7 @@ final class Migrator
         if ($v < 29) self::v29();
         if ($v < 30) self::v30();
         if ($v < 31) self::v31();
+        if ($v < 32) self::v32();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -910,6 +911,24 @@ final class Migrator
             last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (event_id, registration_id),
             KEY idx_seen (event_id, last_seen)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+
+    /** Diapositives de la salle : l'academie montre ses pages et sa camera ensemble. */
+    private static function v32(): void
+    {
+        // La page affichee en ce moment. Zero = aucune : seule la video est vue.
+        self::addColumn('events', 'slide_current', 'INT UNSIGNED NOT NULL DEFAULT 0');
+
+        DB::q("CREATE TABLE IF NOT EXISTS event_slides (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            event_id INT UNSIGNED NOT NULL,
+            position INT UNSIGNED NOT NULL DEFAULT 0,
+            image VARCHAR(190) NOT NULL,
+            caption VARCHAR(190) NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_event (event_id, position)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
 }

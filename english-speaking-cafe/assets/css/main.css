@@ -1104,8 +1104,43 @@ body.is-room { min-height: 100vh; display: flex; flex-direction: column; backgro
 .room_clock svg { width: 1.6rem; height: 1.6rem; color: var(--color-highlight); }
 .room_countdown { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); margin: .25rem 0 .75rem; color: var(--color-highlight); font-variant-numeric: tabular-nums; }
 
+/* Pages projetées : l'une des deux sources occupe l'écran, l'autre se
+   range en vignette. Seules des règles de taille changent, jamais le DOM,
+   pour que la vidéo en direct ne soit pas rechargée au passage. */
+.room_slides, .room_slide { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room_slide { object-fit: contain; background: #12100e; }
+.room_slides { background: #12100e; }
+.room_frame, .room_slides { transition: inset .25s ease, width .25s ease, height .25s ease, border-radius .25s ease; }
+
+/* La source reléguée : un coin, un cadre, et on peut cliquer dessus. */
+.room_screen[data-view="slide"] .room_frame,
+.room_screen[data-view="video"] .room_slides {
+  inset: auto 1rem 1rem auto; width: 28%; min-width: 11rem; max-width: 20rem; height: auto; aspect-ratio: 16 / 9;
+  border-radius: var(--radius-small); overflow: hidden; box-shadow: 0 .6rem 1.6rem rgba(0,0,0,.45);
+  border: 1px solid rgba(243,234,216,.22); z-index: 2;
+}
+.room_screen[data-view="video"] .room_slides { display: grid; place-items: center; }
+.room_screen[data-view="video"] .room_slide { position: relative; inset: auto; }
+
+/* Échanger les deux : un seul bouton, posé sur l'écran. */
+.room_swap { position: absolute; top: .75rem; right: .75rem; z-index: 3; width: 2.4rem; height: 2.4rem;
+  border-radius: 50%; border: 1px solid rgba(243,234,216,.25); background: rgba(18,16,14,.65);
+  color: #f3ead8; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(4px); }
+.room_swap:hover { background: rgba(18,16,14,.9); border-color: var(--color-highlight); color: var(--color-highlight); }
+.room_swap svg { width: 1.1rem; height: 1.1rem; }
+
+/* Pupitre : visible de la seule académie, sous l'écran. */
+.room_deck { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .6rem .8rem;
+  border: 1px dashed var(--color-border); border-radius: var(--radius-small); background: var(--amber-soft); }
+.room_deck-count { font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.room_deck-count b { color: var(--color-text); }
+.room_deck-help { font-size: .76rem; color: var(--color-text-muted); margin-left: auto; }
+
 .room_actions { display: flex; gap: .6rem; flex-wrap: wrap; }
-.button.is-ghost { background: transparent; }
+/* Bouton sans fond : il prend la couleur du texte autour, sans quoi il
+   disparait sur les fonds clairs comme sur les fonds sombres. */
+.button.is-ghost { background: transparent; color: var(--color-text); border-color: var(--color-border); }
+.button.is-ghost:hover { background: var(--color-surface); border-color: var(--color-text); }
 [data-room-hand][aria-pressed="true"] { background: var(--color-highlight); border-color: var(--color-highlight); color: #1f1a17; }
 
 .room_side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--color-border); background: var(--color-surface); }
@@ -1127,6 +1162,11 @@ body.is-room { min-height: 100vh; display: flex; flex-direction: column; backgro
   .room_stage { padding: 1rem 1rem 1.25rem; }
   .room_screen { min-height: 48vw; }
   .room_side { border-left: 0; border-top: 1px solid var(--color-border); max-height: 58vh; }
+  /* Sur un téléphone la vignette prend la moitié de la largeur, sinon
+     l'image du présentateur devient un timbre-poste. */
+  .room_screen[data-view="slide"] .room_frame,
+  .room_screen[data-view="video"] .room_slides { inset: auto .6rem .6rem auto; width: 44%; min-width: 0; }
+  .room_deck-help { display: none; }
 }
 /* Mains levées : visible de la seule académie, au-dessus de la discussion. */
 .room_hands { padding: .85rem 1.1rem; border-bottom: 1px solid var(--color-border); background: var(--amber-soft); }

@@ -80,6 +80,36 @@ $val = function (string $name) use ($row) {
   <?php endif; ?>
 </div>
 <?php endif; ?>
+<?php if (isset($extra['slides']) && $row): ?>
+<?php /* Pages projetees : l'academie se montre en video et fait defiler ses
+         pages en meme temps. Des images, pas un PDF : « Exporter en JPEG »
+         existe dans PowerPoint, Canva et Google Slides, et rien n'est a
+         convertir sur le serveur. */ ?>
+<div class="panel span-5">
+  <div class="panel_head"><h2 class="panel_title"><?= t('Slides') ?></h2></div>
+  <div class="roster">
+  <?php foreach ($extra['slides'] as $i => $p): ?>
+    <div class="roster_row">
+      <span><img class="slide_thumb" src="<?= e(media_url((string)$p['image'])) ?>" alt="" loading="lazy"> <b><?= $i + 1 ?></b></span>
+      <span class="row_actions">
+        <form method="post" action="<?= url('admin/events/' . (int)$row['id'] . '/slides/' . (int)$p['id'] . '/delete') ?>"
+              data-confirm="<?= t('Remove this slide?') ?>" data-confirm-ok="<?= t('Yes, remove') ?>"
+              data-confirm-cancel="<?= t('Keep it') ?>" data-confirm-title="<?= t('Are you sure?') ?>" data-confirm-danger>
+          <?= csrf_field() ?><button class="button is-tiny is-danger" type="submit"><?= icon('x') ?></button>
+        </form>
+      </span>
+    </div>
+  <?php endforeach; ?>
+  <?php if (!$extra['slides']): ?><p class="text-muted"><?= t('No slides yet.') ?></p><?php endif; ?>
+  </div>
+  <form method="post" action="<?= url('admin/events/' . (int)$row['id'] . '/slides') ?>" enctype="multipart/form-data" class="margin-top margin-small">
+    <?= csrf_field() ?>
+    <input class="form_input" type="file" name="slides[]" accept="image/jpeg,image/png,image/webp" multiple required>
+    <div class="form_help"><?= t('Export your deck as JPG or PNG, one image per slide, then pick them all at once.') ?></div>
+    <button class="button is-small margin-top margin-small" type="submit"><?= t('Add slides') ?></button>
+  </form>
+</div>
+<?php endif; ?>
 <?php if (!empty($extra['roster'])): ?>
 <div class="panel span-5">
   <div class="panel_head"><h2 class="panel_title"><?= t('Roster') ?></h2><a class="button is-tiny" href="<?= url('admin/bookings/new') ?>"><?= icon('plus') ?> Add learner</a></div>

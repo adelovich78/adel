@@ -43,6 +43,8 @@ final class RoomController
             'staff'    => $staff,
             'hands'    => $staff ? Room::hands((int)$r['event_id']) : [],
             'embed'    => Room::embed((string)$r['meeting_link']),
+            'slides'   => Room::slides((int)$r['event_id']),
+            'slide'    => Room::currentSlide((int)$r['event_id']),
             'messages' => Room::recent((int)$r['event_id']),
         ], 'room');
     }
@@ -70,6 +72,7 @@ final class RoomController
             'phase'    => $phase,
             'present'  => Room::touch((int)$r['event_id'], (int)$r['id'], $nom),
             'hands'    => $hands,
+            'slide'    => Room::currentSlide((int)$r['event_id']),
             'messages' => array_map(static fn(array $m): array => [
                 'id'    => (int)$m['id'],
                 'name'  => (string)$m['name'],
@@ -103,6 +106,19 @@ final class RoomController
         $up = (string)input('up', '0') === '1';
         Room::raiseHand((int)$r['event_id'], (int)$r['id'], $up);
         self::json(['ok' => true, 'up' => $up]);
+    }
+
+    /**
+     * Changer la page montree. Reservee a l'academie : un participant qui
+     * appellerait cette adresse ferait tourner les pages de tout le monde.
+     */
+    public function slide(string $id, string $token): void
+    {
+        $r = Room::byToken((int)$id, $token);
+        if (!$r || $r['status'] === 'cancelled' || !(int)$r['room_enabled']) self::json(['error' => 'gone'], 404);
+        if (!self::isStaff()) self::json(['error' => 'forbidden'], 403);
+
+        self::json(['ok' => true, 'slide' => Room::setSlide((int)$r['event_id'], (int)input('n', 0))]);
     }
 
     /** L'academie, reconnue a son compte : elle anime, elle ne participe pas. */

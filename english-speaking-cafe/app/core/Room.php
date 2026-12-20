@@ -214,6 +214,40 @@ final class Room
         return 'live';
     }
 
+    /* ---------------------------------------------------------------
+       Diapositives : l'académie montre ses pages et reste en vidéo.
+       Les pages sont des images déposées dans l'administration ; une
+       seule colonne en base dit laquelle tout le monde regarde, si bien
+       que le relevé qui porte déjà la discussion la porte aussi.
+       --------------------------------------------------------------- */
+
+    /** Les pages de l'événement, dans l'ordre choisi. */
+    public static function slides(int $eventId): array
+    {
+        return DB::all('SELECT id, position, image, caption FROM event_slides
+                         WHERE event_id = ? ORDER BY position, id', [$eventId]);
+    }
+
+    /** Numéro de la page montrée en ce moment ; 0 = aucune, la vidéo seule. */
+    public static function currentSlide(int $eventId): int
+    {
+        return (int)DB::val('SELECT slide_current FROM events WHERE id = ?', [$eventId]);
+    }
+
+    /**
+     * Change la page montrée à tout le monde.
+     *
+     * On borne au nombre de pages déposées : une valeur venue du navigateur
+     * ne doit jamais laisser la salle sur une page qui n'existe pas.
+     */
+    public static function setSlide(int $eventId, int $position): int
+    {
+        $total = (int)DB::val('SELECT COUNT(*) FROM event_slides WHERE event_id = ?', [$eventId]);
+        $position = max(0, min($position, $total));
+        DB::update('events', ['slide_current' => $position], 'id = ?', [$eventId]);
+        return $position;
+    }
+
     /** Adresse personnelle de la salle, donnée dans les e-mails. */
     public static function url(int $eventId, int $regId): string
     {
