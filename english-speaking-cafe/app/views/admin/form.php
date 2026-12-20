@@ -60,6 +60,19 @@ $val = function (string $name) use ($row) {
   <?php endforeach; ?>
   <?php if (!$extra['guests']): ?><p class="text-muted"><?= t('No one has registered yet.') ?></p><?php endif; ?>
   </div>
+  <?php /* Le lien de reunion n'existe souvent qu'au dernier moment : ce bouton
+           le porte a tout le monde sans toucher aux statuts. */ ?>
+  <?php if ($extra['guests'] && $row): ?>
+  <form method="post" action="<?= url('admin/events/' . (int)$row['id'] . '/send-link') ?>" class="margin-top margin-small">
+    <?= csrf_field() ?>
+    <button class="button is-small" type="submit" <?= trim((string)($row['meeting_link'] ?? '')) === '' ? 'disabled' : '' ?>>
+      <?= t('Send the link to everyone') ?>
+    </button>
+    <?php if (trim((string)($row['meeting_link'] ?? '')) === ''): ?>
+      <p class="form_help"><?= t('Add the meeting link above and save, then this button sends it.') ?></p>
+    <?php endif; ?>
+  </form>
+  <?php endif; ?>
 </div>
 <?php endif; ?>
 <?php if (!empty($extra['roster'])): ?>
@@ -71,6 +84,17 @@ $val = function (string $name) use ($row) {
       <span class="row_actions"><?php if (!in_array($r['status'], ['cancelled'], true)): ?><form method="post" action="<?= url('admin/bookings/' . (int)$r['id'] . '/status') ?>" data-confirm="Cancel this learner’s booking?" data-confirm-text="Seat is released and the waitlist moves up." data-confirm-ok="Yes, cancel" data-confirm-cancel="Keep it" data-confirm-title="<?= t('Are you sure?') ?>" data-confirm-danger><?= csrf_field() ?><input type="hidden" name="status" value="cancelled"><button class="button is-tiny is-danger" type="submit"><?= icon('x') ?></button></form><?php endif; ?></span></div>
   <?php endforeach; ?>
   </div>
+  <?php if ($row && ($row['mode'] ?? '') === 'online'): ?>
+  <form method="post" action="<?= url('admin/sessions/' . (int)$row['id'] . '/send-link') ?>" class="margin-top margin-small">
+    <?= csrf_field() ?>
+    <button class="button is-small" type="submit" <?= trim((string)($row['meeting_link'] ?? '')) === '' ? 'disabled' : '' ?>>
+      <?= t('Send the link to everyone') ?>
+    </button>
+    <?php if (trim((string)($row['meeting_link'] ?? '')) === ''): ?>
+      <p class="form_help"><?= t('Add the meeting link above and save, then this button sends it.') ?></p>
+    <?php endif; ?>
+  </form>
+  <?php endif; ?>
 </div>
 <?php endif; ?>
 </div>

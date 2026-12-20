@@ -86,6 +86,8 @@ $r->post('/admin/settings', [Admin::class, 'saveSettings']);
 $r->post('/admin/payments/{id}/paid', [Admin::class, 'markPaid']);
 $r->post('/admin/bookings/{id}/status', [Admin::class, 'bookingStatus']);
 $r->post('/admin/sessions/generate', [Admin::class, 'generateSessions']);
+// Avant les routes generiques, sinon /admin/{entity}/{id}/... les avalerait
+$r->post('/admin/{entity}/{id}/send-link', [Admin::class, 'sendLink']);
 $r->get('/admin/{entity}', [Admin::class, 'list']);
 $r->get('/admin/{entity}/new', [Admin::class, 'form']);
 $r->get('/admin/{entity}/{id}/edit', [Admin::class, 'form']);

@@ -202,6 +202,79 @@ final class Mailer
      * $setupToken, quand il est fourni, ouvre le lien de creation de mot de passe
      * du compte qui vient d'etre cree pour elle.
      */
+    /** Bouton « rejoindre », vide tant qu'aucun lien n'est renseigne. */
+    private static function joinButton(?string $lien): string
+    {
+        $lien = trim((string)$lien);
+        if ($lien === '') return '';
+        return '<p style="margin:18px 0"><a href="' . e($lien) . '" style="background:#1B4332;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;display:inline-block">'
+            . e(__('Join the meeting')) . '</a></p>'
+            . '<p style="font-size:13px;color:#5E6E80">' . e($lien) . '</p>';
+    }
+
+    /**
+     * Envoie le lien de visioconference a tous les inscrits d'un evenement.
+     *
+     * Declenche a la main depuis la fiche de l'evenement : le lien d'une
+     * reunion n'existe souvent qu'une heure avant, bien apres les
+     * inscriptions. Rend le nombre de personnes prevenues.
+     */
+    public static function eventLinkBlast(int $eventId): int
+    {
+        $e = DB::one('SELECT id, title, title_tr, starts_at, meeting_link FROM events WHERE id = ?', [$eventId]);
+        if (!$e || trim((string)$e['meeting_link']) === '') return 0;
+
+        $lien  = trim((string)$e['meeting_link']);
+        $titre = tf($e, 'title');
+        $quand = date('d.m.Y · H:i', strtotime((string)$e['starts_at']));
+
+        $gens = DB::all("SELECT r.id, u.first_name, u.last_name, u.email
+                           FROM event_registrations r JOIN users u ON u.id = r.user_id
+                          WHERE r.event_id = ? AND r.status IN ('pending','confirmed')", [$eventId]);
+
+        $n = 0;
+        foreach ($gens as $g) {
+            if (!$g['email']) continue;
+            $ok = self::send((string)$g['email'], __('Join link — :title', ['title' => $titre]),
+                '<p>' . e(__('Hello :name,', ['name' => trim($g['first_name'] . ' ' . $g['last_name'])])) . '</p>'
+                . '<p>' . e(__('Here is the link to join :title on :date.', ['title' => $titre, 'date' => $quand])) . '</p>'
+                . self::joinButton($lien)
+                . self::cancelFooter((int)$g['id']));
+            if ($ok) $n++;
+        }
+        return $n;
+    }
+
+    /** Meme chose pour un creneau de cours en ligne. */
+    public static function sessionLinkBlast(int $sessionId): int
+    {
+        $s = DB::one('SELECT s.id, s.starts_at, s.meeting_link, p.name AS program_name, p.name_tr AS program_name_tr
+                        FROM sessions s JOIN programs p ON p.id = s.program_id WHERE s.id = ?', [$sessionId]);
+        if (!$s || trim((string)$s['meeting_link']) === '') return 0;
+
+        $lien  = trim((string)$s['meeting_link']);
+        $titre = tf($s, 'program_name');
+        $quand = date('d.m.Y · H:i', strtotime((string)$s['starts_at']));
+
+        $gens = DB::all("SELECT b.id, u.first_name, u.last_name, u.email, payer.email AS payer_email
+                           FROM bookings b
+                           JOIN users u ON u.id = b.user_id
+                           JOIN users payer ON payer.id = b.booked_by
+                          WHERE b.session_id = ? AND b.status IN ('pending','confirmed')", [$sessionId]);
+
+        $n = 0;
+        foreach ($gens as $g) {
+            $to = (string)($g['payer_email'] ?: $g['email']);
+            if (!$to) continue;
+            $ok = self::send($to, __('Join link — :title', ['title' => $titre]),
+                '<p>' . e(__('Hello :name,', ['name' => trim($g['first_name'] . ' ' . $g['last_name'])])) . '</p>'
+                . '<p>' . e(__('Here is the link to join :title on :date.', ['title' => $titre, 'date' => $quand])) . '</p>'
+                . self::joinButton($lien));
+            if ($ok) $n++;
+        }
+        return $n;
+    }
+
     /**
      * Pied de page des courriers d'evenement : le lien qui libere la place.
      *
@@ -225,7 +298,7 @@ final class Mailer
      */
     public static function eventReminder(int $regId, string $kind): bool
     {
-        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price,
+        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price, e.meeting_link,
                              u.first_name, u.last_name, u.email
                       FROM event_registrations r
                       JOIN events e ON e.id = r.event_id
@@ -257,12 +330,13 @@ final class Mailer
             '<p>' . e(__('Hello :name,', ['name' => $name])) . '</p>'
             . '<p>' . e($phrase) . '</p>'
             . $detail
+            . self::joinButton((string)$r['meeting_link'])
             . self::cancelFooter($regId));
     }
 
     public static function eventRegistered(int $regId, ?string $setupToken = null): void
     {
-        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price,
+        $r = DB::one('SELECT r.status, e.title, e.title_tr, e.starts_at, e.location, e.price, e.meeting_link,
                              u.first_name, u.last_name, u.email
                       FROM event_registrations r
                       JOIN events e ON e.id = r.event_id
@@ -297,6 +371,7 @@ final class Mailer
             '<p>' . e(__('Hello :name,', ['name' => $name])) . '</p>'
             . '<p>' . e($lead) . '</p>'
             . $detail
+            . self::joinButton((string)$r['meeting_link'])
             . $account
             . '<p>' . e(__('If anything changes in the meantime, simply reply to this email.')) . '</p>'
             . self::cancelFooter($regId));

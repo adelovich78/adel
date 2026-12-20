@@ -1229,4 +1229,15 @@ return [
     'Cancelling frees your seat and stops the reminders for this event. You can register again later if there is still room.' => 'İptal, yerinizi serbest bırakır ve bu etkinliğin hatırlatmalarını durdurur. Yer kalırsa daha sonra yeniden kayıt olabilirsiniz.',
     'Your place is cancelled. Thank you for letting us know.' => 'Yeriniz iptal edildi. Bildirdiğiniz için teşekkürler.',
     'Reminder key — the address /tasks/KEY runs the reminders if the cPanel cron cannot' => 'Hatırlatma anahtarı — cPanel görevi çalışmazsa /tasks/ANAHTAR adresi hatırlatmaları gönderir',
+
+    // Lien de visioconference envoye par l'academie
+    'Join link — :title' => 'Katılım bağlantısı — :title',
+    'Here is the link to join :title on :date.' => ':date tarihli :title etkinliğine katılım bağlantınız:',
+    'Join the meeting' => 'Toplantıya katıl',
+    'Send the link to everyone' => 'Bağlantıyı herkese gönder',
+    'Add the meeting link above and save, then this button sends it.' => 'Yukarıya toplantı bağlantısını ekleyip kaydedin, ardından bu düğme gönderir.',
+    ':n people have received the link.' => ':n kişiye bağlantı gönderildi.',
+    'Nothing was sent: add the meeting link first, and check that someone is registered.' => 'Hiçbir şey gönderilmedi: önce toplantı bağlantısını ekleyin ve kayıtlı kişi olduğundan emin olun.',
+    'Meeting link (Zoom / Meet)' => 'Toplantı bağlantısı (Zoom / Meet)',
+    'Sent with the reminders, and with the Send the link button below' => 'Hatırlatmalarla ve aşağıdaki gönderme düğmesiyle iletilir',
 ];

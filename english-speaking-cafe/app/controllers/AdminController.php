@@ -126,7 +126,9 @@ final class AdminController
                     ['title', 'text', 'Title (English)', 'required' => true], ['title_tr', 'text', 'Title (Turkish)'], ['description', 'textarea', 'Description (English)'], ['description_tr', 'textarea', 'Description (Turkish)'],
                     ['starts_at', 'datetime', 'Starts', 'required' => true], ['ends_at', 'datetime', 'Ends'],
                     ['capacity', 'number', 'Capacity'], ['price', 'decimal', 'Price'], ['min_level', 'select', 'Min level', 'options' => self::levels()],
-                    ['location', 'text', 'Location'], ['image', 'image', 'Image'], ['is_published', 'bool', 'Published'],
+                    ['location', 'text', 'Location'],
+                    ['meeting_link', 'text', 'Meeting link (Zoom / Meet)', 'help' => 'Sent with the reminders, and with the Send the link button below'],
+                    ['image', 'image', 'Image'], ['is_published', 'bool', 'Published'],
                 ],
             ],
             'registrations' => [
@@ -429,6 +431,28 @@ final class AdminController
         Payment::markPaid((int)$id, 'manual_' . date('Ymd'));
         flash('success', 'Payment marked as paid.');
         back();
+    }
+
+    /**
+     * Envoie le lien de visioconference a tout le monde, d'un clic.
+     *
+     * Le lien d'une reunion n'existe souvent qu'au dernier moment : il faut
+     * pouvoir prevenir les inscrits apres coup, sans toucher a leur statut.
+     */
+    public function sendLink(string $entity, string $id): void
+    {
+        $id = (int)$id;
+        $n = match ($entity) {
+            'events'   => Mailer::eventLinkBlast($id),
+            'sessions' => Mailer::sessionLinkBlast($id),
+            default    => -1,
+        };
+        if ($n < 0) abort(404, 'Not found');
+
+        flash($n ? 'success' : 'error', $n
+            ? __(':n people have received the link.', ['n' => $n])
+            : __('Nothing was sent: add the meeting link first, and check that someone is registered.'));
+        redirect("/admin/$entity/$id/edit");
     }
 
     public function bookingStatus(string $id): void

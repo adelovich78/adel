@@ -9,7 +9,7 @@ namespace App\Core;
 
 final class Migrator
 {
-    public const VERSION = 29;
+    public const VERSION = 30;
 
     public static function run(): void
     {
@@ -43,6 +43,7 @@ final class Migrator
         if ($v < 27) self::v27();
         if ($v < 28) self::v28();
         if ($v < 29) self::v29();
+        if ($v < 30) self::v30();
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('schema_version', ?, 'Schema version') ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", [(string)self::VERSION]);
     }
 
@@ -859,5 +860,16 @@ final class Migrator
         // Cle du cron : elle protege l'adresse qui declenche les rappels.
         DB::q("INSERT INTO settings (`key`, `value`, label) VALUES ('cron_key', ?, 'Reminder cron key')
                ON DUPLICATE KEY UPDATE `key` = `key`", [bin2hex(random_bytes(12))]);
+    }
+
+    /**
+     * v30 — Lien de visioconference sur un evenement.
+     *
+     * Les cours en avaient deja un ; les evenements n'avaient que le lieu, si
+     * bien qu'un atelier en ligne n'avait aucun moyen d'etre rejoint.
+     */
+    private static function v30(): void
+    {
+        self::addColumn('events', 'meeting_link', 'VARCHAR(255) NULL');
     }
 }
