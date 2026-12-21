@@ -209,7 +209,7 @@ değiştirir; geri alınamaz, bu yüzden onay sorar.
   otomatik olarak güncellenir.
 
 > **Kategoriler hazır gelir.** Oto elektrik, akü, aydınlatma, bakım ve
-> aksesuar için 33 kategori ve 201 alt kategori sistemde tanımlıdır
+> aksesuar için 34 kategori ve 206 alt kategori sistemde tanımlıdır
 > (akü, ampul & lamba, sigorta & röle, filtre, klima, lastik & jant,
 > güvenlik ekipmanı, el aletleri, motosiklet ve diğerleri). Ürün
 > eklerken bunları listeden seçersiniz; eksik olanı kendiniz

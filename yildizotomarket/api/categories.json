@@ -488,6 +488,32 @@
   ]
  },
  {
+  "tr": "Motor yağı",
+  "en": "Engine oil",
+  "subs": [
+   {
+    "tr": "Mineral motor yağı",
+    "en": "Mineral engine oil"
+   },
+   {
+    "tr": "Yarı sentetik motor yağı",
+    "en": "Semi-synthetic engine oil"
+   },
+   {
+    "tr": "Tam sentetik motor yağı",
+    "en": "Fully synthetic engine oil"
+   },
+   {
+    "tr": "Ticari & ağır vasıta motor yağı",
+    "en": "Commercial & heavy-duty engine oil"
+   },
+   {
+    "tr": "Motosiklet motor yağı (2T / 4T)",
+    "en": "Motorcycle engine oil (2T / 4T)"
+   }
+  ]
+ },
+ {
   "tr": "Motor bakım & katkılar",
   "en": "Engine care & additives",
   "subs": [
