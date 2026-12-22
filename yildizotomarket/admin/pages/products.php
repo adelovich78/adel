@@ -48,16 +48,19 @@ function handle_products(array $CFG): void
             while ($idx($id) !== null) $id = $base . '-' . $n++;
         }
 
-        $img = handle_upload($_FILES['photo'] ?? [], $id, (int)$CFG['max_upload_mb']);
+        $img = handle_upload($_FILES['photo'] ?? [], $id, (int)$CFG['max_upload_mb'],
+            (string)($_POST['photo_b64'] ?? ''));
         if ($i === null && !$img) throw new RuntimeException('Yeni ürün için bir fotoğraf seçin.');
 
         // Galerie : photos additionnelles
         $gallery = $i !== null ? $list[$i]['gallery'] : [];
         foreach (array_values((array)($_POST['gallery_keep'] ?? [])) as $keep) { /* conservées telles quelles */ }
         $gallery = array_values(array_intersect($gallery, (array)($_POST['gallery_keep'] ?? $gallery)));
+        $gYedek = array_values((array)($_POST['gallery_b64'] ?? []));
         foreach (files_from('gallery') as $k => $gf) {
             if (count($gallery) >= 5) break;
-            $u = handle_upload($gf, $id . '-g' . $k, (int)$CFG['max_upload_mb']);
+            $u = handle_upload($gf, $id . '-g' . $k, (int)$CFG['max_upload_mb'],
+                (string)($gYedek[$k] ?? ''));
             if ($u) $gallery[] = $u;
         }
 

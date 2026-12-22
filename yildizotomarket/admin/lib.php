@@ -10,19 +10,31 @@ function check_csrf(): void
     if (hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) return;
     http_response_code(400);
     header('Content-Type: text/html; charset=utf-8');
+    // POST tamamen boşsa ama gövde doluysa istek post_max_size sınırını aşmıştır:
+    // PHP bu durumda $_POST'u da $_FILES'ı da siler, jeton kaybolmuş gibi görünür.
+    $buyuk = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$_POST
+        && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
     // Oturum boşsa sorun jeton değil, çerezin saklanmamasıdır: ayrı mesaj verilir.
-    $lost = empty($_SESSION['csrf']);
-    $msg = $lost
-        ? 'Oturum çerezi tarayıcınızda saklanamadı, bu yüzden giriş tamamlanamıyor.'
-        : 'Geçersiz istek. Sayfayı yenileyip tekrar deneyin.';
-    $tip = $lost
+    $lost = !$buyuk && empty($_SESSION['csrf']);
+    $sinir = max(1, (int)floor(ini_bytes((string)ini_get('post_max_size')) / (1024 * 1024)));
+    $msg = $buyuk
+        ? 'Gönderdiğiniz veri sunucunun izin verdiği boyutu aştı (en fazla ' . $sinir . ' MB).'
+        : ($lost
+            ? 'Oturum çerezi tarayıcınızda saklanamadı, bu yüzden giriş tamamlanamıyor.'
+            : 'Geçersiz istek. Sayfayı yenileyip tekrar deneyin.');
+    $tip = $buyuk
+        ? '<ul style="line-height:1.8">'
+          . '<li>Daha az fotoğraf seçin: önce ana fotoğrafı kaydedin, ek fotoğrafları sonra ekleyin.</li>'
+          . '<li>Çok büyük fotoğraflar yerine telefonunuzun normal çözünürlüğünü kullanın.</li>'
+          . '</ul>'
+        : ($lost
         ? '<ul style="line-height:1.8">'
           . '<li>Tarayıcınızda çerezleri açın (gizli sekme veya çerez engelleyici kullanmayın).</li>'
           . '<li>Siteye her zaman aynı adresten girin: <b>www</b> ile ve <b>www</b> olmadan karışık kullanmayın.</li>'
           . '<li>Sitede SSL (https) varsa adresi <b>https://</b> ile açın.</li>'
           . '<li>Sorun sürerse cPanel Dosya Yöneticisi\'nden <code>shop-data/sessions</code> klasörünü silin.</li>'
           . '</ul>'
-        : '';
+        : '');
     exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<div style="max-width:620px;margin:60px auto;padding:0 20px;font:16px/1.6 system-ui,sans-serif;color:#1b2335">'
         . '<h1 style="font-size:20px;margin:0 0 12px">' . $msg . '</h1>' . $tip
@@ -126,44 +138,68 @@ function upload_shrink_script(): string
         . 'im.src=url;}'
         . 'function imza(inp){var o="",l=inp.files||[];'
         . 'for(var i=0;i<l.length;i++)o+=l[i].name+":"+l[i].size+";";return o;}'
+        // Her fotoğrafın bir kopyası gizli alana yazılır: sunucu dosyayı geçici
+        // klasöre yazamazsa (hata 6/7) kayıt bu kopyadan tamamlanır.
+        . 'function yedekTemizle(inp){var f=inp.form;if(!f)return;'
+        . 'var e=f.querySelectorAll(\'input[data-yedek="\'+inp.id+\'"]\');'
+        . 'for(var i=0;i<e.length;i++)e[i].parentNode.removeChild(e[i]);}'
+        . 'function yedekYaz(inp,ds,bitti){var f=inp.form;'
+        . 'if(!f||!window.FileReader)return bitti();'
+        . 'yedekTemizle(inp);'
+        . 'var ad=inp.id==="gallery"?"gallery_b64[]":"photo_b64";'
+        . 'var kalan=ds.length,cik=[];if(!kalan)return bitti();'
+        . 'function koy(){for(var j=0;j<ds.length;j++){'
+        . 'var el=document.createElement("input");el.type="hidden";el.name=ad;'
+        . 'el.value=cik[j]||"";el.setAttribute("data-yedek",inp.id);f.appendChild(el);}bitti();}'
+        . 'ds.forEach(function(d,i){var r=new FileReader();'
+        . 'function son(){if(--kalan>0)return;koy();}'
+        . 'r.onerror=son;'
+        . 'r.onload=function(){var v=String(r.result||"");'
+        . 'if(/^data:image\\/(jpeg|png|webp);base64,/.test(v))cik[i]=v;son();};'
+        . 'r.readAsDataURL(d);});}'
         . 'function bagla(inp){'
         . 'if(!inp||!window.DataTransfer||!window.File)return;'
         . 'inp.addEventListener("change",function(){'
         . 'if(inp.dataset.imza&&inp.dataset.imza===imza(inp))return;'
-        . 'var liste=Array.prototype.slice.call(inp.files||[]);if(!liste.length)return;'
+        . 'var liste=Array.prototype.slice.call(inp.files||[]);'
+        . 'if(!liste.length){yedekTemizle(inp);inp.dataset.imza="";return;}'
         . 'bekleyen++;kilit();'
         . 'var sonuc=[],kalan=liste.length;'
         . 'liste.forEach(function(f,i){kucult(f,function(y){sonuc[i]=y;if(--kalan===0){'
         . 'try{var dt=new DataTransfer();sonuc.forEach(function(z){dt.items.add(z);});'
         . 'inp.files=dt.files;inp.dataset.imza=imza(inp);}catch(e){}'
-        . 'bekleyen--;kilit();'
         . 'var pv=document.getElementById("pv");'
         . 'if(pv&&inp.id==="photo"&&inp.files[0])pv.src=URL.createObjectURL(inp.files[0]);'
+        . 'yedekYaz(inp,Array.prototype.slice.call(inp.files||[]),function(){bekleyen--;kilit();});'
         . '}});});});}'
         . 'bagla(document.getElementById("photo"));bagla(document.getElementById("gallery"));'
         . '})();</script>';
 }
 
-/** Traitement d'une image importée : redimensionnement + conversion WEBP. */
-function handle_upload(array $f, string $id, int $maxMb): ?string
+/**
+ * Tarayıcının hazırladığı data:image/... dizesini çözer.
+ * Sunucu geçici yükleme klasörüne yazamadığında (hata 6 ve 7) fotoğraf buradan gelir.
+ */
+function b64_image(string $s, int $maxMb): ?string
 {
-    if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
-    // 1 ve 2: dosya sunucunun sınırını aşıyor. Kullanıcıya gerçek sınırı söyle.
-    if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE) {
-        throw new RuntimeException('Fotoğraf sunucunun izin verdiği boyutu aşıyor (en fazla '
-            . upload_limit_mb($maxMb) . ' MB). Fotoğrafı küçültüp tekrar deneyin.');
-    }
-    if ($f['error'] === UPLOAD_ERR_PARTIAL) throw new RuntimeException('Fotoğraf eksik yüklendi, tekrar deneyin.');
-    if ($f['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('Fotoğraf yüklenemedi (hata ' . $f['error'] . ').');
-    if ($f['size'] > $maxMb * 1024 * 1024) throw new RuntimeException("Fotoğraf en fazla {$maxMb} MB olabilir.");
-    $info = @getimagesize($f['tmp_name']);
+    if (!preg_match('~^data:image/(?:jpeg|png|webp);base64,~i', $s, $m)) return null;
+    $veri = base64_decode(substr($s, strlen($m[0])), true);
+    if ($veri === false || strlen($veri) < 64) return null;
+    if (strlen($veri) > $maxMb * 1024 * 1024) throw new RuntimeException("Fotoğraf en fazla {$maxMb} MB olabilir.");
+    return $veri;
+}
+
+/** Bellekteki bir fotoğrafı küçültüp WEBP olarak kaydeder, adresini döndürür. */
+function save_image_bytes(string $veri, string $id): string
+{
+    $info = @getimagesizefromstring($veri);
     $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
     if (!$info || !isset($types[$info[2]])) throw new RuntimeException('Sadece JPG, PNG veya WEBP fotoğraf yüklenebilir.');
     ensure_data_dir();
     $name = $id . '-' . bin2hex(random_bytes(3));
 
     if (function_exists('imagecreatefromstring') && function_exists('imagewebp')) {
-        $src = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
+        $src = @imagecreatefromstring($veri);
         if ($src) {
             [$w, $hh] = [imagesx($src), imagesy($src)];
             $k = min(1, 900 / $w, 1200 / $hh);
@@ -177,8 +213,39 @@ function handle_upload(array $f, string $id, int $maxMb): ?string
         }
     }
     $ext = $types[$info[2]];
-    if (!move_uploaded_file($f['tmp_name'], UPLOAD_DIR . "/$name.$ext")) throw new RuntimeException('Fotoğraf kaydedilemedi.');
+    if (@file_put_contents(UPLOAD_DIR . "/$name.$ext", $veri) === false) {
+        throw new RuntimeException('Fotoğraf kaydedilemedi. Disk alanınız dolmuş olabilir.');
+    }
     return UPLOAD_URL . "/$name.$ext";
+}
+
+/** Traitement d'une image importée : redimensionnement + conversion WEBP. */
+function handle_upload(array $f, string $id, int $maxMb, string $yedek = ''): ?string
+{
+    $hata = $f['error'] ?? UPLOAD_ERR_NO_FILE;
+    // Dosya sunucuya ulaşamadıysa tarayıcının hazırladığı kopya kullanılır:
+    // böylece geçici klasör sorunlarında (hata 6/7) yükleme yine de tamamlanır.
+    if ($hata !== UPLOAD_ERR_OK && $yedek !== '') {
+        $veri = b64_image($yedek, $maxMb);
+        if ($veri !== null) return save_image_bytes($veri, $id);
+    }
+    if ($hata === UPLOAD_ERR_NO_FILE) return null;
+    // 1 ve 2: dosya sunucunun sınırını aşıyor. Kullanıcıya gerçek sınırı söyle.
+    if ($hata === UPLOAD_ERR_INI_SIZE || $hata === UPLOAD_ERR_FORM_SIZE) {
+        throw new RuntimeException('Fotoğraf sunucunun izin verdiği boyutu aşıyor (en fazla '
+            . upload_limit_mb($maxMb) . ' MB). Fotoğrafı küçültüp tekrar deneyin.');
+    }
+    if ($hata === UPLOAD_ERR_PARTIAL) throw new RuntimeException('Fotoğraf eksik yüklendi, tekrar deneyin.');
+    if ($hata === UPLOAD_ERR_NO_TMP_DIR || $hata === UPLOAD_ERR_CANT_WRITE) {
+        throw new RuntimeException('Sunucu, gönderilen dosyayı geçici klasöre yazamadı (hata ' . $hata . '). '
+            . 'Hosting firmanızdan PHP geçici yükleme klasörünü (upload_tmp_dir) ve disk kotanızı kontrol etmesini isteyin.');
+    }
+    if ($hata !== UPLOAD_ERR_OK) throw new RuntimeException('Fotoğraf yüklenemedi (hata ' . $hata . ').');
+    if ($f['size'] > $maxMb * 1024 * 1024) throw new RuntimeException("Fotoğraf en fazla {$maxMb} MB olabilir.");
+    if (!is_uploaded_file((string)$f['tmp_name'])) throw new RuntimeException('Fotoğraf yüklenemedi, tekrar deneyin.');
+    $veri = @file_get_contents($f['tmp_name']);
+    if ($veri === false || $veri === '') throw new RuntimeException('Fotoğraf okunamadı, tekrar deneyin.');
+    return save_image_bytes($veri, $id);
 }
 
 function delete_upload(?string $url): void
