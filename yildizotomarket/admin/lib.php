@@ -12,11 +12,15 @@ function check_csrf(): void
     header('Content-Type: text/html; charset=utf-8');
     // POST tamamen boşsa ama gövde doluysa istek post_max_size sınırını aşmıştır:
     // PHP bu durumda $_POST'u da $_FILES'ı da siler, jeton kaybolmuş gibi görünür.
-    $buyuk = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$_POST
-        && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
+    $gelen = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    $tavan = ini_bytes((string)ini_get('post_max_size'));
+    // Jeton hiç gelmediyse ve gövde sınıra yakınsa, gövde yolda kesilmiştir.
+    $buyuk = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $gelen > 0
+        && !isset($_POST['csrf'])
+        && (!$_POST || ($tavan > 0 && $gelen > $tavan * 0.9));
     // Oturum boşsa sorun jeton değil, çerezin saklanmamasıdır: ayrı mesaj verilir.
     $lost = !$buyuk && empty($_SESSION['csrf']);
-    $sinir = max(1, (int)floor(ini_bytes((string)ini_get('post_max_size')) / (1024 * 1024)));
+    $sinir = max(1, (int)floor($tavan / (1024 * 1024)));
     $msg = $buyuk
         ? 'Gönderdiğiniz veri sunucunun izin verdiği boyutu aştı (en fazla ' . $sinir . ' MB).'
         : ($lost
@@ -38,7 +42,14 @@ function check_csrf(): void
     exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<div style="max-width:620px;margin:60px auto;padding:0 20px;font:16px/1.6 system-ui,sans-serif;color:#1b2335">'
         . '<h1 style="font-size:20px;margin:0 0 12px">' . $msg . '</h1>' . $tip
-        . '<p><a href="./" style="color:#1f4f9c">Giriş sayfasına dön</a></p></div>');
+        . '<p><a href="./" style="color:#1f4f9c">Giriş sayfasına dön</a></p>'
+        // Sorun sürerse bu satırı bize iletin: sebebi buradan anlaşılır.
+        . '<p style="margin-top:28px;font-size:12px;color:#7b8498">Teknik bilgi · gönderilen '
+        . ($gelen < 1024 ? $gelen . ' B' : number_format($gelen / 1024, 0, ',', '.') . ' KB')
+        . ' · sunucu sınırı ' . $sinir . ' MB · alan '
+        . count($_POST) . ' · dosya ' . count($_FILES) . ' · jeton '
+        . (isset($_POST['csrf']) ? 'var' : 'yok') . ' · oturum '
+        . (empty($_SESSION['csrf']) ? 'yok' : 'var') . '</p></div>');
 }
 function flash(string $msg, string $type = 'ok'): void { $_SESSION['flash'][] = [$type, $msg]; }
 function go(string $q = ''): never { header('Location: ./' . ($q !== '' ? (str_starts_with($q, '?') ? $q : '?' . $q) : ''), true, 303); exit; }
@@ -144,25 +155,39 @@ function upload_shrink_script(): string
         . 'var e=f.querySelectorAll(\'input[data-yedek="\'+inp.id+\'"]\');'
         . 'for(var i=0;i<e.length;i++)e[i].parentNode.removeChild(e[i]);}'
         . 'function yedekYaz(inp,ds,bitti){var f=inp.form;'
-        . 'if(!f||!window.FileReader)return bitti();'
+        . 'if(!f||!window.FileReader)return bitti(false);'
         . 'yedekTemizle(inp);'
         . 'var ad=inp.id==="gallery"?"gallery_b64[]":"photo_b64";'
-        . 'var kalan=ds.length,cik=[];if(!kalan)return bitti();'
-        . 'function koy(){for(var j=0;j<ds.length;j++){'
+        . 'var kalan=ds.length,cik=[];if(!kalan)return bitti(false);'
+        . 'function koy(){var tam=true;for(var j=0;j<ds.length;j++){'
         . 'var el=document.createElement("input");el.type="hidden";el.name=ad;'
-        . 'el.value=cik[j]||"";el.setAttribute("data-yedek",inp.id);f.appendChild(el);}bitti();}'
+        . 'el.value=cik[j]||"";if(!cik[j])tam=false;'
+        . 'el.setAttribute("data-yedek",inp.id);f.appendChild(el);}bitti(tam);}'
         . 'ds.forEach(function(d,i){var r=new FileReader();'
         . 'function son(){if(--kalan>0)return;koy();}'
         . 'r.onerror=son;'
         . 'r.onload=function(){var v=String(r.result||"");'
         . 'if(/^data:image\\/(jpeg|png|webp);base64,/.test(v))cik[i]=v;son();};'
         . 'r.readAsDataURL(d);});}'
+        // Kopya hazır olunca dosya alanı boşaltılır: istek iki kat değil,
+        // tek kopya taşır ve sunucunun yükleme sınırına hiç takılmaz.
+        . 'function durum(inp,yazi){var f=inp.form;if(!f)return;'
+        . 'var d=f.querySelector(\'[data-durum="\'+inp.id+\'"]\');'
+        . 'if(!d){d=document.createElement("div");d.className="hint";'
+        . 'd.setAttribute("data-durum",inp.id);d.style.color="#1b7f4b";d.style.fontWeight="600";'
+        . 'inp.parentNode.insertBefore(d,inp.nextSibling);}d.textContent=yazi;d.style.display=yazi?"":"none";}'
+        . 'function koru(f){if(!f||f.dataset.koruma)return;f.dataset.koruma="1";'
+        . 'f.addEventListener("submit",function(ev){var ph=document.getElementById("photo");'
+        . 'if(ph&&ph.getAttribute("data-zorunlu")&&!(ph.files||[]).length'
+        . '&&!f.querySelector(\'input[name="photo_b64"]\')){ev.preventDefault();'
+        . 'alert("Yeni ürün için bir fotoğraf seçin.");}});}'
         . 'function bagla(inp){'
         . 'if(!inp||!window.DataTransfer||!window.File)return;'
+        . 'koru(inp.form);'
         . 'inp.addEventListener("change",function(){'
         . 'if(inp.dataset.imza&&inp.dataset.imza===imza(inp))return;'
         . 'var liste=Array.prototype.slice.call(inp.files||[]);'
-        . 'if(!liste.length){yedekTemizle(inp);inp.dataset.imza="";return;}'
+        . 'if(!liste.length){yedekTemizle(inp);durum(inp,"");inp.dataset.imza="";return;}'
         . 'bekleyen++;kilit();'
         . 'var sonuc=[],kalan=liste.length;'
         . 'liste.forEach(function(f,i){kucult(f,function(y){sonuc[i]=y;if(--kalan===0){'
@@ -170,7 +195,11 @@ function upload_shrink_script(): string
         . 'inp.files=dt.files;inp.dataset.imza=imza(inp);}catch(e){}'
         . 'var pv=document.getElementById("pv");'
         . 'if(pv&&inp.id==="photo"&&inp.files[0])pv.src=URL.createObjectURL(inp.files[0]);'
-        . 'yedekYaz(inp,Array.prototype.slice.call(inp.files||[]),function(){bekleyen--;kilit();});'
+        . 'yedekYaz(inp,Array.prototype.slice.call(inp.files||[]),function(tam){'
+        . 'var n=(inp.files||[]).length;'
+        . 'if(tam){try{inp.files=new DataTransfer().files;inp.dataset.imza="";}catch(e){tam=false;}}'
+        . 'durum(inp,tam?(inp.id==="gallery"?"\u2713 Ek fotoğraflar hazır":"\u2713 Fotoğraf hazır"):"");'
+        . 'bekleyen--;kilit();});'
         . '}});});});}'
         . 'bagla(document.getElementById("photo"));bagla(document.getElementById("gallery"));'
         . '})();</script>';

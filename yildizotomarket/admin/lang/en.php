@@ -841,6 +841,8 @@ return [
 
 // ---------- Betik ve öznitelik içindeki metinler ----------
 'lit' => [
+'\u2713 Fotoğraf hazır' => '\u2713 Photo ready',
+'\u2713 Ek fotoğraflar hazır' => '\u2713 Extra photos ready',
 'Dönüştürülüyor…' => 'Converting…',
 '" fotoğraf dönüştürüldü · "' => '" photo(s) converted · "',
 '" (%{o} daha küçük)"' => '" ({o}% smaller)"',

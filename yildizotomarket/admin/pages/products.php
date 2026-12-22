@@ -56,10 +56,14 @@ function handle_products(array $CFG): void
         $gallery = $i !== null ? $list[$i]['gallery'] : [];
         foreach (array_values((array)($_POST['gallery_keep'] ?? [])) as $keep) { /* conservées telles quelles */ }
         $gallery = array_values(array_intersect($gallery, (array)($_POST['gallery_keep'] ?? $gallery)));
+        // Tarayıcı dosya alanını boşaltmış olabilir: döngü, dosya ve yedek
+        // kopyalardan hangisi daha çoksa ona göre döner.
         $gYedek = array_values((array)($_POST['gallery_b64'] ?? []));
-        foreach (files_from('gallery') as $k => $gf) {
+        $gDosya = files_from('gallery');
+        $gAdet = max(count($gDosya), count($gYedek));
+        for ($k = 0; $k < $gAdet; $k++) {
             if (count($gallery) >= 5) break;
-            $u = handle_upload($gf, $id . '-g' . $k, (int)$CFG['max_upload_mb'],
+            $u = handle_upload($gDosya[$k] ?? [], $id . '-g' . $k, (int)$CFG['max_upload_mb'],
                 (string)($gYedek[$k] ?? ''));
             if ($u) $gallery[] = $u;
         }
@@ -393,7 +397,7 @@ function render_product(array $CFG): void
     echo '<fieldset><legend>Fotoğraflar</legend><div class="grid" style="grid-template-columns:auto 1fr;align-items:start">'
         . '<img id="pv" class="preview" src="' . ($p ? h($p['img']) : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=') . '" alt="">'
         . '<div><label for="photo">Ana fotoğraf ' . ($isNew ? '*' : '(değiştirmek için seçin)') . '</label>'
-        . '<input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" ' . ($isNew ? 'required' : '') . '>'
+        . '<input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"' . ($isNew ? ' data-zorunlu="1"' : '') . '>'
         . '<div class="hint">JPG, PNG veya WEBP — en fazla ' . upload_limit_mb((int)$CFG['max_upload_mb']) . ' MB. '
         . 'Beyaz veya şeffaf arka planlı fotoğraf en iyi sonucu verir. Seçtiğiniz her fotoğraf, '
         . 'gönderilmeden önce tarayıcınızda otomatik küçültülüp WEBP’e çevrilir; sizin bir şey yapmanız gerekmez.</div>'
