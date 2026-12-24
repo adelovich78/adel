@@ -13,6 +13,32 @@ return [
 
 // ---------- Tam metinler ----------
 't' => [
+'Hedef olarak “alt kategorisi yok” seçilemez.' => '“No sub-category” cannot be used as a target.',
+'Bu alt kategori zaten var.' => 'This sub-category already exists.',
+
+'Taşı / birleştir' => 'Move / merge',
+'Nereden *' => 'From *',
+'Nereye *' => 'To *',
+'Taşı' => 'Move',
+'— seçin —' => '— choose —',
+'Benzeri olsa da ekle' => 'Add even if similar',
+'Benzeri olsa da aç' => 'Create even if similar',
+'kategorisi buna çok benziyor, bu yüzden eklenmedi. Gerçekten ayrı bir kategoriyse “Benzeri olsa da ekle” kutusunu işaretleyin.' => 'is very similar to this one, so nothing was added. If it really is a separate category, tick “Add even if similar”.',
+'alt kategorisi buna çok benziyor, bu yüzden eklenmedi. Gerçekten ayrıysa “Benzeri olsa da ekle” kutusunu işaretleyin.' => 'is very similar to this one, so nothing was added. If it really is separate, tick “Add even if similar”.',
+'kategorisi buna çok benziyor. Listeden onu seçin; gerçekten yeni bir kategoriyse “Benzeri olsa da aç” kutusunu işaretleyin.' => 'is very similar to this one. Pick it from the list; if it really is a new category, tick “Create even if similar”.',
+'alt kategorisi buna çok benziyor. Listeden onu seçin; gerçekten yeni bir alt kategoriyse “Benzeri olsa da aç” kutusunu işaretleyin.' => 'is very similar to this one. Pick it from the list; if it really is a new sub-category, tick “Create even if similar”.',
+'Bu kategoride' => 'In this category,',
+'ürün taşındı:' => 'products moved:',
+'Yanlış yere girmiş ürünleri toplu taşımak için. Hedef bir' => 'Moves wrongly filed products in one go. If the target is a',
+'ise iki alt kategori birleşir; hedef bir' => 'two sub-categories are merged; if the target is a',
+'ise alt kategori olduğu gibi oraya taşınır. Boşalan kategori listeden kalkar; ürünler silinmez.' => 'the sub-category is moved there as it is. An emptied category leaves the list; no product is deleted.',
+'alt kategori' => 'sub-category',
+'kategori' => 'category',
+'Kaynak ve hedef seçilmelidir.' => 'A source and a target must be chosen.',
+'Kaynak ile hedef aynı.' => 'The source and the target are the same.',
+'Bir kategori kendi içine taşınamaz.' => 'A category cannot be moved into itself.',
+'Yeni kategori yazarsanız yukarıdaki seçim yerine o kullanılır. Var olan bir kategoriye çok benzeyen ad uyarı verir: aynı rafın iki kez açılmaması içindir.' => 'If you type a new category it is used instead of the choice above. A name very close to an existing category raises a warning, so the same shelf is not created twice.',
+
 'Açıklama (TR)' => 'Description (TR)',
 'Açıklama (EN)' => 'Description (EN)',
 'Stokta yok' => 'Out of stock',
@@ -714,6 +740,9 @@ return [
 
 // ---------- Nombres değişken olan metinler ----------
 'p' => [
+'Kullanılmayan %s kategori ve %s alt kategoriyi kaldır' => 'Remove %s unused categories and %s sub-categories',
+'Kullanılmayan %s kategori ve %s alt kategori kaldırıldı.' => '%s unused categories and %s sub-categories were removed.',
+
 'Listede ilk %s satır gösteriliyor; uygularken %s değişikliğin tamamı yazılır.' => 'The list shows the first %s rows; all %s changes are written when you apply.',
 'Satır %s' => 'Row %s',
 'Excel indir (%s ürün)' => 'Download Excel (%s products)',
@@ -803,6 +832,11 @@ return [
 
 // ---------- Cümle parçaları (birleşik mesajlar) ----------
 'frag' => [
+' → (alt kategorisi yok) (' => ' → (no sub-category) (',
+
+' (tüm kategori · ' => ' (whole category · ',
+' ürün)' => ' products)',
+
 'PNG ve JPG fotoğrafları' => 'Converts PNG and JPG photos to',
 'biçimine çevirir: aynı görüntü, çok daha küçük dosya. Dönüştürme tamamen bu sayfada, kendi bilgisayarınızda yapılır; fotoğraflar hiçbir yere gönderilmez. Ürün eklerken fotoğraflar zaten otomatik küçültülüyor; bu araç, fotoğrafları önceden hazırlamak (örneğin tedarikçiden gelen büyük görselleri toplu çevirmek) için.' => ': the same picture in a much smaller file. Everything happens on this page, on your own computer; the photos are never sent anywhere. Photos are already shrunk automatically when you add a product; this tool is for preparing photos in advance (for example converting large supplier images in bulk).',
 'Sunucunun yükleme sınırı şu anda' => 'The server upload limit is currently',
@@ -841,6 +875,9 @@ return [
 
 // ---------- Betik ve öznitelik içindeki metinler ----------
 'lit' => [
+'Seçilen ürünlerin kategorisi değişecek. Devam edilsin mi?' => 'The category of the selected products will change. Continue?',
+'Ürünü olmayan kategoriler listeden kaldırılacak. Devam edilsin mi?' => 'Categories with no product will be removed from the list. Continue?',
+
 '\u2713 Fotoğraf hazır' => '\u2713 Photo ready',
 '\u2713 Ek fotoğraflar hazır' => '\u2713 Extra photos ready',
 'Dönüştürülüyor…' => 'Converting…',

@@ -219,6 +219,45 @@ değiştirir; geri alınamaz, bu yüzden onay sorar.
 Boş kategori müşteriye gösterilmez, bu yüzden listenin uzun olması
 siteyi kalabalıklaştırmaz.
 
+### 5.1 Taşı / birleştir
+
+Ürünler yanlış rafa girdiyse tek tek düzeltmenize gerek yok. Sayfadaki
+**Taşı / birleştir** kartında iki liste vardır: **Nereden** ve **Nereye**.
+Her satırın yanında kaç ürün olduğu yazar.
+
+- **İki alt kategoriyi birleştirmek için:** Nereden = eski alt kategori,
+  Nereye = kalmasını istediğiniz alt kategori. Ürünler hedefin adını ve
+  İngilizcesini alır, boşalan alt kategori listeden kalkar.
+  _Örnek:_ “Far ampulü (H1 /H3/ H4 / H7)” → “Far ampulü (H1 / H4 / H7)”.
+- **Bir alt kategoriyi başka kategoriye taşımak için:** Nereye kısmında
+  **alt kategori değil, kategorinin kendisini** seçin. Alt kategori adı
+  olduğu gibi korunur.
+  _Örnek:_ “Elektrik ve Elektronik → Kontak anahtarı” → “Kumanda & kilit”.
+- **Bütün bir kategoriyi eritmek için:** Nereden kısmında kategorinin
+  “(tüm kategori)” satırını seçin.
+- **Alt kategorisi boş kalmış ürünler için:** listede o kategorinin
+  “(alt kategorisi yok)” satırı çıkar; onu seçip doğru alt kategoriye
+  gönderirsiniz.
+
+Hiçbir ürün silinmez; yalnızca kategorisi değişir. İşlem öncesi onay
+sorulur.
+
+### 5.2 Kullanılmayanları kaldırma
+
+Listenin sağ üstündeki **Kullanılmayan … kaldır** düğmesi, içinde hiç ürün
+olmayan bütün kategori ve alt kategorileri listeden çıkarır. Mağazada zaten
+görünmüyorlardı; bu düğme panelin listelerini de kısaltır. Daha sonra aynı
+adı tekrar eklerseniz geri gelir.
+
+### 5.3 Aynı rafın iki kez açılmasını önleme
+
+Yeni bir kategori veya alt kategori yazarken, var olan bir ada çok
+benziyorsa panel uyarır ve eklemez. Böylece “Far ampulü (H1 / H4 / H7)”
+dururken “Far ampulü (H1 /H3/ H4 / H7)” açılmaz. Gerçekten ayrı bir raf
+ise **Benzeri olsa da ekle** kutusunu işaretleyip tekrar gönderin. Aynı
+uyarı ürün formundaki **+ Yeni kategori / alt kategori oluştur** bölümünde
+de çalışır.
+
 ---
 
 ## 6. Siparişler

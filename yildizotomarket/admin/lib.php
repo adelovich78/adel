@@ -51,6 +51,43 @@ function check_csrf(): void
         . (isset($_POST['csrf']) ? 'var' : 'yok') . ' · oturum '
         . (empty($_SESSION['csrf']) ? 'yok' : 'var') . '</p></div>');
 }
+/** Ad karşılaştırması için sadeleştirme: büyük/küçük harf, noktalama ve fazla boşluk atılır. */
+function sade_ad(string $s): string
+{
+    $s = mb_strtolower($s, 'UTF-8');
+    $s = (string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', $s);
+    return trim((string)preg_replace('/\s+/u', ' ', $s));
+}
+
+/**
+ * Listede, sadeleştirilince birebir aynı olan adı döndürür.
+ * "Akü" ile "akü " aynı raftır: yenisi açılmaz, var olan kullanılır.
+ */
+function ayni_ad(string $ad, array $liste): ?string
+{
+    $a = sade_ad($ad);
+    if ($a === '') return null;
+    foreach ($liste as $b) if (sade_ad((string)$b) === $a) return (string)$b;
+    return null;
+}
+
+/**
+ * Aynı değil ama çok benzeyen bir ad varsa onu döndürür.
+ * Amaç: "Far ampulü (H1 / H4 / H7)" varken "Far ampulü (H1 /H3/ H4 / H7)" açılmasını önlemek.
+ */
+function benzer_ad(string $ad, array $liste): ?string
+{
+    $a = sade_ad($ad);
+    if ($a === '') return null;
+    foreach ($liste as $b) {
+        $bb = sade_ad((string)$b);
+        if ($bb === '' || $bb === $a) continue;
+        similar_text($a, $bb, $yuzde);
+        if ($yuzde >= 85) return (string)$b;
+    }
+    return null;
+}
+
 function flash(string $msg, string $type = 'ok'): void { $_SESSION['flash'][] = [$type, $msg]; }
 function go(string $q = ''): never { header('Location: ./' . ($q !== '' ? (str_starts_with($q, '?') ? $q : '?' . $q) : ''), true, 303); exit; }
 function admin_url(array $params = []): string { return './?' . http_build_query($params); }

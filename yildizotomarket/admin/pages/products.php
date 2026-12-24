@@ -27,9 +27,33 @@ function handle_products(array $CFG): void
         $subTr = $subNew !== '' ? $subNew : trim((string)($_POST['sub_tr'] ?? ''));
         $subEn = $subNew !== '' ? trim((string)($_POST['sub_en_new'] ?? '')) : '';
         $cats = load_categories($list);
+        // Aynı adı yeniden yazmak yeni raf açmaz: var olan kategori kullanılır.
+        if ($catNew !== '') {
+            $ayni = ayni_ad($catNew, array_column($cats, 'tr'));
+            if ($ayni !== null) { $catTr = $ayni; $catNew = ''; $catEn = ''; }
+        }
+        if ($subNew !== '') {
+            $ayni = ayni_ad($subNew, array_column(subcategories_of($catTr, $cats), 'tr'));
+            if ($ayni !== null) { $subTr = $ayni; $subNew = ''; $subEn = ''; }
+        }
         if ($catEn === '') $catEn = category_en($catTr, $cats);
         if ($subTr !== '' && $subEn === '') {
             foreach (subcategories_of($catTr, $cats) as $s) if ($s['tr'] === $subTr) $subEn = $s['en'];
+        }
+        // Aynı şeyin ikinci kez açılmasını önle: çok benzeyen bir ad varsa uyar.
+        if ($catNew !== '' && empty($_POST['kat_zorla'])) {
+            $b = benzer_ad($catNew, array_column($cats, 'tr'));
+            if ($b !== null) {
+                throw new RuntimeException('<b>' . h($b) . '</b> kategorisi buna çok benziyor. Listeden onu seçin; '
+                    . 'gerçekten yeni bir kategoriyse “Benzeri olsa da aç” kutusunu işaretleyin.');
+            }
+        }
+        if ($subNew !== '' && empty($_POST['kat_zorla'])) {
+            $b = benzer_ad($subNew, array_column(subcategories_of($catTr, $cats), 'tr'));
+            if ($b !== null) {
+                throw new RuntimeException('Bu kategoride <b>' . h($b) . '</b> alt kategorisi buna çok benziyor. Listeden onu seçin; '
+                    . 'gerçekten yeni bir alt kategoriyse “Benzeri olsa da aç” kutusunu işaretleyin.');
+            }
         }
         if ($catNew !== '' || $subNew !== '') add_category($catTr, $catEn, $subTr, $subEn);
 
@@ -444,7 +468,10 @@ function render_product(array $CFG): void
         . '<div><label>Yeni kategori (EN)</label><input type="text" name="cat_en_new" maxlength="40" placeholder="e.g. Lighting"></div>'
         . '<div><label>Yeni alt kategori (TR)</label><input type="text" name="sub_tr_new" maxlength="40" placeholder="örn. LED far"></div>'
         . '<div><label>Yeni alt kategori (EN)</label><input type="text" name="sub_en_new" maxlength="40" placeholder="e.g. LED headlight"></div>'
-        . '</div><div class="hint">Yeni kategori yazarsanız yukarıdaki seçim yerine o kullanılır.</div></details></fieldset>';
+        . '</div><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400">'
+        . '<input type="checkbox" name="kat_zorla" value="1" style="width:auto;margin:0"> Benzeri olsa da aç</label>'
+        . '<div class="hint">Yeni kategori yazarsanız yukarıdaki seçim yerine o kullanılır. '
+        . 'Var olan bir kategoriye çok benzeyen ad uyarı verir: aynı rafın iki kez açılmaması içindir.</div></details></fieldset>';
 
     // --- Fiyat ve indirim ---
     echo '<fieldset><legend>Fiyat ve indirim</legend><div class="grid g4">'

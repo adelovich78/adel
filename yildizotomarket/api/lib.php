@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '8.8');
+define('YOM_VERSION', '8.9');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -16,6 +16,7 @@ define('UPLOAD_URL', '/shop-data/uploads');
 
 define('PRODUCTS_FILE',    DATA_DIR . '/products.json');
 define('CUSTOM_CATS_FILE', DATA_DIR . '/categories.json');
+define('HIDDEN_CATS_FILE', DATA_DIR . '/categories-hidden.json');
 define('ORDERS_FILE',      DATA_DIR . '/orders.json');
 define('SUBSCRIBERS_FILE', DATA_DIR . '/subscribers.json');
 define('ACCOUNTS_FILE',    DATA_DIR . '/accounts.json');

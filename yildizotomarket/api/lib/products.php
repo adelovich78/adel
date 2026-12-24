@@ -142,12 +142,61 @@ function load_categories(?array $products = null): array
             }
         }
     }
+    // Silinen kategoriler: dosyadan gelenler gizlenir, üründe kullanılanlar geri gelir.
+    $gizli = hidden_categories();
+    foreach ($gizli['cats'] as $g) unset($out[(string)$g]);
+    foreach ($gizli['subs'] as $cat => $liste) {
+        if (!isset($out[(string)$cat])) continue;
+        $out[(string)$cat]['subs'] = array_values(array_filter(
+            $out[(string)$cat]['subs'],
+            fn($s) => !in_array($s['tr'], (array)$liste, true)
+        ));
+    }
+
     // Catégories / sous-catégories déjà utilisées par des produits
     foreach ($products ?? load_products() as $p) {
         $k = $addCat($p['cat']['tr'], $p['cat']['en']);
         $addSub($k, $p['sub']['tr'], $p['sub']['en']);
     }
     return array_values($out);
+}
+
+/** Silinmiş sayılan kategoriler: {"cats":[...], "subs":{"kategori":[...]}} */
+function hidden_categories(): array
+{
+    $h = read_json(HIDDEN_CATS_FILE) ?? [];
+    return [
+        'cats' => array_values(array_filter((array)($h['cats'] ?? []), 'is_string')),
+        'subs' => array_filter((array)($h['subs'] ?? []), 'is_array'),
+    ];
+}
+
+/** Bir kategoriyi (veya alt kategoriyi) silinmiş say. Üründe kullanılırsa yine görünür. */
+function hide_category(string $tr, string $sub = ''): void
+{
+    $h = hidden_categories();
+    if ($sub === '') {
+        if (!in_array($tr, $h['cats'], true)) $h['cats'][] = $tr;
+    } else {
+        $l = array_values((array)($h['subs'][$tr] ?? []));
+        if (!in_array($sub, $l, true)) $l[] = $sub;
+        $h['subs'][$tr] = $l;
+    }
+    write_json(HIDDEN_CATS_FILE, $h);
+}
+
+/** Yeniden eklenen kategoriyi gizli listesinden çıkar. */
+function unhide_category(string $tr, string $sub = ''): void
+{
+    $h = hidden_categories();
+    $v = false;
+    if (in_array($tr, $h['cats'], true)) { $h['cats'] = array_values(array_diff($h['cats'], [$tr])); $v = true; }
+    if ($sub !== '' && !empty($h['subs'][$tr])) {
+        $l = array_values(array_diff((array)$h['subs'][$tr], [$sub]));
+        if ($l !== (array)$h['subs'][$tr]) { $v = true; }
+        if ($l) $h['subs'][$tr] = $l; else unset($h['subs'][$tr]);
+    }
+    if ($v) write_json(HIDDEN_CATS_FILE, $h);
 }
 
 function save_categories(array $cats): void
@@ -170,6 +219,7 @@ function save_categories(array $cats): void
 function add_category(string $tr, string $en, string $subTr = '', string $subEn = ''): void
 {
     $tr = trim($tr); if ($tr === '') return;
+    unhide_category($tr, trim($subTr));
     $cats = load_categories();
     $found = false;
     foreach ($cats as &$c) {
