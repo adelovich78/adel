@@ -93,7 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'l
 }
 
 // ---------- Routage ----------
-$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password', 'excel', 'webp'];
+$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password', 'excel', 'webp', 'brands'];
 $page = (string)($_GET['p'] ?? 'dashboard');
 if (!in_array($page, $pages, true)) $page = 'dashboard';
 $module = in_array($page, ['product', 'products'], true) ? 'products'
@@ -135,7 +135,7 @@ $titles = [
     'dashboard' => 'Özet', 'products' => 'Ürünler', 'product' => 'Ürün', 'categories' => 'Kategoriler',
     'orders' => 'Siparişler', 'order' => 'Sipariş', 'customers' => 'Müşteriler', 'subscribers' => 'Aboneler',
     'settings' => 'Ayarlar', 'legal' => 'Yasal metinler', 'password' => 'Şifre',
-    'excel' => 'Excel ile güncelle', 'webp' => 'Fotoğraf dönüştürücü',
+    'excel' => 'Excel ile güncelle', 'webp' => 'Fotoğraf dönüştürücü', 'brands' => 'Markalar',
 ];
 admin_head($page, $titles[$page] ?? 'Yönetim');
 

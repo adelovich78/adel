@@ -650,17 +650,35 @@
   ]
  },
  {
+  "tr": "Silecek süpürgesi",
+  "en": "Wiper blades",
+  "subs": [
+   {
+    "tr": "Muz tipi (flat) silecek",
+    "en": "Flat wiper blades"
+   },
+   {
+    "tr": "Hibrit silecek",
+    "en": "Hybrid wiper blades"
+   },
+   {
+    "tr": "Telli silecek",
+    "en": "Conventional wiper blades"
+   },
+   {
+    "tr": "Arka cam sileceği",
+    "en": "Rear wiper blades"
+   },
+   {
+    "tr": "Silecek adaptörü",
+    "en": "Wiper adapters"
+   }
+  ]
+ },
+ {
   "tr": "Silecek & cam suyu",
   "en": "Wipers & washer fluid",
   "subs": [
-   {
-    "tr": "Silecek süpürgesi",
-    "en": "Wiper blades"
-   },
-   {
-    "tr": "Arka silecek",
-    "en": "Rear wipers"
-   },
    {
     "tr": "Cam suyu (yazlık)",
     "en": "Washer fluid (summer)"

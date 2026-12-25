@@ -111,6 +111,34 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 > sırasını değiştirdiğinizde sayfa başa dönmez; işlem yaptığınız satıra geri
 > döner ve o satır kısa süre sarı renkte vurgulanır. Süzgeç de korunur.
 
+### Markalar: ana sayfadaki kayan logo şeridi
+
+Sol menüdeki **Markalar** sayfası, ana sayfada üstteki büyük fotoğrafın hemen
+altında görünen **kayan marka şeridini** yönetir.
+
+* **Marka ekle** bölümüne markanın adını yazın, logosunu seçin, *Ekle* deyin.
+* **Katalogdaki markalar** kutusu, ürünlerinizde en çok geçen ve henüz şeritte
+  olmayan markaları gösterir. Adına tıklayınca yukarıdaki forma yazılır.
+* Oklarla sırayı değiştirir, *Gizle* ile şeritten geçici olarak çıkarır,
+  *Sil* ile tamamen kaldırırsınız.
+
+> **Logo nasıl olmalı?** Arka planı şeffaf **PNG** ya da **WEBP** en iyisidir.
+> Logolar şeritte beyaz bir zemine oturur, böylece hem açık hem koyu temada
+> okunur. Yükseklik kendiliğinden ayarlanır; ölçü vermenize gerek yok.
+
+Şerit, **logosu yüklenmiş ve açık** olan markaları gösterir. Hiç logo yoksa
+şerit görünmez; bir tane bile eklerseniz görünmeye başlar. Fare şeridin üstüne
+gelince kayma durur, ziyaretçi logoya rahatça bakabilir.
+
+### Silecek süpürgeleri ayrı kategoride
+
+Silecek süpürgeleri artık kendi ana kategorisindedir: **Silecek süpürgesi**.
+Tipine göre alt kategorilere ayrılır (muz tipi, hibrit, telli, arka cam,
+adaptör). Böylece yüzlerce silecek, diğer ürünleri listede bastırmaz.
+
+**Silecek & cam suyu** kategorisi ise cam suyu, silecek motoru, fıskiye ve
+silecek koluna ayrılmıştır.
+
 ### Fiyatı girilmemiş ürünler satışa kapalıdır
 
 Fiyatı **0** olan bir ürün sitede görünür ama **satın alınamaz**:

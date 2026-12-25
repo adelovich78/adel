@@ -13,6 +13,29 @@ return [
 
 // ---------- Tam metinler ----------
 't' => [
+        // --- Markalar (kayan logo şeridi) ---
+        'Markalar' => 'Brands',
+        'Marka ekle' => 'Add a brand',
+        'Marka adı' => 'Brand name',
+        'Marka adı boş olamaz.' => 'The brand name cannot be empty.',
+        'Marka bulunamadı.' => 'Brand not found.',
+        'Dosya seçilmedi.' => 'No file selected.',
+        'Logo (PNG / WEBP)' => 'Logo (PNG / WEBP)',
+        'Bağlantı (isteğe bağlı)' => 'Link (optional)',
+        'Katalogdaki markalar' => 'Brands in your catalogue',
+        'En çok ürünü olan ve henüz şeritte olmayan markalar. Adına tıklayınca yukarıdaki forma yazılır; logosunu seçip ekleyin.'
+            => 'The brands with the most products that are not in the strip yet. Click a name to fill the form above, then pick its logo and add it.',
+        'Ana sayfada, en üstteki fotoğrafın hemen altında <b>kayan bir marka şeridi</b> görünür. Buraya eklediğiniz logolar oraya çıkar. Şerit, <b>logosu yüklenmiş ve açık</b> olan markaları gösterir; hiç logo yoksa şerit görünmez. Logo için şeffaf zeminli <b>PNG</b> veya <b>WEBP</b> en iyisidir.'
+            => 'A <b>scrolling brand strip</b> appears on the home page, just below the top photo. The logos you add here show up there. The strip shows brands that are <b>switched on and have a logo</b>; with no logo at all, the strip stays hidden. Transparent <b>PNG</b> or <b>WEBP</b> works best.',
+        'Henüz marka eklenmedi. Yukarıdaki formla başlayın.' => 'No brand added yet. Start with the form above.',
+        'Logo bekliyor' => 'Logo missing',
+        'Şeritte' => 'In the strip',
+        'logo yok' => 'no logo',
+        'Logo' => 'Logo',
+        'Marka' => 'Brand',
+        'Yükle' => 'Upload',
+        'Gizle' => 'Hide',
+        'Göster' => 'Show',
         'Çeşit (renk, amper, hacim)' => 'Variant (colour, amperage, volume)',
         'Grup adı' => 'Group name',
         'Seçenek adı (TR)' => 'Option name (TR)',
@@ -763,6 +786,9 @@ return [
 
 // ---------- Nombres değişken olan metinler ----------
 'p' => [
+        'Şeritte şu an %s logo var. Daha düzgün görünmesi için birkaç marka daha ekleyin.'
+            => 'The strip has %s logos. Add a few more brands so it looks right.',
+        'Şerittekiler (%s)' => 'In the strip (%s)',
         '%s ürün)' => '%s products)',
 'Kullanılmayan %s kategori ve %s alt kategoriyi kaldır' => 'Remove %s unused categories and %s sub-categories',
 'Kullanılmayan %s kategori ve %s alt kategori kaldırıldı.' => '%s unused categories and %s sub-categories were removed.',

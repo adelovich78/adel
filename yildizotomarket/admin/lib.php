@@ -415,6 +415,7 @@ function admin_nav(string $page): string
         'dashboard'   => 'Özet',
         'products'    => 'Ürünler',
         'categories'  => 'Kategoriler',
+        'brands'      => 'Markalar',
         'orders'      => 'Siparişler',
         'customers'   => 'Müşteriler',
         'subscribers' => 'Aboneler',

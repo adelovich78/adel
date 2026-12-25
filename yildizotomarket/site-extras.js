@@ -195,6 +195,34 @@
     + '#yom-ara select{padding-right:28px;text-overflow:ellipsis}'
     + '#yom-ara .ystok{padding:0 12px;overflow:hidden}}';
 
+  // --- Kayan marka şeridi ---
+  // Ana sayfada üstteki büyük fotoğrafla mağaza arasındaki boşluğa girer.
+  // Logolar yönetim panelindeki “Markalar” sayfasından yüklenir.
+  css += '.yom-mrk{padding:26px 0 30px;overflow:hidden;position:relative}'
+    + '.yom-mrk-b{margin:0 0 16px;text-align:center;font:600 12px Manrope,sans-serif;'
+    + 'letter-spacing:.14em;text-transform:uppercase;color:var(--muted-foreground,#6b7a99)}'
+    + '.yom-mrk-p{position:relative;overflow:hidden;'
+    // Kenarlarda yumuşak geçiş: logolar birden bitmesin
+    + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);'
+    + 'mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}'
+    + '.yom-mrk-y{display:flex;width:max-content;align-items:center;gap:22px;'
+    + 'animation:yom-kay 38s linear infinite;will-change:transform}'
+    + '.yom-mrk-p:hover .yom-mrk-y{animation-play-state:paused}'
+    // Her logo açık bir zemine oturur: marka logoları beyaz fon için
+    // tasarlandığından koyu temada doğrudan konunca okunmuyor.
+    + '.yom-mrk-l{display:flex;align-items:center;justify-content:center;'
+    + 'background:#fff;border-radius:12px;padding:11px 18px;min-width:118px;'
+    + 'box-shadow:0 1px 2px rgba(16,24,40,.06);transition:box-shadow .2s,transform .2s}'
+    + '.yom-mrk-l:hover{box-shadow:0 6px 18px rgba(16,24,40,.16);transform:translateY(-2px)}'
+    + '.yom-mrk-y img{height:34px;width:auto;max-width:124px;object-fit:contain;display:block;'
+    + 'filter:grayscale(1);opacity:.72;transition:filter .2s,opacity .2s}'
+    + '.yom-mrk-l:hover img{filter:none;opacity:1}'
+    + '@keyframes yom-kay{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
+    // Hareketi azaltılmış cihazlarda kaymaz, sarmalayıp durur
+    + '@media (prefers-reduced-motion:reduce){.yom-mrk-y{animation:none;flex-wrap:wrap;'
+    + 'width:auto;justify-content:center;gap:16px}.yom-mrk-y .yom-mrk-k{display:none}}'
+    + '@media (max-width:640px){.yom-mrk-y{gap:14px}.yom-mrk-y img{height:30px;max-width:104px}}';
+
   // Fiyatı girilmemiş ürün: rakam yerine arama daveti, sepet düğmesi kapalı.
   css += '.yom-fiyatsiz{font-weight:700;letter-spacing:.01em;opacity:.92;white-space:nowrap}'
     + '.yom-kapali{opacity:.4;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}';
@@ -817,32 +845,43 @@
     return lang() === 'en' ? 'Call for price' : 'Fiyat için arayın';
   }
 
-  // Kartın içinde fiyatı yazan en küçük düğümü bulur (₺ veya TL geçen).
-  function fiyatDugumu(a) {
+  // Fiyatın tamamını tutan kutuyu bulur.
+  // Vitrin fiyatı "<p>0 <span>₺</span></p>" diye yazıyor: yalnızca ₺ geçen
+  // düğümü değiştirmek yetmez, baştaki 0 ekranda kalır. Bu yüzden ₺ düğümünün
+  // üstüne çıkılır; üstteki kutuda rakam ve para biriminden başka bir şey
+  // yoksa (ölçü, rozet değil) fiyatın tamamı odur.
+  function fiyatKabi(a) {
+    var isaretli = a.querySelector('[data-yom-fiyatsiz]');
+    if (isaretli) return isaretli;                 // daha önce değiştirilmiş
     var hepsi = a.querySelectorAll('p,span,div,b,strong');
     for (var i = 0; i < hepsi.length; i++) {
       var el = hepsi[i];
       if (el.children.length) continue;
-      if (/[₺]|\bTL\b/.test(el.textContent || '')) return el;
+      if (!/[₺]|\bTL\b/.test(el.textContent || '')) continue;
+      var ust = el.parentElement;
+      if (ust && /^[\s\d.,₺]+(TL)?$/.test(ust.textContent || '')) return ust;
+      return el;
     }
     return null;
   }
 
   function fiyatsizKart(a, p) {
     var fiyatsiz = !!(p && p.no_price);
-    if (!fiyatsiz && !a.__yomFiyatsiz) return;          // dokunulacak bir şey yok
-    var el = fiyatDugumu(a);
+    if (!fiyatsiz && !a.querySelector('[data-yom-fiyatsiz]')) return;   // dokunulacak bir şey yok
+    var el = fiyatKabi(a);
     if (el) {
       if (fiyatsiz) {
-        if (el.getAttribute('data-yom-fiyat') === null) {
-          el.setAttribute('data-yom-fiyat', el.textContent || '');
-        }
         var yazi = fiyatsizMetin();
-        if (el.textContent !== yazi) el.textContent = yazi;
+        if (el.textContent !== yazi) {
+          // Özgün fiyat düğümde saklanır: fiyat girilirse geri yazılabilsin.
+          if (!el.__yomEski) el.__yomEski = el.innerHTML;
+          el.textContent = yazi;
+        }
+        el.setAttribute('data-yom-fiyatsiz', '1');
         el.classList.add('yom-fiyatsiz');
       } else {
-        var ozgun = el.getAttribute('data-yom-fiyat');
-        if (ozgun !== null) { el.textContent = ozgun; el.removeAttribute('data-yom-fiyat'); }
+        if (el.__yomEski) { el.innerHTML = el.__yomEski; el.__yomEski = null; }
+        el.removeAttribute('data-yom-fiyatsiz');
         el.classList.remove('yom-fiyatsiz');
       }
     }
@@ -852,7 +891,26 @@
       if (fiyatsiz) dugmeler[k].classList.add('yom-kapali');
       else dugmeler[k].classList.remove('yom-kapali');
     }
-    a.__yomFiyatsiz = fiyatsiz;
+  }
+
+  // React kartı yeniden çizdiğinde (fare kartın üstüne gelince de oluyor)
+  // fiyat yazısı ve kapalı düğme geri gelir; bu yüzden ızgara sürekli izlenir.
+  var fiyatMo = null;
+  function fiyatsizIzle(g) {
+    if (!window.MutationObserver || fiyatMo) return;
+    fiyatMo = new MutationObserver(function () {
+      if (fiyatMo.__calisiyor) return;             // kendi yazdığımız değişiklik
+      fiyatMo.__calisiyor = true;
+      try {
+        for (var i = 0; i < g.children.length; i++) {
+          var a = g.children[i];
+          if (a.tagName !== 'ARTICLE' || a.style.display === 'none') continue;
+          fiyatsizKart(a, araKartUrun(a));
+        }
+      } catch (e) {}
+      fiyatMo.__calisiyor = false;
+    });
+    fiyatMo.observe(g, { childList: true, subtree: true, characterData: true });
   }
 
   // Kartta "3 seçenek" yazısı: sayfa İngilizceyse "3 options" olur.
@@ -942,6 +1000,7 @@
       if (ok) {
         if (p && p.variants) cesitYazisi(a);
         fiyatsizKart(a, p);
+        fiyatsizIzle(g);
         gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
       }
     }
@@ -1121,6 +1180,60 @@
     }, true);
   }
 
+  // Şeridi kurar. Logosu olan marka yoksa hiçbir şey eklenmez.
+  var markaKuruldu = false;
+  function markaSeridi() {
+    if (markaKuruldu || onShopPage) return;
+    var store = document.getElementById('store');
+    if (!store || !store.parentElement) return;          // vitrin henüz çizilmedi
+    markaKuruldu = true;                                  // bir kez denenir
+    fetch('/api/brands.php', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var m = (d && d.brands) || [];
+        if (!m.length) return;
+        var bolum = document.createElement('section');
+        bolum.className = 'yom-mrk';
+        bolum.setAttribute('aria-label', lang() === 'en' ? 'Brands we carry' : 'Çalıştığımız markalar');
+        var b = document.createElement('p');
+        b.className = 'yom-mrk-b';
+        b.textContent = lang() === 'en' ? 'Brands we carry' : 'Çalıştığımız markalar';
+        var pist = document.createElement('div');
+        pist.className = 'yom-mrk-p';
+        var yol = document.createElement('div');
+        yol.className = 'yom-mrk-y';
+
+        // Kesintisiz kayma için liste iki kez yazılır; ikinci kopya ekran
+        // okuyucudan gizlenir. Az logo varsa daha çok kopya gerekir.
+        var kopya = m.length < 8 ? Math.ceil(8 / m.length) * 2 : 2;
+        for (var k = 0; k < kopya; k++) {
+          for (var i = 0; i < m.length; i++) {
+            var im = document.createElement('img');
+            im.src = m[i].logo;
+            im.alt = k === 0 ? m[i].name : '';
+            // Şerit sürekli kaydığı için geciktirmeli yükleme kullanılmaz:
+            // ekrana girerken yüklenen logo boşluk olarak görünür. Logolar
+            // birkaç KB olduğundan hepsi baştan alınır.
+            im.decoding = 'async';
+            var kap = document.createElement(m[i].url ? 'a' : 'div');
+            kap.className = 'yom-mrk-l';
+            if (m[i].url) { kap.href = m[i].url; kap.target = '_blank'; kap.rel = 'noopener nofollow'; }
+            kap.appendChild(im);
+            if (k > 0) {
+              kap.setAttribute('aria-hidden', 'true');
+              kap.classList.add('yom-mrk-k');
+            }
+            yol.appendChild(kap);
+          }
+        }
+        pist.appendChild(yol);
+        bolum.appendChild(b);
+        bolum.appendChild(pist);
+        store.parentElement.insertBefore(bolum, store);
+      })
+      .catch(function () { markaKuruldu = false; });
+  }
+
   function aramaKur() {
     if (onShopPage || !document.getElementById('store')) return;
     araVeri(function () { araCubugu(); urunSayfasi(); });
@@ -1161,6 +1274,7 @@
     setInterval(cartBtn, 1500);
     setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
     setInterval(aramaKur, 1500);  // mağaza arama çubuğu silinirse geri gelir
+    setInterval(markaSeridi, 1200);  // vitrin geç çizilirse şerit yine de girer
     setInterval(dilCerezi, 1500); // dil değiştirilirse çerez de güncellenir
     document.addEventListener('click', function (ev) {
       var p = ev.target.closest('[data-cookie-prefs]');
