@@ -763,6 +763,16 @@
     if (p) {
       parts.push(p.name && p.name.tr, p.name && p.name.en, p.brand, p.sku,
         p.cat && p.cat.tr, p.cat && p.cat.en, p.sub && p.sub.tr, p.sub && p.sub.en, p.size_raw);
+      // Çeşit etiketi de aranabilir olmalı: ad ortaklaştığında (“Silecek
+      // Süpürgesi”) ölçü yalnızca seçenekte kalır, müşteri “550” yazar.
+      if (p.variant) parts.push(p.variant.tr, p.variant.en);
+      // Grubu temsil eden kart, bütün seçeneklerinin etiketiyle de bulunur.
+      if (p.variants) {
+        for (var vi = 0; vi < p.variants.length; vi++) {
+          var vl = p.variants[vi].label || {};
+          parts.push(vl.tr, vl.en);
+        }
+      }
     }
     var hay = araNorm(parts.join(' '));
     a.__yomHay = hay;
