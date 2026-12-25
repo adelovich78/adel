@@ -800,7 +800,8 @@ sütununa “değer olarak” yapıştırın.
 | Değiştirilebilir | Değiştirilemez |
 |---|---|
 | Ürün adı (TR/EN), marka, SKU, barkod, hacim | **Kod** — ürünün kimliği |
-| Kategori, alt kategori | **Fotoğraf** — panelden yüklenir |
+| Kategori, alt kategori | |
+| Fotoğraf (yol) — bkz. aşağıdaki not | |
 | Normal fiyat, indirimli fiyat, indirim tarihleri | |
 | Stok takibi, stok adedi, sayılan adet | |
 | Stokta yok, sitede, öne çıkan, kargo bedava, cayma hakkı dışı | |
@@ -867,6 +868,21 @@ hepsini Excel’de hazırlayıp bir kerede ekleyebilirsiniz.
   nedeniyle birlikte bildirilir.
 - Çeşitli ürünler (renk, amper, ölçü) için **Grup** ve **Seçenek**
   sütunlarını da aynı dosyada doldurabilirsiniz; bkz. 4.6.
+
+### Aynı fotoğrafı birçok ürüne vermek
+
+Fotoğraf dosyası **panelden yüklenir**; Excel’e dosya konulmaz. Ama yüklenmiş
+bir fotoğrafın **yolunu** Excel’deki **Fotoğraf (yol)** sütununa yazabilirsiniz.
+Böylece aynı görseli yüzlerce ürüne tek dosyada verirsiniz.
+
+1. Fotoğrafı bir ürüne normal yoldan yükleyin (**Ürünler → ürünü açın**).
+2. **Excel indir** deyip o ürünün satırındaki **Fotoğraf (yol)** hücresini
+   kopyalayın — `/shop-data/uploads/...webp` gibi bir yoldur.
+3. Aynı görseli isteyeceğiniz bütün satırlara yapıştırın ve dosyayı yükleyin.
+
+> Yalnızca **sitenizde gerçekten duran** bir resim dosyasının yolu kabul edilir.
+> Olmayan bir dosya, site dışındaki bir adres veya resim olmayan bir dosya
+> yazarsanız o hücre atlanır ve size bildirilir; ürünün fotoğrafı değişmez.
 
 ## 16. Yedekleme
 

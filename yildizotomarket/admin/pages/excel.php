@@ -153,6 +153,17 @@ function excel_degisiklikleri_bul(array $rows): array
             if ($v !== $eski) $yeni[$alan] = $v;
         }
 
+        // --- fotoğraf ---
+        // Sitede duran bir dosyanın yolu yazılabilir: aynı görseli yüzlerce
+        // ürüne tek dosyada vermek için. Dosya yoksa hücre atlanır.
+        if (isset($sutun['img'])) {
+            $v = $oku($r, $sutun['img']);
+            if ($v !== '' && $v !== (string)$p['img']) {
+                if (foto_yolu_gecerli($v)) $yeni['img'] = $v;
+                else $hatali[] = ['satir' => $satirNo, 'kod' => $id, 'ne' => 'Fotoğraf', 'deger' => $v];
+            }
+        }
+
         // --- fiyatlar ---
         if (isset($sutun['price'])) {
             $v = $oku($r, $sutun['price']);
@@ -470,6 +481,22 @@ function render_excel(array $CFG): void
         . '<a href="' . admin_url(['p' => 'product']) . '">Ürünler</a> sayfasından ekleyin.</li>'
         . '<li>Fotoğraflar Excel’den değiştirilemez; “Fotoğraf” sütunu yalnızca bilgi içindir.</li>'
         . '</ul></div>';
+}
+
+/**
+ * Excel'den gelen fotoğraf yolunu doğrular.
+ * Yalnızca sitenin kendi içindeki, gerçekten var olan bir resim dosyası kabul edilir:
+ * “/” ile başlamalı, “..” içermemeli ve dosya diskte bulunmalıdır. Böylece Excel'e
+ * yazılan bir yol sunucuda başka bir dosyayı işaret edemez.
+ */
+function foto_yolu_gecerli(string $yol): bool
+{
+    if ($yol === '' || $yol[0] !== '/') return false;
+    if (str_contains($yol, '..') || str_contains($yol, "\0") || str_contains($yol, '//')) return false;
+    if (!preg_match('~^/[A-Za-z0-9/._-]+\.(webp|jpg|jpeg|png|gif|avif)$~i', $yol)) return false;
+    $tam = realpath(SITE_ROOT . $yol);
+    $kok = realpath(SITE_ROOT);
+    return $tam !== false && $kok !== false && str_starts_with($tam, $kok . DIRECTORY_SEPARATOR) && is_file($tam);
 }
 
 /**

@@ -354,7 +354,9 @@ function urun_sutunlari(): array
         $s('Desi', 10, 'para', 'desi'),
         $s('Açıklama (TR)', 60, 'metin', 'desc.tr'),
         $s('Açıklama (EN)', 60, 'metin', 'desc.en'),
-        $s('Fotoğraf (bilgi — değişmez)', 34, 'metin', ''),
+        // Fotoğraf yolu yazılabilir: aynı görseli çok sayıda ürüne tek seferde
+        // vermek için. Panelden yüklenen dosyanın yolu buraya kopyalanır.
+        $s('Fotoğraf (yol)', 34, 'metin', 'img'),
         // Çeşit sütunları en sonda: fiyat ve stok sütunlarının yeri değişmesin,
         // envanter sayarken alışılmış düzen bozulmasın.
         $s('Grup (çeşitler için)', 22, 'metin', 'group'),

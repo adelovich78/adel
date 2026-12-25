@@ -126,7 +126,7 @@ return [
 'Öne çıkan (evet/hayır)' => 'Featured (yes/no)',
 'Kargo bedava (evet/hayır)' => 'Free shipping (yes/no)',
 'Cayma hakkı dışı (evet/hayır)' => 'Outside right of withdrawal (yes/no)',
-'Fotoğraf (bilgi — değişmez)' => 'Photo (information — not changed)',
+'Fotoğraf (yol)' => 'Photo (path)',
 'evet' => 'yes',
 'hayır' => 'no',
 
