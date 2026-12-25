@@ -105,6 +105,11 @@ function cart_lines(array $cart): array
         if ($qty <= 0) continue;
         $p = $byId[$id] ?? null;
         if (!$p || !$p['active']) { $issues[] = 'Ürün artık satışta değil ve sepetten çıkarıldı.'; continue; }
+        if (!satilabilir($p)) {
+            // Fiyatı girilmemiş ürün sipariş edilemez; sepete elle eklenmiş olsa bile çıkarılır.
+            $issues[] = '“' . $p['name']['tr'] . '” için fiyat girilmemiş; sipariş vermek yerine bizi arayın.';
+            continue;
+        }
         $max = max_qty($p);
         if ($max <= 0) { $issues[] = '“' . $p['name']['tr'] . '” stokta kalmadı, sepetten çıkarıldı.'; continue; }
         if ($qty > $max) { $issues[] = '“' . $p['name']['tr'] . '” için en fazla ' . $max . ' adet sipariş verebilirsiniz.'; $qty = $max; }

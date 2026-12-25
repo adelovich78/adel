@@ -400,15 +400,25 @@ if ($p['sku'] !== '')   $kod[] = e(ut('Stok kodu', 'Item code')) . ': <b>' . e($
 if ($p['size'] !== '')  $kod[] = e($p['size']);
 echo implode(' &nbsp;·&nbsp; ', $kod) . '</p>';
 
+// Fiyatı girilmemiş ürün: rakam yerine arama daveti. Ürün sayfada kalır,
+// aramadan ve Google'dan bulunur; yalnızca satın alma kapalıdır.
+$satilir = satilabilir($p);
 echo '<p class="urn-fiyat">';
-if ($pr['on_sale']) echo '<s>₺' . money($pr['base']) . '</s> ';
-echo '<b>₺' . money($pr['final']) . '</b></p>';
-if ($pr['on_sale']) {
+if (!$satilir) {
+    echo '<b class="urn-fiyatsiz">' . e(ut('Fiyat için arayın', 'Call for price')) . '</b></p>'
+        . '<p class="urn-fiyatsiz-not"><a class="btn amber" href="tel:'
+        . e(preg_replace('/\s/', '', (string)cfg('company.phone'))) . '">'
+        . e((string)cfg('company.phone')) . '</a></p>';
+} else {
+    if ($pr['on_sale']) echo '<s>₺' . money($pr['base']) . '</s> ';
+    echo '<b>₺' . money($pr['final']) . '</b></p>';
+}
+if ($satilir && $pr['on_sale']) {
     echo '<p class="urn-kazanc">' . ($EN
         ? 'You save ₺' . money($pr['save']) . ' on this product.'
         : 'Bu üründe ₺' . money($pr['save']) . ' kazanıyorsunuz.') . '</p>';
 }
-if ($taksit) {
+if ($satilir && $taksit) {
     $ay = money(round($pr['final'] / $taksit, 2));
     echo '<p class="urn-taksit">' . ($EN
         ? 'Instalments from ₺' . $ay . ' per month (up to ' . $taksit . ' instalments)'
@@ -447,7 +457,12 @@ if ($grupAdi !== '') {
 }
 
 // Adet + sepete ekle
-if ($st !== STOCK_OUT) {
+if (!$satilir) {
+    // Fiyat girilmeden sipariş alınmaz.
+    echo '<p class="urn-stok yok">' . e(ut(
+        'Bu ürün için fiyat henüz girilmedi; sipariş vermek yerine bizi arayın.',
+        'The price for this item has not been set yet; please call us to order.')) . '</p>';
+} elseif ($st !== STOCK_OUT) {
     echo '<div class="urn-al">'
         . '<div class="urn-adet"><button type="button" id="urn-eksi" aria-label="' . e(ut('Adedi azalt', 'Decrease quantity')) . '">−</button>'
         . '<input id="urn-qty" type="number" inputmode="numeric" value="1" min="1" max="' . $maxQ . '" aria-label="' . e(ut('Adet', 'Quantity')) . '">'
@@ -616,12 +631,16 @@ $ld = [
     'sku' => $p['sku'] ?: $p['id'],
     'offers' => [
         '@type' => 'Offer',
-        'price' => number_format($pr['final'], 2, '.', ''),
+        // Fiyatsız üründe 0 TL yazmak yerine fiyat alanı hiç gönderilmez:
+        // Google'da “0 ₺” görünmesin.
+        'price' => $satilir ? number_format($pr['final'], 2, '.', '') : null,
         'priceCurrency' => 'TRY',
-        'availability' => $st === STOCK_OUT ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        'availability' => !$satilir ? 'https://schema.org/InStoreOnly'
+            : ($st === STOCK_OUT ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'),
         'url' => site_url($adres($p['id'], $EN ? 'en' : 'tr')),
     ],
 ];
+if ($ld['offers']['price'] === null) unset($ld['offers']['price']);
 if (trim($desc) !== '') $ld['description'] = mb_substr(trim($desc), 0, 600);
 if ($p['brand'] !== '') $ld['brand'] = ['@type' => 'Brand', 'name' => $p['brand']];
 if ($p['barcode'] !== '') $ld['gtin'] = $p['barcode'];

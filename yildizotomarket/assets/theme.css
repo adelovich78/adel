@@ -195,3 +195,9 @@ html[data-theme="light"] .yom-theme-btn .yom-ico-moon { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .yom-acik, .yom-acik > span:first-child { animation: none; }
 }
+
+/* Fiyatı girilmemiş ürün: ürün sayfasında rakam yerine arama daveti.
+   Fiyat girildiği anda bu satırlar kendiliğinden devreden çıkar. */
+.urn-fiyatsiz{font-size:.78em;letter-spacing:.01em;opacity:.95}
+.urn-fiyatsiz-not{margin:6px 0 0}
+.urn-fiyatsiz-not .btn{display:inline-block}

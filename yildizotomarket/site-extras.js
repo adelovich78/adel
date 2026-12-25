@@ -30,8 +30,12 @@
   function dilCerezi() {
     var d = lang();
     if (d === sonDil) return;
+    var ilk = sonDil === null;
     sonDil = d;
     try { document.cookie = LANG_KEY + '=' + d + ';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
+    // Dil değişti: "Fiyat için arayın" / "Call for price" yazısı da çevrilsin.
+    // (React kartı yeniden çizmezse metin eski dilde kalırdı.)
+    if (!ilk && typeof araUygula === 'function') { try { araUygula(); } catch (e) {} }
   }
   var T = {
     tr: {
@@ -190,6 +194,10 @@
     + '#yom-ara .ykat{flex:1 1 100%;font-size:13px}'
     + '#yom-ara select{padding-right:28px;text-overflow:ellipsis}'
     + '#yom-ara .ystok{padding:0 12px;overflow:hidden}}';
+
+  // Fiyatı girilmemiş ürün: rakam yerine arama daveti, sepet düğmesi kapalı.
+  css += '.yom-fiyatsiz{font-weight:700;letter-spacing:.01em;opacity:.92;white-space:nowrap}'
+    + '.yom-kapali{opacity:.4;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}';
 
   function injectCss() {
     if (document.getElementById('yom-x-css')) return;
@@ -801,6 +809,52 @@
     return ad;
   }
 
+  // --- Fiyatı girilmemiş ürünler ---
+  // Fiyat girilmeden satış yapılmaz: kartta rakam yerine "Fiyat için arayın"
+  // yazar ve sepet düğmesi kapanır. Ürün vitrinde kalır, aramadan bulunur.
+  // Fiyat girildiği anda kart kendiliğinden normale döner.
+  function fiyatsizMetin() {
+    return lang() === 'en' ? 'Call for price' : 'Fiyat için arayın';
+  }
+
+  // Kartın içinde fiyatı yazan en küçük düğümü bulur (₺ veya TL geçen).
+  function fiyatDugumu(a) {
+    var hepsi = a.querySelectorAll('p,span,div,b,strong');
+    for (var i = 0; i < hepsi.length; i++) {
+      var el = hepsi[i];
+      if (el.children.length) continue;
+      if (/[₺]|\bTL\b/.test(el.textContent || '')) return el;
+    }
+    return null;
+  }
+
+  function fiyatsizKart(a, p) {
+    var fiyatsiz = !!(p && p.no_price);
+    if (!fiyatsiz && !a.__yomFiyatsiz) return;          // dokunulacak bir şey yok
+    var el = fiyatDugumu(a);
+    if (el) {
+      if (fiyatsiz) {
+        if (el.getAttribute('data-yom-fiyat') === null) {
+          el.setAttribute('data-yom-fiyat', el.textContent || '');
+        }
+        var yazi = fiyatsizMetin();
+        if (el.textContent !== yazi) el.textContent = yazi;
+        el.classList.add('yom-fiyatsiz');
+      } else {
+        var ozgun = el.getAttribute('data-yom-fiyat');
+        if (ozgun !== null) { el.textContent = ozgun; el.removeAttribute('data-yom-fiyat'); }
+        el.classList.remove('yom-fiyatsiz');
+      }
+    }
+    // Sepet düğmesi: tıklanamaz yapılır, metni değişmez (React'in kendi metni).
+    var dugmeler = a.querySelectorAll('button');
+    for (var k = 0; k < dugmeler.length; k++) {
+      if (fiyatsiz) dugmeler[k].classList.add('yom-kapali');
+      else dugmeler[k].classList.remove('yom-kapali');
+    }
+    a.__yomFiyatsiz = fiyatsiz;
+  }
+
   // Kartta "3 seçenek" yazısı: sayfa İngilizceyse "3 options" olur.
   // Kartın ölçü satırının İngilizcesi: "1 Adet · 5 seçenek" -> "1 pcs · 5 options".
   // Bu satır vitrinin kendi çeviri dosyasında yok, ürünün "Hacim / ölçü"
@@ -887,6 +941,7 @@
       a.style.display = ok ? '' : 'none';
       if (ok) {
         if (p && p.variants) cesitYazisi(a);
+        fiyatsizKart(a, p);
         gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
       }
     }

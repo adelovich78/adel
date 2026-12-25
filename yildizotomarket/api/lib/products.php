@@ -98,6 +98,17 @@ function pricing(array $p): array
     ];
 }
 
+/**
+ * Ürün satın alınabilir mi?
+ * Fiyatı girilmemiş (0) ürün sepete atılamaz ve sipariş edilemez: vitrinde
+ * görünür, fiyat yerine “Fiyat için arayın” yazar. Fiyat girildiği anda
+ * kendiliğinden satışa açılır; ayrıca bir işlem gerekmez.
+ */
+function satilabilir(array $p): bool
+{
+    return pricing($p)['final'] > 0;
+}
+
 function stock_state(array $p): string
 {
     if ($p['out_of_stock']) return STOCK_OUT;
@@ -276,6 +287,9 @@ function product_public(array $p): array
         // Ek fotoğraflar: ürün sayfasındaki küçük resimler buradan gelir.
         'gallery' => $p['gallery'],
         'price' => $pr['final'],
+        // Fiyatı girilmemiş ürün: vitrine “sepete at” düğmesini kapatması
+        // ve fiyat yerine “Fiyat için arayın” yazması için işaretlenir.
+        'no_price' => !satilabilir($p),
         'size'  => $sizeLine,
         'cat'   => $p['cat'],
         'name'  => $p['name'],

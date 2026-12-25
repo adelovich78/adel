@@ -111,6 +111,26 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 > sırasını değiştirdiğinizde sayfa başa dönmez; işlem yaptığınız satıra geri
 > döner ve o satır kısa süre sarı renkte vurgulanır. Süzgeç de korunur.
 
+### Fiyatı girilmemiş ürünler satışa kapalıdır
+
+Fiyatı **0** olan bir ürün sitede görünür ama **satın alınamaz**:
+
+* fiyat yerine **“Fiyat için arayın”** yazar (İngilizce sayfada *Call for price*),
+* ürün sayfasında **telefon düğmesi** çıkar, “Sepete Ekle” düğmesi çıkmaz,
+* müşteri ürünü başka yoldan sepete koysa bile sipariş adımında çıkarılır,
+* Google'a “0 ₺” bilgisi gönderilmez.
+
+Bu bir ayar değildir, kendiliğinden çalışır. **Fiyatı girdiğiniz anda ürün
+normale döner**; başka bir şey yapmanız gerekmez.
+
+Böylece bütün kataloğu fiyatsız olarak siteye yükleyebilir, fiyatları sonra
+tek tek ya da Excel ile girebilirsiniz. Fiyatı girilmeyen hiçbir ürün yanlışlıkla
+0 ₺'ye satılmaz.
+
+> **Fiyatları toplu girmek:** *Excel indir* deyip **Normal fiyat** sütununu
+> doldurun ve dosyayı geri yükleyin. Sadece **Kod** ve **Normal fiyat**
+> sütunlarından oluşan bir dosya da yeterlidir.
+
 ### Sıralama: ürünü hızlıca yukarı taşıma
 
 Her satırda dört düğme vardır:
