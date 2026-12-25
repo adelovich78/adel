@@ -753,20 +753,29 @@
   }
 
   // Ürün verisi bir kez alınır; anahtar, kart görselinin yolu.
+  var araAd = null;        // normalize edilmiş ürün adı -> ürün
+
   function araVeri(cb) {
     if (araUrun) { cb(); return; }
     fetch('/api/products.php', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var list = (d && d.products) || [], m = {}, mk = {};
+        var list = (d && d.products) || [], m = {}, mk = {}, ad = {};
         for (var i = 0; i < list.length; i++) {
           var p = list[i];
           // Aynı fotoğrafı paylaşan iki ürün olabilir (kopyalanan kayıtlar):
           // her yol için liste tutulur, kart adıyla ayrıştırılır.
           if (p && p.img) { (m[p.img] = m[p.img] || []).push(p); }
+          // Fotoğrafı olmayan ürün de bulunabilsin diye ada göre ikinci bir
+          // dizin: kart ile ürünü eşleştirmek yalnızca fotoğrafa bağlı kalmasın.
+          if (p && p.name) {
+            if (p.name.tr) ad[araNorm(p.name.tr.replace(/\s+/g, ' ').trim())] = p;
+            if (p.name.en) ad[araNorm(p.name.en.replace(/\s+/g, ' ').trim())] = p;
+          }
           if (p && p.brand) mk[p.brand] = 1;
         }
         araUrun = m;
+        araAd = ad;
         araMarka = Object.keys(mk).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
         cb();
       })
@@ -776,18 +785,40 @@
   // Bir karta ait ürün kaydı: önce fotoğraf yolu, aynı yolda birden
   // fazla ürün varsa kartın adıyla (alt metni) ayrıştırılır.
   function araKartUrun(a) {
+    if (!araUrun) return null;
     var img = a.querySelector('img');
-    if (!img || !araUrun) return null;
-    var src = img.getAttribute('src') || '';
-    var liste = araUrun[src];
-    if (!liste || !liste.length) return null;
-    if (liste.length === 1) return liste[0];
-    var ad = araNorm(img.getAttribute('alt') || '');
-    for (var i = 0; i < liste.length; i++) {
-      var n = liste[i].name || {};
-      if (araNorm(n.tr || '') === ad || araNorm(n.en || '') === ad) return liste[i];
+    var src = img ? (img.getAttribute('src') || '') : '';
+    var liste = src ? araUrun[src] : null;
+    if (liste && liste.length) {
+      if (liste.length === 1) return liste[0];
+      var ad = araNorm(img.getAttribute('alt') || '');
+      for (var i = 0; i < liste.length; i++) {
+        var n = liste[i].name || {};
+        if (araNorm(n.tr || '') === ad || araNorm(n.en || '') === ad) return liste[i];
+      }
+      return liste[0];
     }
-    return liste[0];
+    return araAdIle(a);
+  }
+
+  // Fotoğrafı olmayan ürünün kartı: üstündeki başlıktan bulunur.
+  // Fotoğrafa bağlı eşleşme bu kartlarda çalışmıyordu; fiyatsız olsalar bile
+  // "0 ₺" yazıp sepet düğmeleri açık kalıyordu.
+  function araAdIle(a) {
+    if (!araAd) return null;                       // veri henüz gelmedi
+    if (a.__yomAdUrun) return a.__yomAdUrun;       // yalnızca bulunan sonuç saklanır
+    // Kart başlığı <button> içinde duruyor: etiket listesine o da girer.
+    var hepsi = a.querySelectorAll('h1,h2,h3,h4,p,span,div,a,button,strong,b');
+    for (var i = 0; i < hepsi.length; i++) {
+      var el = hepsi[i];
+      if (el.children.length) continue;
+      // Kart metninde satır sonu ve çift boşluk olabilir: ada çevirmeden önce
+      // boşluklar tek boşluğa indirilir, yoksa API'deki adla eşleşmez.
+      var k = araNorm((el.textContent || '').replace(/\s+/g, ' ').trim());
+      if (k.length < 6) continue;
+      if (araAd[k]) { a.__yomAdUrun = araAd[k]; return araAd[k]; }
+    }
+    return null;
   }
 
   // Kartta aranacak metin: ad, marka, kod, kategori, hacim — iki dilde de.
