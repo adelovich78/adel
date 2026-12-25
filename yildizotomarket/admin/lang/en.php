@@ -15,6 +15,12 @@ return [
 't' => [
         // --- Markalar (kayan logo şeridi) ---
         'Markalar' => 'Brands',
+        'Birçok logoyu birden ekle' => 'Add several logos at once',
+        'Bilgisayarınızdaki logoları hep birlikte seçin. <b>Dosyanın adı marka adı olur</b>: <code>bosch.png</code> → Bosch, <code>rbw-raincraft.webp</code> → Rbw Raincraft. Adı sonradan düzeltebilirsiniz.'
+            => 'Select all your logo files together. <b>The file name becomes the brand name</b>: <code>bosch.png</code> → Bosch, <code>rbw-raincraft.webp</code> → Rbw Raincraft. You can correct the name afterwards.',
+        'Hepsini ekle' => 'Add all',
+        'Kaydet' => 'Save',
+        'Adı kaydet' => 'Save the name',
         'Marka ekle' => 'Add a brand',
         'Marka adı' => 'Brand name',
         'Marka adı boş olamaz.' => 'The brand name cannot be empty.',
@@ -786,6 +792,7 @@ return [
 
 // ---------- Nombres değişken olan metinler ----------
 'p' => [
+        '%s marka eklendi.' => '%s brands added.',
         'Şeritte şu an %s logo var. Daha düzgün görünmesi için birkaç marka daha ekleyin.'
             => 'The strip has %s logos. Add a few more brands so it looks right.',
         'Şerittekiler (%s)' => 'In the strip (%s)',

@@ -116,11 +116,20 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 Sol menüdeki **Markalar** sayfası, ana sayfada üstteki büyük fotoğrafın hemen
 altında görünen **kayan marka şeridini** yönetir.
 
+* **Birçok logoyu birden ekle**: en hızlı yol. Bilgisayarınızdaki bütün
+  logoları hep birlikte seçin; **dosyanın adı marka adı olur**
+  (`bosch.png` → Bosch, `petrol_ofisi.png` → Petrol Ofisi). Yanlış yazılan adı
+  listede düzeltip *Kaydet* deyin.
 * **Marka ekle** bölümüne markanın adını yazın, logosunu seçin, *Ekle* deyin.
 * **Katalogdaki markalar** kutusu, ürünlerinizde en çok geçen ve henüz şeritte
   olmayan markaları gösterir. Adına tıklayınca yukarıdaki forma yazılır.
 * Oklarla sırayı değiştirir, *Gizle* ile şeritten geçici olarak çıkarır,
   *Sil* ile tamamen kaldırırsınız.
+
+> **Logoları nereden bulacaksınız?** En iyi kaynak tedarikçilerinizdir:
+> çoğu bayilerine logo paketi verir, istemeniz yeterli. Markanın kendi
+> sitesindeki “basın / press” sayfalarında da genellikle indirilebilir
+> logo bulunur.
 
 > **Logo nasıl olmalı?** Arka planı şeffaf **PNG** ya da **WEBP** en iyisidir.
 > Logolar şeritte beyaz bir zemine oturur, böylece hem açık hem koyu temada
