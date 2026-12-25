@@ -150,23 +150,26 @@ function handle_products(array $CFG): void
         }
         save_products($list);
         flash('Fiyat ve stoklar kaydedildi.');
-        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : ''));
+        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . satir_capasi());
 
+    // Durum degistirme, sira ve stok islemleri sayfayi yeniden yukler; tarayici
+    // islem yapilan satira donsun diye adrese o urunun capasi eklenir.
+    // Boylece 270 urunluk listede her tiklamadan sonra basa sicranmaz.
     case 'toggle':
         $i = $idx((string)($_POST['id'] ?? ''));
         if ($i !== null) { $list[$i]['active'] = !$list[$i]['active']; save_products($list); }
-        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : ''));
+        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . satir_capasi());
 
     case 'stockflag':                                        // bascule « stokta yok »
         $i = $idx((string)($_POST['id'] ?? ''));
         if ($i !== null) { $list[$i]['out_of_stock'] = !$list[$i]['out_of_stock']; save_products($list); }
-        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : ''));
+        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . satir_capasi());
 
     case 'move':
         $i = $idx((string)($_POST['id'] ?? ''));
         $j = $i === null ? null : $i + (($_POST['dir'] ?? '') === 'up' ? -1 : 1);
         if ($i !== null && isset($list[$j])) { [$list[$i], $list[$j]] = [$list[$j], $list[$i]]; save_products($list); }
-        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : ''));
+        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . satir_capasi());
 
     case 'duplicate':
         $i = $idx((string)($_POST['id'] ?? ''));
@@ -195,7 +198,8 @@ function handle_products(array $CFG): void
             save_products($list);
             flash('“' . h($n) . '” silindi.');
         }
-        go('p=products');
+        // Silinen ürünün çapası kalmadı; en azından süzgeç korunur.
+        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : ''));
 
     case 'bulk':                                             // ajustement global des prix
         $pct = (float)str_replace(',', '.', (string)($_POST['pct'] ?? '0'));
@@ -371,7 +375,7 @@ function render_products(array $CFG): void
     foreach ($rows as $p) {
         $pr = pricing($p); $st = stock_state($p);
         $i = product_index($list, $p['id']);
-        echo '<tr class="' . ($p['active'] ? '' : 'off') . '" data-q="' . h(mb_strtolower($p['name']['tr'] . ' ' . $p['cat']['tr'] . ' ' . $p['sub']['tr'] . ' ' . $p['sku'] . ' ' . $p['brand'], 'UTF-8')) . '">'
+        echo '<tr id="u-' . h($p['id']) . '" class="' . ($p['active'] ? '' : 'off') . '" data-q="' . h(mb_strtolower($p['name']['tr'] . ' ' . $p['cat']['tr'] . ' ' . $p['sub']['tr'] . ' ' . $p['sku'] . ' ' . $p['brand'], 'UTF-8')) . '">'
             . '<td class="img"><img src="' . h($p['img']) . '" alt="" loading="lazy"></td>'
             . '<td><b>' . h($p['name']['tr']) . '</b><div class="muted">' . h(trim($p['size'] . ($p['sku'] !== '' ? ' · ' . $p['sku'] : ''), ' ·')) . '</div></td>'
             . '<td class="hide-m">' . badge($p['cat']['tr']) . ($p['sub']['tr'] !== '' ? '<div class="muted">' . h($p['sub']['tr']) . '</div>' : '') . '</td>'
@@ -392,7 +396,7 @@ function render_products(array $CFG): void
             . '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="move"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '"><input type="hidden" name="dir" value="up"><button class="btn ghost sm" ' . ($i === 0 ? 'disabled' : '') . ' title="Yukarı">↑</button></form>'
             . '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="move"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '"><input type="hidden" name="dir" value="down"><button class="btn ghost sm" ' . ($i === count($list) - 1 ? 'disabled' : '') . ' title="Aşağı">↓</button></form>'
             . '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="duplicate"><input type="hidden" name="id" value="' . h($p['id']) . '"><button class="btn ghost sm" title="Kopyala">⧉</button></form>'
-            . '<form method="post" onsubmit="return confirm(' . h(json_encode($p['name']['tr'] . ' silinsin mi? Bu işlem geri alınamaz.', JSON_UNESCAPED_UNICODE)) . ')">' . csrf_field() . '<input type="hidden" name="do" value="delete"><input type="hidden" name="id" value="' . h($p['id']) . '"><button class="btn red sm">Sil</button></form>'
+            . '<form method="post" onsubmit="return confirm(' . h(json_encode($p['name']['tr'] . ' silinsin mi? Bu işlem geri alınamaz.', JSON_UNESCAPED_UNICODE)) . ')">' . csrf_field() . '<input type="hidden" name="do" value="delete"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '"><button class="btn red sm">Sil</button></form>'
             . '</div></td></tr>';
     }
     if (!$rows) echo '<tr><td colspan="8" class="muted" style="padding:22px">Bu filtreye uyan ürün yok.</td></tr>';

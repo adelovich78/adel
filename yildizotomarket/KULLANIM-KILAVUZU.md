@@ -107,6 +107,10 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 > hepsini aynı Excel dosyasında hazırlayıp bir kerede ekleyebilirsiniz:
 > bkz. [bölüm 15 — Excel ile toplu ürün ekleme](#excel-ile-toplu-ürün-ekleme).
 
+> **Uzun listede çalışırken:** bir ürünü satışa alıp çıkardığınızda ya da
+> sırasını değiştirdiğinizde sayfa başa dönmez; işlem yaptığınız satıra geri
+> döner ve o satır kısa süre sarı renkte vurgulanır. Süzgeç de korunur.
+
 ### 4.1 Yeni ürün ekleme
 
 1. Üst menüden **Ürünler** → sağ üstteki **+ Yeni ürün** düğmesi.

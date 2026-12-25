@@ -90,6 +90,18 @@ function benzer_ad(string $ad, array $liste): ?string
 
 function flash(string $msg, string $type = 'ok'): void { $_SESSION['flash'][] = [$type, $msg]; }
 function go(string $q = ''): never { header('Location: ./' . ($q !== '' ? (str_starts_with($q, '?') ? $q : '?' . $q) : ''), true, 303); exit; }
+/**
+ * İşlem yapılan ürünün satır çapası (#u-kod).
+ * Listeyi yeniden yükleyen işlemlerden sonra tarayıcının o satıra dönmesini
+ * sağlar; uzun listede her tıklamada sayfa başa sıçramaz.
+ */
+function satir_capasi(string $alan = 'id'): string
+{
+    $id = trim((string)($_POST[$alan] ?? ''));
+    if ($id === '' || !preg_match('~^[A-Za-z0-9._-]{1,80}$~', $id)) return '';
+    return '#u-' . rawurlencode($id);
+}
+
 function admin_url(array $params = []): string { return './?' . http_build_query($params); }
 
 function password_hash_current(array $cfg): string
@@ -434,7 +446,18 @@ function admin_head(string $page, string $title): void
     }
 }
 
-function admin_foot(): void { echo '</div></body></html>'; }
+function admin_foot(): void
+{
+    // Üst menü sabit (sticky) ve yüksekliği ekran genişliğine göre değişiyor.
+    // Satır çapasına (#u-kod) dönüldüğünde satırın menünün altında kalmaması
+    // için gerçek yükseklik ölçülüp CSS'e verilir; scroll-margin-top bunu kullanır.
+    echo '<script>(function(){var t=document.querySelector(".top");if(!t)return;'
+       . 'function o(){document.documentElement.style.setProperty("--top-h",t.offsetHeight+"px");}'
+       . 'o();addEventListener("resize",o);'
+       . 'if(window.ResizeObserver){new ResizeObserver(o).observe(t);}'
+       . '})();</script>';
+    echo '</div></body></html>';
+}
 
 function admin_css(): string
 {
@@ -496,6 +519,19 @@ td.img img{width:52px;height:64px;object-fit:contain;background:var(--soft);bord
 .pin{width:110px!important;text-align:right;font-weight:700}
 .tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--tag-bg);color:var(--tag-fg)}
 .off{opacity:.45}
+/* Satir islemlerinden sonra tarayici #u-<kod> capasina doner. Ust menu sabit
+   oldugu icin satir onun altinda kalmasin diye bosluk birakilir; donulen satir
+   kisa sure vurgulanir ki hangi urune islem yapildigi gozden kacmasin. */
+tr[id^="u-"]{scroll-margin-top:calc(var(--top-h,106px) + 14px)}
+tr:target>td{background:var(--amber-soft,rgba(245,166,35,.16))}
+tr:target>td:first-child{box-shadow:inset 3px 0 0 var(--amber,#f5a623)}
+@media (prefers-reduced-motion:no-preference){
+  tr:target>td{animation:satirVurgu 2.4s ease-out 1}
+}
+@keyframes satirVurgu{
+  0%,55%{background:var(--amber-soft,rgba(245,166,35,.28))}
+  100%{background:transparent}
+}
 .st{border:0;border-radius:99px;padding:5px 10px;font-weight:700;font-size:12px;cursor:pointer}
 .st.on{background:var(--ok-bg);color:var(--green)}.st.no{background:var(--off-bg);color:var(--off-fg)}
 .row-actions{display:flex;gap:4px;flex-wrap:wrap}.row-actions form{margin:0}
