@@ -13,6 +13,15 @@ return [
 
 // ---------- Tam metinler ----------
 't' => [
+        'Çeşit (renk, amper, hacim)' => 'Variant (colour, amperage, volume)',
+        'Grup adı' => 'Group name',
+        'Seçenek adı (TR)' => 'Option name (TR)',
+        'Seçenek adı (EN)' => 'Option name (EN)',
+        'Seçenekler' => 'Options',
+        'Grup (çeşitler için)' => 'Group (for variants)',
+        'Seçenek (TR)' => 'Option (TR)',
+        'Seçenek (EN)' => 'Option (EN)',
+        'Yalnızca aynı ürünün farklı seçenekleri için doldurun. Aynı grup adını yazan ürünler mağazada tek kart olarak görünür; müşteri ürün sayfasında seçeneği seçer. Her seçenek ayrı ürün olarak kalır: kendi kodu, fiyatı ve stoğu vardır. Seçenek adı boşsa hacim/ölçü kullanılır; İngilizcesi boşsa sık kullanılan renkler kendiliğinden çevrilir.' => 'Fill this in only for different options of the same product. Products sharing a group name appear as a single card in the shop; the customer picks the option on the product page. Each option stays a separate product with its own code, price and stock. If the option name is empty the volume/size is used; if the English is empty, common colours are translated automatically.',
 'Hedef olarak “alt kategorisi yok” seçilemez.' => '“No sub-category” cannot be used as a target.',
 'Bu alt kategori zaten var.' => 'This sub-category already exists.',
 
@@ -740,6 +749,7 @@ return [
 
 // ---------- Nombres değişken olan metinler ----------
 'p' => [
+        '%s ürün)' => '%s products)',
 'Kullanılmayan %s kategori ve %s alt kategoriyi kaldır' => 'Remove %s unused categories and %s sub-categories',
 'Kullanılmayan %s kategori ve %s alt kategori kaldırıldı.' => '%s unused categories and %s sub-categories were removed.',
 

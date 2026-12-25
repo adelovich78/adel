@@ -100,6 +100,11 @@ function handle_products(array $CFG): void
             'sale_price'  => $sale,
             'sale_start'  => $saleStart,
             'sale_end'    => $saleEnd,
+            'group'       => trim((string)($_POST['group'] ?? '')),
+            'variant'     => [
+                'tr' => trim((string)($_POST['variant_tr'] ?? '')),
+                'en' => trim((string)($_POST['variant_en'] ?? '')),
+            ],
             'size'        => trim((string)($_POST['size'] ?? '')),
             'sku'         => trim((string)($_POST['sku'] ?? '')),
             'brand'       => trim((string)($_POST['brand'] ?? '')),
@@ -472,6 +477,29 @@ function render_product(array $CFG): void
         . '<input type="checkbox" name="kat_zorla" value="1" style="width:auto;margin:0"> Benzeri olsa da aç</label>'
         . '<div class="hint">Yeni kategori yazarsanız yukarıdaki seçim yerine o kullanılır. '
         . 'Var olan bir kategoriye çok benzeyen ad uyarı verir: aynı rafın iki kez açılmaması içindir.</div></details></fieldset>';
+
+    // --- Çeşit (varyant) ---
+    // Aynı ürünün rengi/amperi/hacmi farklı kayıtları tek grup adıyla birleşir.
+    $gruplar = [];
+    foreach ($list as $o) {
+        $gk = trim((string)($o['group'] ?? ''));
+        if ($gk !== '') $gruplar[$gk] = ($gruplar[$gk] ?? 0) + 1;
+    }
+    ksort($gruplar);
+    echo '<fieldset><legend>Çeşit (renk, amper, hacim)</legend><div class="grid g3">'
+        . '<div><label>Grup adı</label><input type="text" name="group" list="gruplar" maxlength="60" value="'
+        . $v('group') . '" placeholder="örn. dayson-pu-mastik"><datalist id="gruplar">';
+    foreach ($gruplar as $gk => $gn) echo '<option value="' . h($gk) . '">' . h($gk . ' (' . $gn . ' ürün)') . '</option>';
+    echo '</datalist></div>'
+        . '<div><label>Seçenek adı (TR)</label><input type="text" name="variant_tr" maxlength="40" value="'
+        . $v('variant.tr') . '" placeholder="örn. Gri"></div>'
+        . '<div><label>Seçenek adı (EN)</label><input type="text" name="variant_en" maxlength="40" value="'
+        . $v('variant.en') . '" placeholder="e.g. Grey"></div>'
+        . '</div><div class="hint">Yalnızca aynı ürünün farklı seçenekleri için doldurun. '
+        . 'Aynı grup adını yazan ürünler mağazada tek kart olarak görünür; müşteri ürün sayfasında '
+        . 'seçeneği seçer. Her seçenek ayrı ürün olarak kalır: kendi kodu, fiyatı ve stoğu vardır. '
+        . 'Seçenek adı boşsa hacim/ölçü kullanılır; İngilizcesi boşsa sık kullanılan renkler kendiliğinden çevrilir.</div>'
+        . '</fieldset>';
 
     // --- Fiyat ve indirim ---
     echo '<fieldset><legend>Fiyat ve indirim</legend><div class="grid g4">'

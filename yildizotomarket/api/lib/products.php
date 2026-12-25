@@ -11,6 +11,8 @@ function normalize_product(array $p, int $i = 0): array
     $sub = is_array($p['sub'] ?? null) ? $p['sub'] : ['tr' => (string)($p['sub'] ?? ''), 'en' => ''];
     $name = is_array($p['name'] ?? null) ? $p['name'] : ['tr' => (string)($p['name'] ?? ''), 'en' => ''];
     $desc = is_array($p['desc'] ?? null) ? $p['desc'] : ['tr' => (string)($p['desc'] ?? ''), 'en' => ''];
+    // Çeşit (renk, amper, hacim...): aynı ürünün farklı seçenekleri tek kartta toplanır.
+    $vr = is_array($p['variant'] ?? null) ? $p['variant'] : ['tr' => (string)($p['variant'] ?? ''), 'en' => ''];
 
     return [
         'id'          => (string)($p['id'] ?? ''),
@@ -36,6 +38,8 @@ function normalize_product(array $p, int $i = 0): array
         'name'        => ['tr' => trim((string)($name['tr'] ?? '')), 'en' => trim((string)($name['en'] ?? ''))],
         'desc'        => ['tr' => trim((string)($desc['tr'] ?? '')), 'en' => trim((string)($desc['en'] ?? ''))],
         'active'      => ($p['active'] ?? true) !== false,
+        'group'       => trim((string)($p['group'] ?? '')),
+        'variant'     => ['tr' => trim((string)($vr['tr'] ?? '')), 'en' => trim((string)($vr['en'] ?? ''))],
         'order'       => (int)($p['order'] ?? $i),
         'created'     => (string)($p['created'] ?? ''),
         'updated'     => (string)($p['updated'] ?? ''),
@@ -287,7 +291,95 @@ function product_public(array $p): array
         'max_qty'    => max_qty($p),
         'sku'        => $p['sku'],
         'brand'      => $p['brand'],
+        'group'      => $p['group'],
+        'variant'    => ['tr' => variant_label($p, false), 'en' => variant_label($p, true)],
         'free_ship'  => $p['free_ship'],
         'no_return'  => $p['no_return'],
     ];
+}
+
+// ============================================================
+//  Çeşitler (varyantlar)
+//  Aynı ürünün rengi, amperi, hacmi farklı olan kayıtları tek
+//  kartta toplar. Her çeşit ayrı bir ürün olarak kalır: kendi
+//  kodu, fiyatı, stoğu ve fotoğrafı vardır; sepet, sipariş ve
+//  Excel tarafında hiçbir şey değişmez. Değişen tek şey,
+//  mağaza ızgarasında grubun yalnızca bir kartla görünmesi ve
+//  ürün sayfasında seçenek düğmelerinin çıkmasıdır.
+// ============================================================
+
+/** Sık kullanılan renk adlarının İngilizcesi; çeşit adı yazarken el emeğini azaltır. */
+function variant_label_en(string $tr): string
+{
+    static $sozluk = [
+        'beyaz' => 'White', 'siyah' => 'Black', 'gri' => 'Grey', 'gri̇' => 'Grey',
+        'sarı' => 'Yellow', 'kırmızı' => 'Red', 'mavi' => 'Blue', 'yeşil' => 'Green',
+        'turuncu' => 'Orange', 'şeffaf' => 'Clear', 'kahverengi' => 'Brown',
+        'mor' => 'Purple', 'pembe' => 'Pink', 'gümüş' => 'Silver', 'altın' => 'Gold',
+        'bej' => 'Beige', 'lacivert' => 'Navy', 'bordo' => 'Burgundy',
+    ];
+    $k = mb_strtolower(trim($tr), 'UTF-8');
+    if (isset($sozluk[$k])) return $sozluk[$k];
+    // "10A", "4 L", "25 mm²" gibi ölçüler iki dilde de aynı yazılır.
+    if ($k !== '' && !preg_match('/\p{L}{3}/u', $k)) return trim($tr);
+    return '';
+}
+
+/** Bir ürünün çeşit adı, istenen dilde. Boşsa hacim/ölçü, o da boşsa ürün adı. */
+function variant_label(array $p, bool $en = false): string
+{
+    $v = $p['variant'] ?? ['tr' => '', 'en' => ''];
+    $tr = trim((string)($v['tr'] ?? ''));
+    if ($en) {
+        $e = trim((string)($v['en'] ?? ''));
+        if ($e !== '') return $e;
+        $oto = $tr !== '' ? variant_label_en($tr) : '';
+        if ($oto !== '') return $oto;
+    }
+    if ($tr !== '') return $tr;
+    $s = trim((string)($p['size'] ?? ''));
+    if ($s !== '') return $s;
+    return trim((string)($p['name'][$en ? 'en' : 'tr'] ?? '')) ?: (string)$p['id'];
+}
+
+/**
+ * Ürünleri gruplarına göre toplar: "grup adı" => sıralı ürün listesi.
+ * Yalnızca birden fazla üyesi olan gruplar döner; tek başına kalan
+ * bir çeşit, çeşit sayılmaz.
+ */
+function variant_groups(array $list): array
+{
+    $g = [];
+    foreach ($list as $p) {
+        $k = trim((string)($p['group'] ?? ''));
+        if ($k === '') continue;
+        $g[$k][] = $p;
+    }
+    foreach ($g as $k => $uyeler) {
+        if (count($uyeler) < 2) { unset($g[$k]); continue; }
+        // Sayı içeren seçenekler doğal sırayla dizilir: 7.5A, 10A, 15A, 20A.
+        // (Düz metin sıralamasında 10A, 7.5A'dan önce gelirdi.)
+        $sayi = static function (array $p): float {
+            $e = variant_label($p, false);
+            return preg_match('/\d+(?:[.,]\d+)?/', $e, $m)
+                ? (float)str_replace(',', '.', $m[0]) : INF;
+        };
+        // Sayı önce gelir: 7.5A, 10A, 15A... Renk gibi sayısız seçeneklerde
+        // hepsi eşit sayılır ve katalogdaki sıra (order) korunur.
+        usort($g[$k], static function (array $a, array $b) use ($sayi): int {
+            return [$sayi($a), (int)$a['order'], (float)$a['price'], (string)$a['id']]
+                <=> [$sayi($b), (int)$b['order'], (float)$b['price'], (string)$b['id']];
+        });
+    }
+    return $g;
+}
+
+/**
+ * Grubu ızgarada temsil edecek ürün: stokta olan ilk üye,
+ * hepsi tükenmişse ilk üye.
+ */
+function variant_main(array $uyeler): array
+{
+    foreach ($uyeler as $p) if (stock_state($p) !== STOCK_OUT) return $p;
+    return $uyeler[0];
 }

@@ -725,7 +725,9 @@
         var list = (d && d.products) || [], m = {}, mk = {};
         for (var i = 0; i < list.length; i++) {
           var p = list[i];
-          if (p && p.img) m[p.img] = p;
+          // Aynı fotoğrafı paylaşan iki ürün olabilir (kopyalanan kayıtlar):
+          // her yol için liste tutulur, kart adıyla ayrıştırılır.
+          if (p && p.img) { (m[p.img] = m[p.img] || []).push(p); }
           if (p && p.brand) mk[p.brand] = 1;
         }
         araUrun = m;
@@ -735,12 +737,21 @@
       .catch(function () { araUrun = {}; araMarka = []; cb(); });
   }
 
-  // Bir karta ait ürün kaydı (görsel yoluna göre)
+  // Bir karta ait ürün kaydı: önce fotoğraf yolu, aynı yolda birden
+  // fazla ürün varsa kartın adıyla (alt metni) ayrıştırılır.
   function araKartUrun(a) {
     var img = a.querySelector('img');
     if (!img || !araUrun) return null;
     var src = img.getAttribute('src') || '';
-    return araUrun[src] || null;
+    var liste = araUrun[src];
+    if (!liste || !liste.length) return null;
+    if (liste.length === 1) return liste[0];
+    var ad = araNorm(img.getAttribute('alt') || '');
+    for (var i = 0; i < liste.length; i++) {
+      var n = liste[i].name || {};
+      if (araNorm(n.tr || '') === ad || araNorm(n.en || '') === ad) return liste[i];
+    }
+    return liste[0];
   }
 
   // Kartta aranacak metin: ad, marka, kod, kategori, hacim — iki dilde de.
@@ -771,10 +782,26 @@
     var d = lang() === 'en' ? 'en' : 'tr';
     for (var k in araUrun) {
       if (!Object.prototype.hasOwnProperty.call(araUrun, k)) continue;
-      var alan = araUrun[k][hangi];
-      if (araAyni(alan, ad)) return alan[d] || alan.tr || ad;
+      var grup = araUrun[k];
+      for (var i = 0; i < grup.length; i++) {
+        var alan = grup[i][hangi];
+        if (araAyni(alan, ad)) return alan[d] || alan.tr || ad;
+      }
     }
     return ad;
+  }
+
+  // Kartta "3 seçenek" yazısı: sayfa İngilizceyse "3 options" olur.
+  function cesitYazisi(a, p) {
+    if (lang() !== 'en') return;
+    var n = p.variants.length, eski = n + ' seçenek', yeni = n + ' options';
+    var hepsi = a.querySelectorAll('p,span,div');
+    for (var i = 0; i < hepsi.length; i++) {
+      var el = hepsi[i];
+      if (el.children.length) continue;
+      var tx = el.textContent || '';
+      if (tx.indexOf(eski) >= 0) el.textContent = tx.split(eski).join(yeni);
+    }
   }
 
   function araFiyat(a, p) {
@@ -799,7 +826,7 @@
     if (!g) return;
     var bar = document.getElementById('yom-ara');
     var kelime = araDurum.q ? araNorm(araDurum.q).split(/\s+/).filter(Boolean) : [];
-    var gorunen = [], toplam = 0;
+    var gorunen = [], toplam = 0, gorulen = {};
 
     for (var i = 0; i < g.children.length; i++) {
       var a = g.children[i];
@@ -815,8 +842,25 @@
       // Yol çizgisinden gelen kategori / alt kategori (iki dilde de eşleşir)
       if (ok && araDurum.kat) ok = !!p && araAyni(p.cat, araDurum.kat);
       if (ok && araDurum.alt) ok = !!p && araAyni(p.sub, araDurum.alt);
+      // Çeşit: aynı grubun ikinci, üçüncü kaydı ızgarada görünmez.
+      // Arama yazıldığında hepsi görünür, müşteri aradığı rengi bulsun.
+      if (ok && !kelime.length && p && p.variant_of) ok = false;
+      // Bir çeşit, kardeşiyle aynı fotoğrafı ve aynı adı taşıyorsa (kopyalanıp
+      // fotoğrafı değiştirilmemiş kayıt) ızgarada ikisi birbirinin aynı görünür:
+      // yalnızca ilki bırakılır.
+      if (ok && p && (p.variants || p.variant_of)) {
+        var img0 = a.querySelector('img');
+        var imz = (img0 ? (img0.getAttribute('src') || '') + '|' + (img0.getAttribute('alt') || '') : '');
+        if (imz) {
+          if (gorulen[imz]) ok = false;
+          else gorulen[imz] = 1;
+        }
+      }
       a.style.display = ok ? '' : 'none';
-      if (ok) gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
+      if (ok) {
+        if (p && p.variants) cesitYazisi(a, p);
+        gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
+      }
     }
 
     if (araDurum.sort) {
@@ -980,12 +1024,14 @@
       if (!hedef || !hedef.closest) return;
       var btn = hedef.closest('button');
       if (!btn || !sec.contains(btn)) return;
-      // "Sepete ekle" düğmesi kendi işini yapmaya devam etsin
-      if (/sepete ekle|add to cart/i.test(btn.textContent || '')) return;
+      var sepetDugmesi = /sepete ekle|add to cart/i.test(btn.textContent || '');
       var art = btn.closest('article');
       if (!art) return;
       var p = araKartUrun(art);
       if (!p || !p.id) return;
+      // Çeşitli üründe "Sepete ekle" doğrudan eklemez: müşteri önce
+      // rengini/amperini seçsin diye ürün sayfasına götürür.
+      if (sepetDugmesi && !(p.variants && p.variants.length > 1)) return;
       ev.preventDefault();
       ev.stopPropagation();
       location.href = '/urun/?id=' + encodeURIComponent(p.id) + (lang() === 'en' ? '&lang=en' : '');

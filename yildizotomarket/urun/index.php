@@ -49,6 +49,15 @@ body.urn-kilit{overflow:hidden}
 .urn-kazanc{margin:6px 0 0;font-size:13.5px;font-weight:700;color:var(--ok)}
 .urn-taksit{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
 .urn-stok{margin:14px 0 0;font-size:13.5px;font-weight:700}
+.urn-cesit{margin:18px 0 0}
+.urn-cesit>span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:9px}
+.urn-cesit .sec{display:flex;flex-wrap:wrap;gap:9px}
+.urn-cesit a{display:inline-flex;flex-direction:column;gap:2px;min-width:78px;padding:9px 14px;border:1.5px solid var(--line);
+border-radius:12px;text-decoration:none;color:var(--fg);font-size:14px;font-weight:700;line-height:1.25;transition:border-color .15s,background .15s}
+.urn-cesit a:hover{border-color:var(--muted)}
+.urn-cesit a[aria-current]{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 12%,transparent)}
+.urn-cesit a i{font-style:normal;font-weight:600;font-size:12px;color:var(--muted)}
+.urn-cesit a.yok{opacity:.55}
 .urn-stok.var{color:var(--ok)}
 .urn-stok.az{color:var(--amber)}
 .urn-stok.yok{color:var(--err)}
@@ -412,6 +421,30 @@ elseif ($st === STOCK_LOW) echo '<p class="urn-stok az">' . ($EN
     ? 'Only ' . (int)$p['stock'] . ' left'
     : 'Son ' . (int)$p['stock'] . ' adet') . '</p>';
 else echo '<p class="urn-stok var">' . e(ut('Stokta var', 'In stock')) . '</p>';
+
+// Çeşitler: aynı grubun diğer seçenekleri düğme olarak listelenir.
+$grupAdi = trim((string)($p['group'] ?? ''));
+if ($grupAdi !== '') {
+    $aktif = array_values(array_filter(load_products(), static fn(array $o): bool => (bool)$o["active"]));
+    $uyeler = variant_groups($aktif)[$grupAdi] ?? [];
+    if (count($uyeler) > 1) {
+        echo '<div class="urn-cesit"><span>' . e(ut('Seçenekler', 'Options')) . ' ('
+            . count($uyeler) . ')</span><div class="sec">';
+        foreach ($uyeler as $u) {
+            $bu  = $u['id'] === $p['id'];
+            $uSt = stock_state($u);
+            $uPr = pricing($u);
+            $cls = $uSt === STOCK_OUT ? ' class="yok"' : '';
+            echo '<a href="/urun/?id=' . e(rawurlencode($u['id'])) . ($EN ? '&amp;lang=en' : '') . '"'
+                . $cls . ($bu ? ' aria-current="true"' : '')
+                . ' title="' . e($u['name'][$EN ? 'en' : 'tr'] ?: $u['name']['tr']) . '">'
+                . e(variant_label($u, $EN))
+                . '<i>' . ($uSt === STOCK_OUT ? e(ut('Tükendi', 'Sold out')) : '₺' . money($uPr['final'])) . '</i>'
+                . '</a>';
+        }
+        echo '</div></div>';
+    }
+}
 
 // Adet + sepete ekle
 if ($st !== STOCK_OUT) {

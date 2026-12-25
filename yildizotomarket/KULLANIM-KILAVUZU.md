@@ -194,6 +194,58 @@ değiştirir; geri alınamaz, bu yüzden onay sorar.
 - **Sil** — ürünü tamamen siler (onay sorar).
 - **CSV indir** — tüm ürün listesini Excel’de açılabilecek biçimde indirir.
 
+### 4.6 Çeşitler: renk, amper, hacim
+
+Aynı ürünün rengi, amperi ya da hacmi farklı olduğunda, her birini ayrı bir
+kart olarak göstermek mağazayı kalabalıklaştırır. Poliüretan mastiğin beyaz,
+gri ve siyahı yan yana üç kart olur; mini bıçak sigortanın beş amperi beş
+kart olur.
+
+**Çözüm:** bu ürünlere ortak bir **grup adı** verirsiniz. Mağazada yalnızca
+bir kart görünür, üzerinde “3 seçenek” yazar. Müşteri karta tıklayınca ürün
+sayfasında seçenek düğmelerini görür ve rengini seçer.
+
+**Nasıl yapılır** — ürün formunda **Çeşit (renk, amper, hacim)** bölümü:
+
+| Alan | Ne yazılır |
+|---|---|
+| **Grup adı** | Aynı gruba girecek bütün ürünlerde **birebir aynı** yazılır. Küçük harf ve tire önerilir: `dayson-pu-mastik` |
+| **Seçenek adı (TR)** | Müşterinin göreceği kısa etiket: `Gri`, `10A`, `4 L`, `25 mm²` |
+| **Seçenek adı (EN)** | İngilizce sayfadaki karşılığı. Sık renkler (beyaz, gri, siyah, sarı, kırmızı, mavi…) boş bırakılsa da kendiliğinden çevrilir; amper ve hacim iki dilde aynı yazılır. |
+
+Grup adını elle yazmak yerine, alanın yanındaki listeden daha önce
+kullandığınız bir grubu seçebilirsiniz. Liste, her grubun kaç ürünü
+olduğunu da gösterir.
+
+**Önemli:** her seçenek **ayrı bir ürün** olarak kalır. Kendi kodu, fiyatı,
+stoğu, fotoğrafı ve barkodu vardır; sipariş, kargo ve Excel tarafında
+hiçbir şey değişmez. Değişen tek şey, mağaza ızgarasında grubun tek kartla
+görünmesidir.
+
+**Nelere dikkat edilir**
+
+- **Grubu temsil eden kart**, listede ilk sırada olan ve stokta bulunan
+  üründür. Bu yüzden grup kartının adı o ürünün adıdır. Adın içinde renk
+  geçiyorsa (“… Mastik-BEYAZ”) kart “beyaz” diye görünür. En temizi, grup
+  üyelerinin adından rengi çıkarıp ortak ad bırakmaktır (“DAYSON EXTRA PU
+  Sealant – Poliüretan Mastik”), rengi yalnızca **Seçenek adı** alanına
+  yazmaktır.
+- **Her seçeneğin kendi fotoğrafı olsun.** Bir ürünü “Kopyala” ile
+  çoğaltırsanız kopya aynı fotoğrafı kullanır; gri mastiğin kartında beyaz
+  kutu görünür. Kopyaladıktan sonra fotoğrafı değiştirin.
+- **Arama kutusuna bir şey yazıldığında bütün seçenekler görünür.** Müşteri
+  “gri mastik” yazarsa gri olanı doğrudan bulur.
+- Gruptaki ürün sayısı **ikiden azsa** çeşit sayılmaz; tek ürün normal
+  kartıyla görünür.
+- **Akü gibi ürünlerde dikkatli olun.** 60 Ah ve 72 Ah aynı ürünün
+  seçeneği gibi görünse de müşteri aküyü amperine göre arar. Bunları
+  gruplamadan bırakmak genelde daha iyidir.
+
+**Excel ile toplu çeşit verme:** Excel dosyasının son üç sütunu
+**Grup (çeşitler için)**, **Seçenek (TR)** ve **Seçenek (EN)**’dir. Onlarca
+ürünü tek tek açmak yerine bu sütunları doldurup dosyayı geri
+yükleyebilirsiniz (bkz. 11. bölüm).
+
 ---
 
 ## 5. Kategoriler
@@ -749,6 +801,7 @@ sütununa “değer olarak” yapıştırın.
 | Stok takibi, stok adedi, sayılan adet | |
 | Stokta yok, sitede, öne çıkan, kargo bedava, cayma hakkı dışı | |
 | Desi, açıklama (TR/EN) | |
+| Grup, seçenek (TR/EN) — çeşitler, bkz. 4.6 | |
 
 ### Bilinmesi gerekenler
 

@@ -352,6 +352,11 @@ function urun_sutunlari(): array
         $s('Açıklama (TR)', 60, 'metin', 'desc.tr'),
         $s('Açıklama (EN)', 60, 'metin', 'desc.en'),
         $s('Fotoğraf (bilgi — değişmez)', 34, 'metin', ''),
+        // Çeşit sütunları en sonda: fiyat ve stok sütunlarının yeri değişmesin,
+        // envanter sayarken alışılmış düzen bozulmasın.
+        $s('Grup (çeşitler için)', 22, 'metin', 'group'),
+        $s('Seçenek (TR)', 18, 'metin', 'variant.tr'),
+        $s('Seçenek (EN)', 18, 'metin', 'variant.en'),
     ];
 }
 
@@ -367,6 +372,7 @@ function urun_satiri(array $p): array
         $eh($p['out_of_stock']), $eh($p['active']), $eh($p['featured']), $eh($p['free_ship']), $eh($p['no_return']),
         $p['desi'] > 0 ? $p['desi'] : '',
         $p['desc']['tr'], $p['desc']['en'], $p['img'],
+        $p['group'], $p['variant']['tr'], $p['variant']['en'],
     ];
 }
 

@@ -9,11 +9,48 @@ header('X-Content-Type-Options: nosniff');
 
 $hideOut = (bool)cfg('store.hide_out_of_stock', false);
 $products = load_products();
+
+// Çeşitler: mağaza ızgarasında her grup tek kartla görünsün diye,
+// grubun temsilci ürünü "variants" listesini de taşır. Diğer üyeler
+// listede kalır (ürün sayfası, arama ve sepet onlara erişir), yalnızca
+// "variant_of" ile hangi gruba ait oldukları işaretlenir.
+$gruplar = variant_groups(array_filter($products, static fn(array $p): bool => (bool)$p['active']));
+$temsilci = [];   // ürün kodu => grup adı
+$cesitler = [];   // ürün kodu => seçenek listesi
+foreach ($gruplar as $ad => $uyeler) {
+    $ana = variant_main($uyeler);
+    $temsilci[$ana['id']] = $ad;
+    $liste = [];
+    foreach ($uyeler as $u) {
+        $liste[] = [
+            'id'          => $u['id'],
+            'label'       => ['tr' => variant_label($u, false), 'en' => variant_label($u, true)],
+            'price'       => pricing($u)['final'],
+            'stock_state' => stock_state($u),
+            'main'        => $u['id'] === $ana['id'],
+        ];
+    }
+    $cesitler[$ana['id']] = $liste;
+}
+
 $out = [];
 foreach ($products as $p) {
     if (!$p['active']) continue;
     if ($hideOut && stock_state($p) === STOCK_OUT) continue;
-    $out[] = product_public($p);
+    $pub = product_public($p);
+    $ad = (string)$p['group'];
+    if ($ad !== '' && isset($gruplar[$ad])) {
+        if (isset($temsilci[$p['id']])) {
+            // Izgarada görünecek kart: seçenek sayısı ve listesi burada.
+            $n = count($cesitler[$p['id']]);
+            $pub['variants'] = $cesitler[$p['id']];
+            $pub['size'] = trim($pub['size'] === '' ? $n . ' seçenek' : $pub['size'] . ' · ' . $n . ' seçenek');
+        } else {
+            // Grubun diğer üyeleri: ızgarada gizlenir, arama ve ürün sayfası görür.
+            $pub['variant_of'] = $ad;
+        }
+    }
+    $out[] = $pub;
 }
 
 $cats = [];

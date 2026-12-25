@@ -115,7 +115,8 @@ function excel_degisiklikleri_bul(array $rows): array
         $yeni = [];
 
         // --- metin alanları ---
-        foreach (['name.tr', 'name.en', 'brand', 'cat.tr', 'sub.tr', 'size', 'sku', 'barcode', 'desc.tr', 'desc.en'] as $alan) {
+        foreach (['name.tr', 'name.en', 'brand', 'cat.tr', 'sub.tr', 'size', 'group', 'variant.tr',
+                  'variant.en', 'sku', 'barcode', 'desc.tr', 'desc.en'] as $alan) {
             if (!isset($sutun[$alan])) continue;
             $v = $oku($r, $sutun[$alan]);
             $eski = str_contains($alan, '.')
