@@ -792,15 +792,33 @@
   }
 
   // Kartta "3 seçenek" yazısı: sayfa İngilizceyse "3 options" olur.
-  function cesitYazisi(a, p) {
-    if (lang() !== 'en') return;
-    var n = p.variants.length, eski = n + ' seçenek', yeni = n + ' options';
+  // Kartın ölçü satırının İngilizcesi: "1 Adet · 5 seçenek" -> "1 pcs · 5 options".
+  // Bu satır vitrinin kendi çeviri dosyasında yok, ürünün "Hacim / ölçü"
+  // alanından geliyor; o yüzden burada çevriliyor.
+  function olcuCevir(t) {
+    return String(t)
+      .replace(/(\d+)\s*seçenek/g, '$1 options')
+      .replace(/\bAdet\b/g, 'pcs')
+      .replace(/\bSeti\b/g, 'set')
+      .replace(/\bTakım\b/g, 'set');
+  }
+
+  // Türkçe özgün metin düğümde saklanır: dil geri çevrilince eski hâli yazılır.
+  // (React kartı yeniden çizerse öznitelik de gider, metin zaten Türkçe doğar.)
+  function cesitYazisi(a) {
     var hepsi = a.querySelectorAll('p,span,div');
     for (var i = 0; i < hepsi.length; i++) {
       var el = hepsi[i];
       if (el.children.length) continue;
-      var tx = el.textContent || '';
-      if (tx.indexOf(eski) >= 0) el.textContent = tx.split(eski).join(yeni);
+      var ozgun = el.getAttribute('data-yom-tr');
+      if (ozgun === null) {
+        var tx = el.textContent || '';
+        if (!/\d+\s*seçenek/.test(tx)) continue;
+        ozgun = tx;
+        el.setAttribute('data-yom-tr', ozgun);
+      }
+      var yeni = lang() === 'en' ? olcuCevir(ozgun) : ozgun;
+      if (el.textContent !== yeni) el.textContent = yeni;
     }
   }
 
@@ -858,7 +876,7 @@
       }
       a.style.display = ok ? '' : 'none';
       if (ok) {
-        if (p && p.variants) cesitYazisi(a, p);
+        if (p && p.variants) cesitYazisi(a);
         gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
       }
     }
