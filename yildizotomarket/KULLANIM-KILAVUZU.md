@@ -249,7 +249,16 @@ olmayan bütün kategori ve alt kategorileri listeden çıkarır. Mağazada zate
 görünmüyorlardı; bu düğme panelin listelerini de kısaltır. Daha sonra aynı
 adı tekrar eklerseniz geri gelir.
 
-### 5.3 Aynı rafın iki kez açılmasını önleme
+### 5.3 Excel ile toplu taşıma
+
+Çok sayıda ürünü bir seferde doğru rafa göndermek için **Excel ile
+güncelle** sayfası da kullanılabilir: indirilen dosyada yalnızca
+**Kategori** ve **Alt kategori** sütunları değiştirilir, dosya geri
+yüklenir. Önizlemede ne değişeceği satır satır görünür, onaylamadan
+hiçbir şey kaydedilmez. Kategorisi değişen ürünün İngilizce kategori adı
+da hedefin adını alır.
+
+### 5.4 Aynı rafın iki kez açılmasını önleme
 
 Yeni bir kategori veya alt kategori yazarken, var olan bir ada çok
 benziyorsa panel uyarır ve eklemez. Böylece “Far ampulü (H1 / H4 / H7)”

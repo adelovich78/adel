@@ -214,6 +214,7 @@ function excel_uygula(array $deg): int
     foreach ($urunler as $i => $p) $index[$p['id']] = $i;
     $sayac = 0;
     $dokunulan = [];
+    $tasinan = [];
     $katDegisti = false;
     foreach ($deg as $d) {
         $id = (string)($d['id'] ?? '');
@@ -229,9 +230,40 @@ function excel_uygula(array $deg): int
             if (!array_key_exists($alan, $urunler[$i])) continue;
             $urunler[$i][$alan] = $v;
         }
-        if ($alan === 'cat.tr' || $alan === 'sub.tr') $katDegisti = true;
+        if ($alan === 'cat.tr' || $alan === 'sub.tr') {
+            $katDegisti = true;
+            $tasinan[$id][$alan === 'cat.tr' ? 'cat' : 'sub'] = true;
+        }
         $dokunulan[$id] = true;
         $sayac++;
+    }
+
+    // Kategorisi değişen ürünün İngilizcesi de hedefin İngilizcesi olmalı,
+    // yoksa ürün Türkçe rafa girer ama İngilizce sayfada eski rafta görünür.
+    if ($tasinan) {
+        $cats = load_categories($urunler);
+        foreach (array_keys($tasinan) as $id) {
+            $i = $index[$id];
+            $cTr = (string)$urunler[$i]['cat']['tr'];
+            $sTr = (string)$urunler[$i]['sub']['tr'];
+            $cEn = null;
+            $sEn = null;
+            foreach ($cats as $c) {
+                if ($c['tr'] !== $cTr) continue;
+                $cEn = (string)($c['en'] ?? '');
+                foreach ($c['subs'] as $sx) if ($sx['tr'] === $sTr) { $sEn = (string)($sx['en'] ?? ''); break; }
+                break;
+            }
+            // Hedef listedeyse onun İngilizcesi alınır. Listede yoksa: Türkçe ad da
+            // değiştiyse İngilizcesi boşaltılır (site o zaman Türkçesini gösterir,
+            // yanlış bir ad göstermez); Türkçe ad aynı kaldıysa İngilizcesi korunur,
+            // böylece bir rafı başka kategoriye taşırken İngilizcesi kaybolmaz.
+            if ($cEn !== null) $urunler[$i]['cat']['en'] = $cEn;
+            elseif (!empty($tasinan[$id]['cat'])) $urunler[$i]['cat']['en'] = '';
+            if ($sTr === '') $urunler[$i]['sub']['en'] = '';
+            elseif ($sEn !== null) $urunler[$i]['sub']['en'] = $sEn;
+            elseif (!empty($tasinan[$id]['sub'])) $urunler[$i]['sub']['en'] = '';
+        }
     }
     // Kategori yazımı dosyaya erişir: aynı kategoriyi binlerce kez yazmamak
     // için önce benzersiz çiftler toplanır, sonra bir kez eklenir.
