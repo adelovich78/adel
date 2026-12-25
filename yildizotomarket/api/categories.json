@@ -158,6 +158,10 @@
    {
     "tr": "LED plaka & sis",
     "en": "LED plate & fog lights"
+   },
+   {
+    "tr": "LED sinyal & park ampulü",
+    "en": "LED indicator & parking bulbs"
    }
   ]
  },
@@ -248,6 +252,10 @@
    {
     "tr": "Dinamo kasnağı & kayış",
     "en": "Pulleys & belts"
+   },
+   {
+    "tr": "Marş dişlisi & bendiks",
+    "en": "Starter drives & bendix"
    }
   ]
  },
@@ -330,6 +338,14 @@
    {
     "tr": "Cam kaldırma motoru & anahtarı",
     "en": "Window motors & switches"
+   },
+   {
+    "tr": "Kontak anahtarı",
+    "en": "Ignition switches"
+   },
+   {
+    "tr": "Sinyal & silecek kolu",
+    "en": "Column stalk switches"
    }
   ]
  },
@@ -664,6 +680,14 @@
    {
     "tr": "Silecek motoru & fıskiye",
     "en": "Wiper motors & jets"
+   },
+   {
+    "tr": "Silecek kolu & mafsalı",
+    "en": "Wiper arms & linkages"
+   },
+   {
+    "tr": "Fıskiye memesi & hortumu",
+    "en": "Washer jets & hoses"
    }
   ]
  },

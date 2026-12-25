@@ -249,6 +249,13 @@ olmayan bütün kategori ve alt kategorileri listeden çıkarır. Mağazada zate
 görünmüyorlardı; bu düğme panelin listelerini de kısaltır. Daha sonra aynı
 adı tekrar eklerseniz geri gelir.
 
+> **Katalog dolana kadar acele etmeyin.** Hazır gelen boş kategoriler
+> müşteriye görünmez, yalnızca paneldeki listelerde durur. İleride
+> satacağınız ürünün rafı (silecek süpürgesi, filtre, klima…) hazır
+> beklesin diye, bu düğmeyi katalog tamamlandıktan sonra kullanmak daha
+> rahattır. Tek tek kurtulmak istediğiniz kategori için satırındaki
+> **Sil** düğmesi yeterlidir.
+
 ### 5.3 Excel ile toplu taşıma
 
 Çok sayıda ürünü bir seferde doğru rafa göndermek için **Excel ile
