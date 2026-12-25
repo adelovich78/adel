@@ -91,6 +91,45 @@ function benzer_ad(string $ad, array $liste): ?string
 function flash(string $msg, string $type = 'ok'): void { $_SESSION['flash'][] = [$type, $msg]; }
 function go(string $q = ''): never { header('Location: ./' . ($q !== '' ? (str_starts_with($q, '?') ? $q : '?' . $q) : ''), true, 303); exit; }
 /**
+ * Ürünler sayfasının süzgeci, tek yerde.
+ * Hem listeyi süzmek hem de sıra düğmelerinin hangi ürünü “komşu” sayacağını
+ * belirlemek için kullanılır; ikisi ayrı yerde tanımlanırsa biri değişince
+ * taşıma ekranda görünenden farklı davranır.
+ */
+function urun_suzgeci(string $fcat, string $fsub, string $filter): callable
+{
+    return static function (array $p) use ($fcat, $fsub, $filter): bool {
+        if ($fcat !== '' && $p['cat']['tr'] !== $fcat) return false;
+        if ($fsub !== '' && $p['sub']['tr'] !== $fsub) return false;
+        $st = stock_state($p);
+        return match ($filter) {
+            'sale'   => pricing($p)['on_sale'],
+            'out'    => $st === STOCK_OUT,
+            'low'    => $st === STOCK_LOW,
+            'hidden' => !$p['active'],
+            'live'   => $p['active'],
+            default  => true,
+        };
+    };
+}
+
+/**
+ * Ürün listesindeki sıra düğmelerinden biri (⤒ ↑ ↓ ⤓).
+ * Dördü de aynı formu kuruyor; yalnızca yön, simge ve başlık değişiyor.
+ */
+function tasi_dugmesi(string $id, string $backQ, string $dir, string $simge,
+                      string $baslik, bool $pasif): string
+{
+    return '<form method="post">' . csrf_field()
+        . '<input type="hidden" name="do" value="move">'
+        . '<input type="hidden" name="back_q" value="' . h($backQ) . '">'
+        . '<input type="hidden" name="id" value="' . h($id) . '">'
+        . '<input type="hidden" name="dir" value="' . h($dir) . '">'
+        . '<button class="btn ghost sm"' . ($pasif ? ' disabled' : '')
+        . ' title="' . h($baslik) . '" aria-label="' . h($baslik) . '">' . $simge . '</button></form>';
+}
+
+/**
  * İşlem yapılan ürünün satır çapası (#u-kod).
  * Listeyi yeniden yükleyen işlemlerden sonra tarayıcının o satıra dönmesini
  * sağlar; uzun listede her tıklamada sayfa başa sıçramaz.

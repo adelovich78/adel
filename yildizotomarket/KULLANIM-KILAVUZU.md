@@ -111,6 +111,27 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 > sırasını değiştirdiğinizde sayfa başa dönmez; işlem yaptığınız satıra geri
 > döner ve o satır kısa süre sarı renkte vurgulanır. Süzgeç de korunur.
 
+### Sıralama: ürünü hızlıca yukarı taşıma
+
+Her satırda dört düğme vardır:
+
+| Düğme | Ne yapar |
+|---|---|
+| **⤒** | Ürünü listenin **en başına** taşır |
+| **↑** | Bir yukarı |
+| **↓** | Bir aşağı |
+| **⤓** | Ürünü listenin **en sonuna** taşır |
+
+Yeni eklenen ürün listenin sonunda çıkar. Yüzlerce ürün varken **↑** ile tek
+tek çıkarmak yerine **⤒** ile bir hamlede başa alabilirsiniz.
+
+> **Ürünü kendi kategorisinin başına almak için** önce üstteki **kategori
+> süzgecinden** o kategoriyi seçin, sonra **⤒** deyin. Taşıma her zaman
+> **ekranda gördüğünüz listeye** göre yapılır: süzgeç açıkken ürün o
+> kategorinin başına gider, katalogun en başına değil. Diğer kategorilerin
+> sırası bozulmaz. Oklar da aynı şekilde, bir alttaki/üstteki **görünen**
+> ürünle yer değiştirir.
+
 ### 4.1 Yeni ürün ekleme
 
 1. Üst menüden **Ürünler** → sağ üstteki **+ Yeni ürün** düğmesi.

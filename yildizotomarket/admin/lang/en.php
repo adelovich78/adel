@@ -62,6 +62,8 @@ return [
 'kodundan üretilen kod katalogda zaten var, satır atlandı.'
     => '— the code built from this one already exists in the catalogue, row skipped.',
 'YENİ' => 'NEW',
+'En başa al' => 'Move to top',
+'En sona al' => 'Move to bottom',
 'Yeni ürünler sitede değil: fotoğraf ve fiyat ekledikten sonra yayına alın.'
     => 'The new products are not on the site: put them on sale once you have added a photo and a price.',
 'Katalogda bu kodlar yoktu. Hepsi önce' => 'These codes were not in the catalogue. Each one is created as',
