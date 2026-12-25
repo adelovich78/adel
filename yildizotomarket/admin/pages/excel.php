@@ -99,8 +99,9 @@ function excel_degisiklikleri_bul(array $rows): array
     foreach ($urunler as $i => $p) $index[$p['id']] = $i;
 
     $deg = [];          // uygulanacak değişiklikler
-    $bilinmeyen = [];   // katalogda olmayan kodlar
+    $bilinmeyen = [];   // katalogda olmayan, adı da olmayan kodlar
     $hatali = [];       // okunamayan hücreler
+    $yeniler = [];      // dosyadan açılacak yeni ürünler
     $satirSayisi = 0;
 
     $oku = static fn(array $r, ?int $i): string => $i === null ? '' : trim((string)($r[$i] ?? ''));
@@ -109,9 +110,32 @@ function excel_degisiklikleri_bul(array $rows): array
         $id = $oku($r, $sutun['id'] ?? null);
         if ($id === '' && count(array_filter($r, fn($v) => trim((string)$v) !== '')) === 0) continue;
         $satirNo = $n + 2;
-        if ($id === '' || !isset($index[$id])) { $bilinmeyen[] = ['satir' => $satirNo, 'kod' => $id]; continue; }
+
+        // Katalogda olmayan kod: satırda ürün adı ve kategori varsa yeni ürün
+        // açılır, yoksa (yanlış yazılmış kod) uyarı olarak bildirilir.
+        $yeniMi = false;
+        if ($id === '' || !isset($index[$id])) {
+            $ad  = $oku($r, $sutun['name.tr'] ?? null);
+            $kat = $oku($r, $sutun['cat.tr'] ?? null);
+            $kod = $id === '' ? slugify($ad) : slugify($id);
+            if ($ad === '' || $kat === '' || isset($index[$kod])) {
+                $bilinmeyen[] = [
+                    'satir' => $satirNo,
+                    'kod'   => $id,
+                    'neden' => $ad === '' ? 'ad yok' : ($kat === '' ? 'kategori yok' : 'kod zaten var'),
+                ];
+                continue;
+            }
+            $yeniMi = true;
+            $id = $kod;
+            $yeniler[$id] = ['satir' => $satirNo, 'ad' => $ad, 'kat' => $kat];
+            // Boş bir ürün şablonuyla karşılaştırılır: dolu her hücre değişiklik sayılır.
+            $p = normalize_product(['id' => $id]);
+            $index[$id] = -1;   // aynı dosyada ikinci kez açılmasın
+        } else {
+            $p = $urunler[$index[$id]];
+        }
         $satirSayisi++;
-        $p = $urunler[$index[$id]];
         $yeni = [];
 
         // --- metin alanları ---
@@ -124,6 +148,8 @@ function excel_degisiklikleri_bul(array $rows): array
                 : (string)$p[$alan];
             // Ürün adı (TR) ve kategori boş bırakılamaz: boşsa eskisi korunur.
             if ($v === '' && in_array($alan, ['name.tr', 'cat.tr'], true)) continue;
+            // Yeni üründe boş hücre yazılmaz; şablonun varsayılanı kalır.
+            if ($yeniMi && $v === '') continue;
             if ($v !== $eski) $yeni[$alan] = $v;
         }
 
@@ -193,7 +219,8 @@ function excel_degisiklikleri_bul(array $rows): array
         }
     }
 
-    return ['deg' => $deg, 'bilinmeyen' => $bilinmeyen, 'hatali' => $hatali, 'satir' => $satirSayisi];
+    return ['deg' => $deg, 'bilinmeyen' => $bilinmeyen, 'hatali' => $hatali,
+            'yeniler' => $yeniler, 'satir' => $satirSayisi];
 }
 
 /** Bir değeri listede okunur biçimde gösterir. */
@@ -206,13 +233,36 @@ function excel_goster(string $alan, $v): string
     return (string)$v;
 }
 
-/** Onaylanan değişiklikleri kataloga yazar. */
-function excel_uygula(array $deg): int
+/**
+ * Onaylanan değişiklikleri kataloga yazar.
+ * $yeniler: dosyadan açılacak yeni ürünler (kod => ['ad' => ..., 'kat' => ...]).
+ * Yeni ürünler önce boş kayıt olarak açılır, sonra satırdaki hücreler
+ * var olan ürünlerle aynı yoldan üzerlerine yazılır.
+ */
+function excel_uygula(array $deg, array $yeniler = []): int
 {
-    if (!$deg) return 0;
+    if (!$deg && !$yeniler) return 0;
     $urunler = load_products();
     $index = [];
     foreach ($urunler as $i => $p) $index[$p['id']] = $i;
+
+    if ($yeniler) {
+        $sira = 0;
+        foreach ($urunler as $p) $sira = max($sira, (int)$p['order']);
+        foreach ($yeniler as $kod => $bilgi) {
+            $kod = (string)$kod;
+            if (isset($index[$kod])) continue;   // arada eklenmişse dokunma
+            $urunler[] = normalize_product([
+                'id'      => $kod,
+                'name'    => ['tr' => (string)$bilgi['ad'], 'en' => ''],
+                'cat'     => ['tr' => (string)$bilgi['kat'], 'en' => ''],
+                'active'  => false,              // önce kapalı: fotoğraf ve fiyat eklenmeden yayına girmesin
+                'order'   => ++$sira,
+                'created' => date('c'),
+            ]);
+            $index[$kod] = count($urunler) - 1;
+        }
+    }
     $sayac = 0;
     $dokunulan = [];
     $tasinan = [];
@@ -321,11 +371,24 @@ function handle_excel(array $CFG): void
 
     if ($do === 'uygula') {
         $on = $_SESSION['excel_onizleme'] ?? null;
-        if (!is_array($on) || !($on['deg'] ?? [])) throw new RuntimeException('Uygulanacak değişiklik yok. Dosyayı yeniden yükleyin.');
-        $n = excel_uygula($on['deg']);
-        $urun = count(array_unique(array_column($on['deg'], 'id')));
+        $yeniler = is_array($on) ? ($on['yeniler'] ?? []) : [];
+        if (!is_array($on) || (!($on['deg'] ?? []) && !$yeniler)) {
+            throw new RuntimeException('Uygulanacak değişiklik yok. Dosyayı yeniden yükleyin.');
+        }
+        $n = excel_uygula($on['deg'], $yeniler);
+        $yeniSayi = count($yeniler);
+        $urun = count(array_diff(array_unique(array_column($on['deg'], 'id')), array_keys($yeniler)));
         unset($_SESSION['excel_onizleme']);
-        flash($urun . ' ürün güncellendi (' . $n . ' alan). Değişiklikler sitede yayında.', 'ok');
+        // Sayılar ve uyarı ayrı metin düğümlerinde tutulur: İngilizce sözlük
+        // sayılı kalıpları ayrı, sabit cümleyi ayrı çevirir (bkz. admin/lang/en.php).
+        $mesaj = [];
+        if ($urun)     $mesaj[] = $urun . ' ürün güncellendi';
+        if ($yeniSayi) $mesaj[] = $yeniSayi . ' yeni ürün açıldı';
+        $son = implode(', ', $mesaj) . ' (' . $n . ' alan).';
+        $son .= $yeniSayi
+            ? ' <b>Yeni ürünler sitede değil: fotoğraf ve fiyat ekledikten sonra yayına alın.</b>'
+            : ' Değişiklikler sitede yayında.';
+        flash($son, 'ok');
         go('p=excel');
     }
 }
@@ -347,12 +410,18 @@ function render_excel(array $CFG): void
             . '<h2 style="margin-top:0">Onay bekliyor: ' . $urun . ' üründe ' . count($deg) . ' değişiklik</h2>'
             . '<p class="muted">Dosya: <b>' . h((string)($on['dosya'] ?? '')) . '</b> · '
             . (int)($on['satir'] ?? 0) . ' ürün satırı okundu. Aşağıdaki liste <b>henüz siteye yazılmadı</b>.</p>'
+            . excel_yeni_uyarisi($on)
             . '<div style="overflow:auto;max-height:60vh;border:1px solid var(--line,#e6e9f0);border-radius:10px">'
             . '<table><thead><tr><th>Ürün</th><th>Alan</th><th>Eski</th><th>Yeni</th></tr></thead><tbody>';
+        $yeniler = $on['yeniler'] ?? [];
         // Çok uzun listelerde sayfa ağırlaşmasın: ilk 400 satır gösterilir,
         // uygulanırken hepsi yazılır.
         foreach (array_slice($deg, 0, 400) as $d) {
-            echo '<tr><td><b>' . h((string)$d['ad']) . '</b><div class="muted" style="font-size:12px">' . h((string)$d['id']) . '</div></td>'
+            $yeniUrun = isset($yeniler[(string)$d['id']])
+                ? ' <span style="background:var(--ok,#1a7f37);color:#fff;border-radius:999px;'
+                    . 'padding:1px 7px;font-size:11px;font-weight:800">YENİ</span>' : '';
+            echo '<tr><td><b>' . h((string)$d['ad']) . '</b>' . $yeniUrun
+                . '<div class="muted" style="font-size:12px">' . h((string)$d['id']) . '</div></td>'
                 . '<td>' . h((string)$d['ne']) . '</td>'
                 . '<td class="muted">' . h((string)$d['eski']) . '</td>'
                 . '<td><b>' . h((string)$d['yeni']) . '</b></td></tr>';
@@ -403,6 +472,28 @@ function render_excel(array $CFG): void
         . '</ul></div>';
 }
 
+/**
+ * Dosyadan yeni ürün açılacaksa önizlemenin başında belirgin bir uyarı:
+ * yanlış yazılmış bir kod sessizce ikinci bir ürün açmasın diye adları da listelenir.
+ */
+function excel_yeni_uyarisi(array $on): string
+{
+    $y = $on['yeniler'] ?? [];
+    if (!$y) return '';
+    $out = '<div class="flash info"><b>' . count($y) . ' yeni ürün açılacak.</b> '
+        . 'Katalogda bu kodlar yoktu. Hepsi önce <b>sitede değil</b> olarak açılır; '
+        . 'fotoğrafını ve fiyatını ekledikten sonra yayına alırsınız. '
+        . 'Listede tanımadığınız bir ad varsa, kodu yanlış yazılmış bir satır olabilir: '
+        . 'uygulamadan önce dosyayı düzeltin.'
+        . '<ul style="margin:8px 0 0;padding-left:18px">';
+    foreach (array_slice($y, 0, 20, true) as $kod => $b) {
+        $out .= '<li><b>' . h((string)$b['ad']) . '</b> · ' . h((string)$b['kat'])
+            . ' · <span class="muted">' . h((string)$kod) . '</span></li>';
+    }
+    if (count($y) > 20) $out .= '<li>… ve ' . (count($y) - 20) . ' ürün daha.</li>';
+    return $out . '</ul></div>';
+}
+
 /** Önizlemedeki uyarıları (tanınmayan kod, okunamayan hücre) gösterir. */
 function excel_uyarilar(array $on): void
 {
@@ -418,8 +509,16 @@ function excel_uyarilar(array $on): void
             . '</b> değeri anlaşılmadı, bu hücre atlandı. Ürün: <b>' . h((string)$x['kod']) . '</b></li>';
     }
     foreach (array_slice($bil, 0, 12) as $x) {
-        echo '<li><b>Satır ' . (int)$x['satir'] . '</b> · <b>' . h((string)$x['kod'])
-            . '</b> kodlu ürün katalogda yok, satır atlandı.</li>';
+        // Neden açılamadı: yeni ürün için ad ve kategori şart.
+        $neden = (string)($x['neden'] ?? '');
+        $aciklama = $neden === 'ad yok'
+            ? '</b> kodlu ürün katalogda yok ve satırda <b>ürün adı</b> boş, satır atlandı.'
+            : ($neden === 'kategori yok'
+                ? '</b> kodlu ürün katalogda yok ve satırda <b>kategori</b> boş, satır atlandı.'
+                : ($neden === 'kod zaten var'
+                    ? '</b> kodundan üretilen kod katalogda zaten var, satır atlandı.'
+                    : '</b> kodlu ürün katalogda yok, satır atlandı.'));
+        echo '<li><b>Satır ' . (int)$x['satir'] . '</b> · <b>' . h((string)$x['kod']) . $aciklama . '</li>';
     }
     $kalan = max(0, count($hat) - 12) + max(0, count($bil) - 12);
     if ($kalan > 0) echo '<li>… ve ' . $kalan . ' satır daha.</li>';

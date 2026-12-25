@@ -286,7 +286,10 @@ function xlsx_read(string $file): array
     if (!preg_match_all('~<row[^>]*>(.*?)</row>~s', $sheet, $rm)) return [];
     foreach ($rm[1] as $rowXml) {
         $satir = [];
-        if (preg_match_all('~<c\b([^>]*)(?:/>|>(.*?)</c>)~s', $rowXml, $cm, PREG_SET_ORDER)) {
+        // Öznitelikler "tembel" okunur: boş hücre <c r="B2"/> biçiminde yazıldığında
+        // açgözlü arama kapanıştaki "/" işaretini de yutup bir sonraki hücreyi
+        // yanlışlıkla bu hücrenin içeriği sayıyordu; o hücre de hiç okunmuyordu.
+        if (preg_match_all('~<c\b([^>]*?)(?:/>|>(.*?)</c>)~s', $rowXml, $cm, PREG_SET_ORDER)) {
             foreach ($cm as $c) {
                 $attr = $c[1];
                 $ic = $c[2] ?? '';

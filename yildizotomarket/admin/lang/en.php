@@ -55,6 +55,18 @@ return [
 'sütunundaki' => 'column:',
 'değeri anlaşılmadı, bu hücre atlandı. Ürün:' => '— this value was not understood, the cell was skipped. Product:',
 'kodlu ürün katalogda yok, satır atlandı.' => '— no product with this code in the catalogue, row skipped.',
+// Excel ile yeni ürün açma (v35)
+'kodlu ürün katalogda yok ve satırda' => '— no product with this code in the catalogue, and the row has no',
+'ürün adı' => 'product name',
+'boş, satır atlandı.' => ', row skipped.',
+'kodundan üretilen kod katalogda zaten var, satır atlandı.'
+    => '— the code built from this one already exists in the catalogue, row skipped.',
+'YENİ' => 'NEW',
+'Yeni ürünler sitede değil: fotoğraf ve fiyat ekledikten sonra yayına alın.'
+    => 'The new products are not on the site: put them on sale once you have added a photo and a price.',
+'Katalogda bu kodlar yoktu. Hepsi önce' => 'These codes were not in the catalogue. Each one is created as',
+'olarak açılır; fotoğrafını ve fiyatını ekledikten sonra yayına alırsınız. Listede tanımadığınız bir ad varsa, kodu yanlış yazılmış bir satır olabilir: uygulamadan önce dosyayı düzeltin.'
+    => 'first; add its photo and price, then put it on sale. If you see a name you do not recognise, the row may have a mistyped code: fix the file before applying.',
 'Excel ile güncelle — Mağaza Yönetimi' => 'Update with Excel — Store management',
 'Excel ile güncelle' => 'Update with Excel',
 'Katalogu Excel olarak indirin, sayım veya fiyat çalışmanızı yapın, dosyayı geri yükleyin.' => 'Download the catalogue as Excel, do your stock count or price work, then upload the file back.',
@@ -768,6 +780,12 @@ return [
 'değeri anlaşılmadı, bu hücre atlandı.' => 'was not understood, so that cell was skipped.',
 'Satır %s: “%s” kodlu ürün katalogda yok, satır atlandı.' => 'Row %s: no product with code “%s” in the catalogue, row skipped.',
 '… ve %s satır daha.' => '… and %s more rows.',
+'%s yeni ürün açılacak.' => '%s new products will be created.',
+'… ve %s ürün daha.' => '… and %s more products.',
+'%s ürün güncellendi' => '%s products updated',
+'%s yeni ürün açıldı (%s alan).' => '%s new products created (%s fields).',
+'%s ürün güncellendi, %s yeni ürün açıldı (%s alan).'
+    => '%s products updated, %s new products created (%s fields).',
 '%s ürün stokta yok.' => '%s products are out of stock.',
 '%s siparişte havale/EFT ödemesi bekleniyor.' => '%s orders are awaiting a bank transfer / EFT payment.',
 '%s sipariş · bugün %s · işlem bekleyen %s' => '%s orders · %s today · %s awaiting action',

@@ -103,6 +103,10 @@ Burada kırmızı bir ✖ görürseniz hosting firmanıza danışın.
 > doldurun, geri yükleyin (bkz. [bölüm 15](#15-excel-ile-toplu-güncelleme)).
 > Envanter (sayım) için de aynı yol kullanılır.
 
+> **Yeni bir seri ya da marka geldiğinde** ürünleri tek tek yazmak yerine
+> hepsini aynı Excel dosyasında hazırlayıp bir kerede ekleyebilirsiniz:
+> bkz. [bölüm 15 — Excel ile toplu ürün ekleme](#excel-ile-toplu-ürün-ekleme).
+
 ### 4.1 Yeni ürün ekleme
 
 1. Üst menüden **Ürünler** → sağ üstteki **+ Yeni ürün** düğmesi.
@@ -813,8 +817,9 @@ sütununa “değer olarak” yapıştırın.
   yerini değiştirebilirsiniz; başlıklar aynı kaldıkça sistem onları tanır.
 - Fiyatı `1250` ya da `1.250,50` biçiminde yazabilirsiniz; `₺` yazmanız
   gerekmez. “evet / hayır” yerine `1 / 0` veya `var / yok` da olur.
-- **Bu sayfa ürün eklemez ve silmez.** Yeni ürünü **Ürünler → Yeni ürün
-  ekle** sayfasından ekleyin.
+- **Bu sayfa ürün silmez.** Silme işlemi yalnızca **Ürünler** sayfasından
+  yapılır. Ürün *ekleme* ise artık buradan da yapılabilir — bkz. aşağıdaki
+  “Excel ile toplu ürün ekleme”.
 - Anlaşılmayan bir hücre (örneğin fiyat yerine yazı) o hücre atlanarak
   bildirilir; satırın geri kalanı yine de uygulanır.
 - Excel yerine **CSV** de yükleyebilirsiniz. Eski `.xls` dosyalarını önce
@@ -823,6 +828,45 @@ sütununa “değer olarak” yapıştırın.
 > **Hiçbir şey siz onaylamadan değişmez.** Dosyayı yükledikten sonra önce
 > karşılaştırma listesini görürsünüz; **Uygula** demeden katalog olduğu gibi
 > kalır.
+
+### Excel ile toplu ürün ekleme
+
+Yeni bir marka ya da bütün bir seri geldiğinde ürünleri tek tek yazmak yerine
+hepsini Excel’de hazırlayıp bir kerede ekleyebilirsiniz.
+
+**Nasıl yapılır**
+
+1. **Excel indir** ile katalogu indirin; başlık satırı hazır gelsin.
+2. Alttaki boş satırlara yeni ürünleri yazın. Her satırda **en az** şu üç
+   sütun dolu olmalı:
+   - **Kod** — ürünün kimliği. Kendiniz verirsiniz; örneğin `rbw-90108`.
+     Küçük harf, rakam ve kısa çizgi kullanın.
+   - **Ürün adı (TR)**
+   - **Kategori**
+3. Geri kalan sütunları (fiyat, marka, SKU, açıklama, alt kategori…)
+   doldurabildiğiniz kadar doldurun; boş bıraktıklarınız sonra panelden
+   tamamlanabilir.
+4. Dosyayı yükleyin. Listenin başında **“… yeni ürün açılacak”** uyarısı ve
+   açılacak ürünlerin adları görünür. Yeni satırlar listede **YENİ**
+   etiketiyle işaretlenir.
+5. Listeyi gözden geçirip **Uygula** deyin.
+
+**Bilmeniz gerekenler**
+
+- **Yeni ürünler “sitede değil” olarak açılır.** Fotoğrafını ve fiyatını
+  ekleyip **Ürünler** sayfasından yayına almadan müşteri göremez. Böylece
+  yarım kalmış bir kayıt yanlışlıkla satışa çıkmaz.
+- **Fotoğraf Excel’den eklenemez.** Ürünler sayfasından tek tek yüklenir.
+- **Kodu yanlış yazarsanız yeni ürün açılır.** Var olan bir ürünü
+  güncellemek isterken kodda harf hatası yaparsanız, sistem onu yeni ürün
+  sanar. Bu yüzden uygulamadan önce **“yeni ürün açılacak”** listesine mutlaka
+  bakın: tanımadığınız bir ad varsa dosyada kod hatası vardır.
+- **Kod yazmazsanız** ürün adından bir kod üretilir. Yine de kodu kendiniz
+  yazmanız daha güvenlidir.
+- **Adı veya kategorisi boş olan satır açılmaz**, atlanan satırlar arasında
+  nedeniyle birlikte bildirilir.
+- Çeşitli ürünler (renk, amper, ölçü) için **Grup** ve **Seçenek**
+  sütunlarını da aynı dosyada doldurabilirsiniz; bkz. 4.6.
 
 ## 16. Yedekleme
 
