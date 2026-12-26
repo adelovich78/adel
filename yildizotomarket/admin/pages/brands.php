@@ -221,22 +221,34 @@ function render_brands(array $CFG): void
     $kat = katalog_markalari();
     $eklenmis = [];
     foreach ($list as $b) $eklenmis[mb_strtolower($b['name'], 'UTF-8')] = 1;
+    // Tek ürünlü marka da listelenir: Bosch gibi az ürünlü ama tanınmış
+    // markalar eksik kalmasın. Liste uzun olabilir, kutu kendi içinde kayar.
     $oneri = [];
     foreach ($kat as $k => $v) {
-        if (isset($eklenmis[$k]) || $v['n'] < 2) continue;
+        if (isset($eklenmis[$k])) continue;
         $oneri[] = $v;
-        if (count($oneri) >= 24) break;
     }
     if ($oneri) {
         echo '<fieldset><legend>Katalogdaki markalar</legend>'
-            . '<p class="muted" style="margin:0 0 12px">En çok ürünü olan ve henüz şeritte olmayan markalar. '
+            . '<p class="muted" style="margin:0 0 12px">Ürünlerinizde geçen ve henüz şeritte olmayan '
+            . 'bütün markalar (' . count($oneri) . '), en çok ürünü olandan başlayarak. '
             . 'Adına tıklayınca yukarıdaki forma yazılır; logosunu seçip ekleyin.</p>'
-            . '<div style="display:flex;flex-wrap:wrap;gap:8px">';
+            . '<input id="mk-suz" type="search" placeholder="Marka ara…" '
+            . 'style="max-width:280px;margin:0 0 12px" aria-label="Marka ara">'
+            . '<div id="mk-liste" style="display:flex;flex-wrap:wrap;gap:8px;max-height:230px;overflow:auto;'
+            . 'padding:4px;border:1px solid var(--line);border-radius:10px">';
         foreach ($oneri as $v) {
             echo '<button type="button" class="btn ghost sm" data-mk="' . h($v['ad']) . '">'
                 . h($v['ad']) . ' <span class="muted">· ' . (int)$v['n'] . '</span></button>';
         }
         echo '</div></fieldset>'
+            . '<script>(function(){var s=document.getElementById("mk-suz"),l=document.getElementById("mk-liste");'
+            . 'if(!s||!l)return;s.addEventListener("input",function(){'
+            . 'var q=s.value.toLocaleLowerCase("tr");'
+            . 'var d=l.querySelectorAll("[data-mk]");'
+            . 'for(var i=0;i<d.length;i++){'
+            . 'var ad=d[i].getAttribute("data-mk").toLocaleLowerCase("tr");'
+            . 'd[i].style.display=ad.indexOf(q)<0?"none":"";}});})();</script>'
             . '<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-mk]");'
             . 'if(!b)return;var i=document.getElementById("mk-ad");i.value=b.getAttribute("data-mk");'
             . 'i.scrollIntoView({block:"center"});i.focus();});</script>';

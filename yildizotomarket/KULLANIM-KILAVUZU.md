@@ -121,8 +121,10 @@ altında görünen **kayan marka şeridini** yönetir.
   (`bosch.png` → Bosch, `petrol_ofisi.png` → Petrol Ofisi). Yanlış yazılan adı
   listede düzeltip *Kaydet* deyin.
 * **Marka ekle** bölümüne markanın adını yazın, logosunu seçin, *Ekle* deyin.
-* **Katalogdaki markalar** kutusu, ürünlerinizde en çok geçen ve henüz şeritte
-  olmayan markaları gösterir. Adına tıklayınca yukarıdaki forma yazılır.
+* **Katalogdaki markalar** kutusu, ürünlerinizde geçen **bütün** markaları
+  gösterir (tek ürünü olanlar dâhil), en çok ürünü olandan başlayarak.
+  Üstündeki arama kutusuna birkaç harf yazarak markayı bulabilirsiniz.
+  Adına tıklayınca yukarıdaki forma yazılır. Şeritte olan marka listede çıkmaz.
 * Oklarla sırayı değiştirir, *Gizle* ile şeritten geçici olarak çıkarır,
   *Sil* ile tamamen kaldırırsınız.
 
