@@ -89,7 +89,7 @@ function handle_brands(array $CFG): void
             if ($idx($id) !== null) throw new RuntimeException('“' . $ad . '” zaten listede.');
             $logo = '';
             if (!empty($_FILES['logo']['name'])) {
-                $logo = (string)handle_upload($_FILES['logo'], 'marka-' . $id, (int)$CFG['max_upload_mb']);
+                $logo = (string)handle_upload($_FILES['logo'], 'marka-' . $id, (int)$CFG['max_upload_mb'], '', true);
             }
             $list[] = ['id' => $id, 'name' => $ad, 'logo' => $logo,
                        'url' => trim((string)($_POST['url'] ?? '')), 'active' => true];
@@ -101,7 +101,7 @@ function handle_brands(array $CFG): void
             $i = $idx((string)($_POST['id'] ?? ''));
             if ($i === null) throw new RuntimeException('Marka bulunamadı.');
             if (empty($_FILES['logo']['name'])) throw new RuntimeException('Dosya seçilmedi.');
-            $yeni = (string)handle_upload($_FILES['logo'], 'marka-' . $list[$i]['id'], (int)$CFG['max_upload_mb']);
+            $yeni = (string)handle_upload($_FILES['logo'], 'marka-' . $list[$i]['id'], (int)$CFG['max_upload_mb'], '', true);
             if ($yeni !== '') {
                 if ($list[$i]['logo'] !== '' && $list[$i]['logo'] !== $yeni) delete_upload($list[$i]['logo']);
                 $list[$i]['logo'] = $yeni;
@@ -122,7 +122,7 @@ function handle_brands(array $CFG): void
                 if ($ad === '') { $atlanan[] = (string)$f['name']; continue; }
                 $id = slugify($ad);
                 if ($idx($id) !== null) { $atlanan[] = $ad; continue; }
-                $logo = (string)handle_upload($f, 'marka-' . $id, (int)$CFG['max_upload_mb']);
+                $logo = (string)handle_upload($f, 'marka-' . $id, (int)$CFG['max_upload_mb'], '', true);
                 if ($logo === '') { $atlanan[] = $ad; continue; }
                 $list[] = ['id' => $id, 'name' => $ad, 'logo' => $logo, 'url' => '', 'active' => true];
                 $eklenen++;

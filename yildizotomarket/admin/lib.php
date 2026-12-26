@@ -307,7 +307,7 @@ function b64_image(string $s, int $maxMb): ?string
 }
 
 /** Bellekteki bir fotoğrafı küçültüp WEBP olarak kaydeder, adresini döndürür. */
-function save_image_bytes(string $veri, string $id): string
+function save_image_bytes(string $veri, string $id, bool $saydam = false): string
 {
     $info = @getimagesizefromstring($veri);
     $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
@@ -322,7 +322,15 @@ function save_image_bytes(string $veri, string $id): string
             $k = min(1, 900 / $w, 1200 / $hh);
             [$nw, $nh] = [max(1, (int)round($w * $k)), max(1, (int)round($hh * $k))];
             $dst = imagecreatetruecolor($nw, $nh);
-            imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+            if ($saydam) {
+                // Marka logosu: saydam zemin korunur. Beyaza yapıştırılırsa hem
+                // kutu gibi görünür hem de logodaki beyaz yazılar kaybolur.
+                imagealphablending($dst, false);
+                imagesavealpha($dst, true);
+                imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 255, 255, 255, 127));
+            } else {
+                imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+            }
             imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $hh);
             $ok = imagewebp($dst, UPLOAD_DIR . "/$name.webp", 85);
             imagedestroy($src); imagedestroy($dst);
@@ -337,14 +345,14 @@ function save_image_bytes(string $veri, string $id): string
 }
 
 /** Traitement d'une image importée : redimensionnement + conversion WEBP. */
-function handle_upload(array $f, string $id, int $maxMb, string $yedek = ''): ?string
+function handle_upload(array $f, string $id, int $maxMb, string $yedek = '', bool $saydam = false): ?string
 {
     $hata = $f['error'] ?? UPLOAD_ERR_NO_FILE;
     // Dosya sunucuya ulaşamadıysa tarayıcının hazırladığı kopya kullanılır:
     // böylece geçici klasör sorunlarında (hata 6/7) yükleme yine de tamamlanır.
     if ($hata !== UPLOAD_ERR_OK && $yedek !== '') {
         $veri = b64_image($yedek, $maxMb);
-        if ($veri !== null) return save_image_bytes($veri, $id);
+        if ($veri !== null) return save_image_bytes($veri, $id, $saydam);
     }
     if ($hata === UPLOAD_ERR_NO_FILE) return null;
     // 1 ve 2: dosya sunucunun sınırını aşıyor. Kullanıcıya gerçek sınırı söyle.
@@ -362,7 +370,7 @@ function handle_upload(array $f, string $id, int $maxMb, string $yedek = ''): ?s
     if (!is_uploaded_file((string)$f['tmp_name'])) throw new RuntimeException('Fotoğraf yüklenemedi, tekrar deneyin.');
     $veri = @file_get_contents($f['tmp_name']);
     if ($veri === false || $veri === '') throw new RuntimeException('Fotoğraf okunamadı, tekrar deneyin.');
-    return save_image_bytes($veri, $id);
+    return save_image_bytes($veri, $id, $saydam);
 }
 
 function delete_upload(?string $url): void

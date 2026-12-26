@@ -205,23 +205,25 @@
     // Kenarlarda yumuşak geçiş: logolar birden bitmesin
     + '-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);'
     + 'mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}'
-    + '.yom-mrk-y{display:flex;width:max-content;align-items:center;gap:22px;'
-    + 'animation:yom-kay 38s linear infinite;will-change:transform}'
+    // Aralık gap ile değil öğenin kendi iç boşluğuyla verilir: şerit tam yarısı
+    // kadar kaydığında ikinci kopya birincinin yerine oturur, sıçrama olmaz.
+    + '.yom-mrk-y{display:flex;width:max-content;align-items:center;'
+    + 'animation:yom-kay 60s linear infinite;will-change:transform}'
     + '.yom-mrk-p:hover .yom-mrk-y{animation-play-state:paused}'
-    // Her logo açık bir zemine oturur: marka logoları beyaz fon için
-    // tasarlandığından koyu temada doğrudan konunca okunmuyor.
-    + '.yom-mrk-l{display:flex;align-items:center;justify-content:center;'
-    + 'background:#fff;border-radius:12px;padding:11px 18px;min-width:118px;'
-    + 'box-shadow:0 1px 2px rgba(16,24,40,.06);transition:box-shadow .2s,transform .2s}'
-    + '.yom-mrk-l:hover{box-shadow:0 6px 18px rgba(16,24,40,.16);transform:translateY(-2px)}'
-    + '.yom-mrk-y img{height:34px;width:auto;max-width:124px;object-fit:contain;display:block;'
-    + 'filter:grayscale(1);opacity:.72;transition:filter .2s,opacity .2s}'
-    + '.yom-mrk-l:hover img{filter:none;opacity:1}'
+    // Logolar zeminsiz ve kendi renkleriyle durur. Zemin temizliği ile koyu
+    // temaya uyarlama markaLogo() içinde yapılır; her tema kendi resmini gösterir.
+    + '.yom-mrk-l{display:flex;align-items:center;justify-content:center;flex:none;'
+    + 'height:64px;padding:0 34px;opacity:.94;transition:opacity .25s ease,transform .25s ease}'
+    + '.yom-mrk-l:hover{opacity:1;transform:scale(1.07)}'
+    + '.yom-mrk-l img{display:block;max-width:none}'
+    + '.yom-mrk-l .yom-mrk-a{display:none}'
+    + 'html[data-theme="light"] .yom-mrk-l .yom-mrk-a{display:block}'
+    + 'html[data-theme="light"] .yom-mrk-l .yom-mrk-d{display:none}'
     + '@keyframes yom-kay{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
     // Hareketi azaltılmış cihazlarda kaymaz, sarmalayıp durur
     + '@media (prefers-reduced-motion:reduce){.yom-mrk-y{animation:none;flex-wrap:wrap;'
-    + 'width:auto;justify-content:center;gap:16px}.yom-mrk-y .yom-mrk-k{display:none}}'
-    + '@media (max-width:640px){.yom-mrk-y{gap:14px}.yom-mrk-y img{height:30px;max-width:104px}}';
+    + 'width:auto;justify-content:center}.yom-mrk-y .yom-mrk-k{display:none}}'
+    + '@media (max-width:640px){.yom-mrk-l{height:52px;padding:0 20px;zoom:.82}}';
 
   // Fiyatı girilmemiş ürün: rakam yerine arama daveti, sepet düğmesi kapalı.
   css += '.yom-fiyatsiz{font-weight:700;letter-spacing:.01em;opacity:.92;white-space:nowrap}'
@@ -1211,6 +1213,134 @@
     }, true);
   }
 
+  // Renkli bir bloğun içindeki beyaz yazıyı bulur (CARUB gibi): o beyaz logonun
+  // parçasıdır, silinmez. "o", "a" gibi harflerin içindeki boşluk ise zemindir.
+  // Ayrım: tek bir şeklin içinde 4 ya da daha çok kapalı beyaz alan varsa yazıdır.
+  function markaBeyazYazi(d, w, h) {
+    var N = w * h, dolu = new Uint8Array(N), et = new Int32Array(N).fill(-1);
+    var koru = new Uint8Array(N), parca = [], n, k;
+    for (n = 0; n < N; n++) dolu[n] = Math.min(d[n * 4], d[n * 4 + 1], d[n * 4 + 2]) <= 200 ? 1 : 0;
+    for (var s = 0; s < N; s++) {
+      if (et[s] >= 0) continue;
+      var no = parca.length, yig = [s], ic = [], kenarda = false;
+      et[s] = no;
+      while (yig.length) {
+        n = yig.pop(); ic.push(n);
+        var x = n % w, y = (n - x) / w;
+        if (!x || !y || x === w - 1 || y === h - 1) kenarda = true;
+        var kom = [x ? n - 1 : -1, x < w - 1 ? n + 1 : -1, y ? n - w : -1, y < h - 1 ? n + w : -1];
+        for (k = 0; k < 4; k++) {
+          if (kom[k] >= 0 && et[kom[k]] < 0 && dolu[kom[k]] === dolu[s]) { et[kom[k]] = no; yig.push(kom[k]); }
+        }
+      }
+      parca.push({ ic: ic, dolu: dolu[s], kenarda: kenarda, ilk: s });
+    }
+    var delik = {};
+    parca.forEach(function (p) {
+      // p.ilk alanın en üst pikselidir; hemen üstündeki piksel onu saran şekildir
+      // (küçük alt yazıların harf içleri sayılmaz)
+      if (p.dolu || p.kenarda || p.ic.length < N * 0.004) return;
+      var saran = et[p.ilk - w];
+      (delik[saran] = delik[saran] || []).push(p);
+    });
+    Object.keys(delik).forEach(function (a) {
+      if (delik[a].length < 4) return;
+      delik[a].forEach(function (p) {
+        p.ic.forEach(function (n) {
+          for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+            var m = n + dy * w + dx;
+            if (m >= 0 && m < N) koru[m] = 1;
+          }
+        });
+      });
+    });
+    return koru;
+  }
+
+  // Bir logoyu şeride hazırlar ve iki resim verir: koyu tema, açık tema.
+  //  1) Zemini beyaz (opak) dosyada beyaz saydama çevrilir; saydam PNG'ye dokunulmaz.
+  //  2) Çevredeki boşluk kırpılır ki bütün logolar aynı büyüklükte görünsün.
+  //  3) Koyu temada siyah/lacivert yazılar açılır (MONERO gibi). Dolu kutu
+  //     biçimindeki logolar (NIKEN gibi) olduğu gibi bırakılır.
+  function markaLogo(adres, bitti) {
+    var im = new Image();
+    im.onerror = function () { bitti(null); };
+    im.onload = function () {
+      try {
+        var k = Math.min(1, 420 / im.naturalWidth, 260 / im.naturalHeight);
+        var w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var x = c.getContext('2d', { willReadFrequently: true });
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(im, 0, 0, w, h);
+        var v = x.getImageData(0, 0, w, h), d = v.data, i, a, px, py;
+
+        // Zemin beyaz mı: dört kenardaki piksellere bakılır
+        var beyaz = 0, kenar = 0, saydam = 0;
+        for (py = 0; py < h; py++) for (px = 0; px < w; px++) {
+          if (px && py && px < w - 1 && py < h - 1) continue;
+          i = (py * w + px) * 4; kenar++;
+          if (d[i + 3] < 200) saydam++;
+          else if (Math.min(d[i], d[i + 1], d[i + 2]) > 238) beyaz++;
+        }
+        if (saydam < kenar * 0.1 && beyaz > kenar * 0.6) {
+          // Saydamlık komşulara göre ölçülür: logonun içi tam opak kalır (sarı
+          // sarı kalır), yalnızca beyaza değen kenar pikselleri yumuşar.
+          var fark = new Float32Array(w * h), n, qx, qy, enb, j;
+          for (n = 0; n < fark.length; n++) {
+            a = 1 - Math.min(d[n * 4], d[n * 4 + 1], d[n * 4 + 2]) / 255;
+            fark[n] = a < 0.06 ? 0 : a;                    // sıkıştırma kiri
+          }
+          var koru = markaBeyazYazi(d, w, h);
+          for (py = 0; py < h; py++) for (px = 0; px < w; px++) {
+            n = py * w + px; i = n * 4;
+            if (koru[n]) continue;                         // renkli blok içindeki beyaz yazı
+            if (!fark[n]) { d[i + 3] = 0; continue; }
+            enb = fark[n];
+            for (qy = Math.max(0, py - 2); qy <= Math.min(h - 1, py + 2); qy++)
+              for (qx = Math.max(0, px - 2); qx <= Math.min(w - 1, px + 2); qx++)
+                if (fark[qy * w + qx] > enb) enb = fark[qy * w + qx];
+            a = fark[n] / enb;
+            for (j = 0; j < 3; j++) d[i + j] = Math.max(0, Math.round((d[i + j] - 255 * (1 - a)) / a));
+            d[i + 3] = Math.round(a * 255);
+          }
+        }
+
+        // Dolu alanın sınırı
+        var x0 = w, y0 = h, x1 = -1, y1 = -1, dolu = 0;
+        for (py = 0; py < h; py++) for (px = 0; px < w; px++) {
+          if (d[(py * w + px) * 4 + 3] < 40) continue;
+          dolu++;
+          if (px < x0) x0 = px; if (px > x1) x1 = px;
+          if (py < y0) y0 = py; if (py > y1) y1 = py;
+        }
+        if (x1 < 0) return bitti(null);
+        var bw = x1 - x0 + 1, bh = y1 - y0 + 1, kutu = dolu / (bw * bh) > 0.85;
+
+        var kes = document.createElement('canvas'); kes.width = bw; kes.height = bh;
+        var kx = kes.getContext('2d');
+        kx.putImageData(v, -x0, -y0);
+        var acik = kes.toDataURL('image/png'), koyu = acik;
+        if (!kutu) {
+          for (i = 0; i < d.length; i += 4) {
+            var isik = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+            var ton = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+            if (isik > 0.2 || ton > 110) continue;         // yeterince açık ya da canlı renk
+            for (var t = 0; t < 3; t++) d[i + t] = Math.round(d[i + t] + (238 - d[i + t]) * 0.95);
+          }
+          kx.putImageData(v, -x0, -y0);
+          koyu = kes.toDataURL('image/png');
+        }
+
+        // Eşit yükseklik yerine eşit alan: uzun ve kare logolar dengeli durur
+        var oran = bw / bh, gen = Math.min(170, Math.sqrt(5200 * oran)), yuk = gen / oran;
+        if (yuk > 54) { yuk = 54; gen = yuk * oran; }
+        bitti({ koyu: koyu, acik: acik, g: Math.round(gen), y: Math.round(yuk) });
+      } catch (e) { bitti(null); }
+    };
+    im.src = adres;
+  }
+
   // Şeridi kurar. Logosu olan marka yoksa hiçbir şey eklenmez.
   var markaKuruldu = false;
   function markaSeridi() {
@@ -1234,29 +1364,42 @@
         var yol = document.createElement('div');
         yol.className = 'yom-mrk-y';
 
-        // Kesintisiz kayma için liste iki kez yazılır; ikinci kopya ekran
-        // okuyucudan gizlenir. Az logo varsa daha çok kopya gerekir.
-        var kopya = m.length < 8 ? Math.ceil(8 / m.length) * 2 : 2;
+        // Kesintisiz kayma için liste iki eş yarıdan oluşur; kopyalar ekran
+        // okuyucudan gizlenir. Bir yarı geniş ekranı doldurmalı (en az 16 logo).
+        var yari = Math.max(1, Math.ceil(16 / m.length)), kopya = yari * 2;
+        yol.style.animationDuration = (yari * m.length * 3.6) + 's';
+        var kaplar = m.map(function () { return []; });
         for (var k = 0; k < kopya; k++) {
           for (var i = 0; i < m.length; i++) {
-            var im = document.createElement('img');
-            im.src = m[i].logo;
-            im.alt = k === 0 ? m[i].name : '';
-            // Şerit sürekli kaydığı için geciktirmeli yükleme kullanılmaz:
-            // ekrana girerken yüklenen logo boşluk olarak görünür. Logolar
-            // birkaç KB olduğundan hepsi baştan alınır.
-            im.decoding = 'async';
             var kap = document.createElement(m[i].url ? 'a' : 'div');
             kap.className = 'yom-mrk-l';
             if (m[i].url) { kap.href = m[i].url; kap.target = '_blank'; kap.rel = 'noopener nofollow'; }
-            kap.appendChild(im);
             if (k > 0) {
               kap.setAttribute('aria-hidden', 'true');
               kap.classList.add('yom-mrk-k');
+              if (m[i].url) kap.tabIndex = -1;
             }
+            kaplar[i].push(kap);
             yol.appendChild(kap);
           }
         }
+        m.forEach(function (marka, n) {
+          markaLogo(marka.logo, function (r) {
+            kaplar[n].forEach(function (kap, sira) {
+              // İşlenemeyen logo olduğu gibi gösterilir
+              var resim = r ? [['yom-mrk-d', r.koyu], ['yom-mrk-a', r.acik]] : [['', marka.logo]];
+              resim.forEach(function (q) {
+                var im = document.createElement('img');
+                im.className = q[0];
+                im.alt = sira === 0 ? marka.name : '';
+                if (r) { im.width = r.g; im.height = r.y; im.style.cssText = 'width:' + r.g + 'px;height:' + r.y + 'px'; }
+                else im.style.cssText = 'height:40px;width:auto;max-width:170px;object-fit:contain';
+                im.src = q[1];
+                kap.appendChild(im);
+              });
+            });
+          });
+        });
         pist.appendChild(yol);
         bolum.appendChild(b);
         bolum.appendChild(pist);
