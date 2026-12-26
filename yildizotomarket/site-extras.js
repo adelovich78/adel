@@ -719,15 +719,26 @@
   var araMarka = [];         // açılır listedeki markalar
   var araDil = null;         // çubuğun yazıldığı dil
   var araDurum = { q: '', brand: '', sort: '', stock: false, kat: '', alt: '' };
-  // Ürün sayfasındaki yol çizgisinden gelen süzgeç: /?kat=...&alt=...#store
+  // Adresten gelen süzgeç: yol çizgisi /?kat=...&alt=...#store, marka logosu
+  // /?marka=...#store
   var araYol = (function () {
     try {
       var u = new URLSearchParams(location.search);
-      return { kat: (u.get('kat') || '').trim(), alt: (u.get('alt') || '').trim() };
-    } catch (e) { return { kat: '', alt: '' }; }
+      return { kat: (u.get('kat') || '').trim(), alt: (u.get('alt') || '').trim(), marka: (u.get('marka') || '').trim() };
+    } catch (e) { return { kat: '', alt: '', marka: '' }; }
   })();
   araDurum.kat = araYol.kat;
   araDurum.alt = araYol.alt;
+  araDurum.brand = araYol.marka;
+
+  // Aynı marka katalogda farklı yazılmış olabilir (NIKEN / Niken, WD-40 / WD 40):
+  // karşılaştırma harf büyüklüğüne, boşluğa ve çizgiye bakmadan yapılır.
+  function markaKod(s) { return araNorm(s).replace(/[\s.\-_]+/g, ''); }
+  function markaBul(ad) {
+    var k = markaKod(ad);
+    for (var i = 0; i < araMarka.length; i++) if (markaKod(araMarka[i]) === k) return araMarka[i];
+    return '';
+  }
   var araTumuSecildi = false;
 
   // Türkçe harfleri sadeleştirir: "akü" yazan da "aku" yazan da bulsun.
@@ -757,8 +768,16 @@
   // Ürün verisi bir kez alınır; anahtar, kart görselinin yolu.
   var araAd = null;        // normalize edilmiş ürün adı -> ürün
 
-  function araVeri(cb) {
-    if (araUrun) { cb(); return; }
+  var araBekleyen = null;  // istek sürerken gelenler sıraya girer, veri bir kez iner
+
+  function araVeri(istek) {
+    if (araUrun) { istek(); return; }
+    if (araBekleyen) { araBekleyen.push(istek); return; }
+    araBekleyen = [istek];
+    function cb() {
+      var l = araBekleyen || []; araBekleyen = null;
+      l.forEach(function (f) { try { f(); } catch (e) {} });
+    }
     fetch('/api/products.php', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -774,11 +793,19 @@
             if (p.name.tr) ad[araNorm(p.name.tr.replace(/\s+/g, ' ').trim())] = p;
             if (p.name.en) ad[araNorm(p.name.en.replace(/\s+/g, ' ').trim())] = p;
           }
-          if (p && p.brand) mk[p.brand] = 1;
+          if (p && p.brand) {
+            var mkod = markaKod(p.brand);
+            mk[mkod] = mk[mkod] || {};
+            mk[mkod][p.brand] = (mk[mkod][p.brand] || 0) + 1;
+          }
         }
         araUrun = m;
         araAd = ad;
-        araMarka = Object.keys(mk).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+        // Her marka listede bir kez, en çok kullanılan yazılışıyla görünür
+        araMarka = Object.keys(mk).map(function (k) {
+          return Object.keys(mk[k]).sort(function (a, b) { return mk[k][b] - mk[k][a]; })[0];
+        }).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+        if (araDurum.brand) araDurum.brand = markaBul(araDurum.brand);
         cb();
       })
       .catch(function () { araUrun = {}; araMarka = []; cb(); });
@@ -999,7 +1026,7 @@
     if (!g) return;
     var bar = document.getElementById('yom-ara');
     var kelime = araDurum.q ? araNorm(araDurum.q).split(/\s+/).filter(Boolean) : [];
-    var gorunen = [], toplam = 0, gorulen = {};
+    var gorunen = [], toplam = 0, gorulen = {}, marka = markaKod(araDurum.brand);
 
     for (var i = 0; i < g.children.length; i++) {
       var a = g.children[i];
@@ -1010,7 +1037,7 @@
         var hay = araMetin(a, p);
         for (var k = 0; k < kelime.length; k++) if (hay.indexOf(kelime[k]) < 0) { ok = false; break; }
       }
-      if (ok && araDurum.brand && (!p || p.brand !== araDurum.brand)) ok = false;
+      if (ok && marka && (!p || markaKod(p.brand) !== marka)) ok = false;
       if (ok && araDurum.stock && p && p.stock_state === 'out') ok = false;
       // Yol çizgisinden gelen kategori / alt kategori (iki dilde de eşleşir)
       if (ok && araDurum.kat) ok = !!p && araAyni(p.cat, araDurum.kat);
@@ -1069,6 +1096,44 @@
       else if (!gorunen.length) { sonuc.textContent = t('noResult'); sonuc.className = 'ysonuc bos'; }
       else { sonuc.textContent = gorunen.length + ' / ' + toplam + ' ' + t('foundOne'); sonuc.className = 'ysonuc'; }
     }
+  }
+
+  // Adres çubuğundaki süzgeçler de silinir: sayfa yenilense de geri gelmesin.
+  // marka verilirse adrese o yazılır; ürün sayfasından geri dönen müşteri
+  // aynı markayı görmeye devam eder.
+  function yolYaz(marka) {
+    try {
+      var u = new URL(location.href);
+      if (!marka && !/[?&](kat|alt|marka)=/.test(u.search)) return;
+      ['kat', 'alt', 'marka'].forEach(function (k) { u.searchParams.delete(k); });
+      if (marka) { u.searchParams.set('marka', marka); u.hash = 'store'; }
+      // Vitrinin yönlendiricisi history.replaceState'i dinliyor ve sayfayı kendi
+      // istediği yere kaydırıyor; ona haber vermeden yazılır.
+      History.prototype.replaceState.call(history, history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function yolTemizle() { araDurum.kat = ''; araDurum.alt = ''; yolYaz(araDurum.brand && araYolMarka() ? araDurum.brand : ''); }
+  function araYolMarka() { return /[?&]marka=/.test(location.search); }
+
+  // Şeritteki logoya basılınca mağazada yalnızca o markanın ürünleri kalır.
+  function markaGoster(marka) {
+    araDurum = { q: '', brand: marka, sort: '', stock: false, kat: '', alt: '' };
+    araTumuSecildi = false;
+    yolYaz(marka);
+    araTumunuSec();                      // başka kategori açıksa hepsine dön
+    var bar = document.getElementById('yom-ara');
+    if (bar) {
+      bar.querySelector('input[type=search]').value = '';
+      bar.querySelector('.ymarka').value = marka;
+      bar.querySelector('.ysira').value = '';
+      bar.querySelector('.ystok input').checked = false;
+    }
+    araUygula();
+    var hedef = bar || document.getElementById('store');
+    if (!hedef) return;
+    var bas = document.querySelector('header'), pay = (bas ? bas.offsetHeight : 72) + 20;
+    var az = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+    window.scrollTo({ top: hedef.getBoundingClientRect().top + window.pageYOffset - pay, behavior: az ? 'auto' : 'smooth' });
   }
 
   function araCubugu() {
@@ -1134,22 +1199,11 @@
       araUygula();
     });
     inp.addEventListener('search', function () { araDurum.q = inp.value; araUygula(); });
-    mk.addEventListener('change', function () { araDurum.brand = mk.value; araUygula(); });
+    mk.addEventListener('change', function () { araDurum.brand = mk.value; if (araYolMarka()) yolYaz(mk.value); araUygula(); });
     sr.addEventListener('change', function () { araDurum.sort = sr.value; araUygula(); });
     st.querySelector('input').addEventListener('change', function () {
       araDurum.stock = st.querySelector('input').checked; araUygula();
     });
-    // Adres çubuğundaki kat/alt da silinir: sayfa yenilense de süzgeç geri gelmesin.
-    function yolTemizle() {
-      araDurum.kat = ''; araDurum.alt = '';
-      try {
-        if (/[?&](kat|alt)=/.test(location.search)) {
-          var u = new URL(location.href);
-          u.searchParams.delete('kat'); u.searchParams.delete('alt');
-          history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
-        }
-      } catch (e) {}
-    }
     bar.querySelector('.ykat').addEventListener('click', function () { yolTemizle(); araUygula(); });
     tz.addEventListener('click', function () {
       araDurum = { q: '', brand: '', sort: '', stock: false, kat: '', alt: '' };
@@ -1350,9 +1404,13 @@
     markaKuruldu = true;                                  // bir kez denenir
     fetch('/api/brands.php', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
+      .then(function (d) { return new Promise(function (ok) { araVeri(function () { ok(d); }); }); })
       .then(function (d) {
         var m = (d && d.brands) || [];
         if (!m.length) return;
+        // Panelde özel bağlantı verilmediyse logo, markanın ürünlerini açar.
+        // Satışta ürünü olmayan marka tıklanamaz: boş liste göstermeyelim.
+        m.forEach(function (x) { x.marka = x.url ? '' : markaBul(x.name); });
         var bolum = document.createElement('section');
         bolum.className = 'yom-mrk';
         bolum.setAttribute('aria-label', lang() === 'en' ? 'Brands we carry' : 'Çalıştığımız markalar');
@@ -1371,13 +1429,18 @@
         var kaplar = m.map(function () { return []; });
         for (var k = 0; k < kopya; k++) {
           for (var i = 0; i < m.length; i++) {
-            var kap = document.createElement(m[i].url ? 'a' : 'div');
+            var kap = document.createElement(m[i].url || m[i].marka ? 'a' : 'div');
             kap.className = 'yom-mrk-l';
             if (m[i].url) { kap.href = m[i].url; kap.target = '_blank'; kap.rel = 'noopener nofollow'; }
+            else if (m[i].marka) {
+              kap.href = '/?marka=' + encodeURIComponent(m[i].marka) + '#store';
+              kap.title = m[i].marka + (lang() === 'en' ? ' products' : ' ürünleri');
+              kap.setAttribute('data-marka', m[i].marka);
+            }
             if (k > 0) {
               kap.setAttribute('aria-hidden', 'true');
               kap.classList.add('yom-mrk-k');
-              if (m[i].url) kap.tabIndex = -1;
+              kap.tabIndex = -1;
             }
             kaplar[i].push(kap);
             yol.appendChild(kap);
@@ -1399,6 +1462,13 @@
               });
             });
           });
+        });
+        yol.addEventListener('click', function (ev) {
+          var a = ev.target.closest('[data-marka]');
+          // Yeni sekmede açma (Ctrl / orta tuş) tarayıcıya bırakılır
+          if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+          ev.preventDefault();
+          markaGoster(a.getAttribute('data-marka'));
         });
         pist.appendChild(yol);
         bolum.appendChild(b);
