@@ -130,12 +130,12 @@ function handle_products(array $CFG): void
             array_unshift($list, $prod);
             flash('“' . h($nameTr) . '” eklendi.');
         } else {
-            if ($img) delete_upload($list[$i]['img']);
-            foreach (array_diff($list[$i]['gallery'], $gallery) as $gone) delete_upload($gone);
+            $eskiler = [$list[$i]['img'], ...$list[$i]['gallery']];
             $list[$i] = $prod;
             flash('“' . h($nameTr) . '” güncellendi.');
         }
         save_products($list);
+        delete_product_uploads($eskiler ?? [], $list);
         go('p=products');
 
     case 'price':                                            // prix et stock modifiés dans la liste
@@ -225,10 +225,10 @@ function handle_products(array $CFG): void
         $i = $idx((string)($_POST['id'] ?? ''));
         if ($i !== null) {
             $n = $list[$i]['name']['tr'];
-            delete_upload($list[$i]['img']);
-            foreach ($list[$i]['gallery'] as $g) delete_upload($g);
+            $eskiler = [$list[$i]['img'], ...$list[$i]['gallery']];
             array_splice($list, $i, 1);
             save_products($list);
+            delete_product_uploads($eskiler, $list);
             flash('“' . h($n) . '” silindi.');
         }
         // Silinen ürünün çapası kalmadı; en azından süzgeç korunur.

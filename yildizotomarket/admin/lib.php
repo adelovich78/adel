@@ -381,6 +381,21 @@ function delete_upload(?string $url): void
     }
 }
 
+/**
+ * Bir üründen çıkan fotoğrafları siler; ama başka bir ürün hâlâ kullanıyorsa
+ * dosyaya dokunmaz. “Kopyala” ile açılan ürün aslının fotoğrafını paylaşır:
+ * kopyanın fotoğrafı değişince aslınınki kaybolmamalı.
+ * $list, değişiklik kaydedildikten sonraki ürün listesidir.
+ */
+function delete_product_uploads(array $urls, array $list): void
+{
+    $kullanilan = [];
+    foreach ($list as $u) foreach ([$u['img'], ...$u['gallery']] as $f) $kullanilan[basename((string)$f)] = true;
+    foreach (array_unique($urls) as $url) {
+        if (!isset($kullanilan[basename((string)$url)])) delete_upload($url);
+    }
+}
+
 /** Fichier importé sous forme de tableau simple, depuis un champ multiple. */
 function files_from(string $field): array
 {
