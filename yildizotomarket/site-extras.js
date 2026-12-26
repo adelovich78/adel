@@ -208,8 +208,11 @@
     // Aralık gap ile değil öğenin kendi iç boşluğuyla verilir: şerit tam yarısı
     // kadar kaydığında ikinci kopya birincinin yerine oturur, sıçrama olmaz.
     + '.yom-mrk-y{display:flex;width:max-content;align-items:center;'
-    + 'animation:yom-kay 60s linear infinite;will-change:transform}'
-    + '.yom-mrk-p:hover .yom-mrk-y{animation-play-state:paused}'
+    + 'will-change:transform}'
+    // Elle çekilebilir; dikey kaydırma sayfada kalır (telefon)
+    + '.yom-mrk-p{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}'
+    + '.yom-mrk-p.yom-tut,.yom-mrk-p.yom-tut *{cursor:grabbing}'
+    + '.yom-mrk-l,.yom-mrk-l img{-webkit-user-drag:none}'
     // Logolar zeminsiz ve kendi renkleriyle durur. Zemin temizliği ile koyu
     // temaya uyarlama markaLogo() içinde yapılır; her tema kendi resmini gösterir.
     + '.yom-mrk-l{display:flex;align-items:center;justify-content:center;flex:none;'
@@ -219,9 +222,8 @@
     + '.yom-mrk-l .yom-mrk-a{display:none}'
     + 'html[data-theme="light"] .yom-mrk-l .yom-mrk-a{display:block}'
     + 'html[data-theme="light"] .yom-mrk-l .yom-mrk-d{display:none}'
-    + '@keyframes yom-kay{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
     // Hareketi azaltılmış cihazlarda kaymaz, sarmalayıp durur
-    + '@media (prefers-reduced-motion:reduce){.yom-mrk-y{animation:none;flex-wrap:wrap;'
+    + '@media (prefers-reduced-motion:reduce){.yom-mrk-p{cursor:auto}.yom-mrk-y{flex-wrap:wrap;'
     + 'width:auto;justify-content:center}.yom-mrk-y .yom-mrk-k{display:none}}'
     + '@media (max-width:640px){.yom-mrk-l{height:52px;padding:0 20px;zoom:.82}}';
 
@@ -1395,6 +1397,102 @@
     im.src = adres;
   }
 
+  // Şeridi yürütür. Kendi kendine kayar, fare üstündeyken durur; fareyle ya da
+  // parmakla çekilebilir, hızla bırakılınca savrulup yavaşlar. Yatay tekerlek
+  // (dokunmatik yüzey ya da Shift + tekerlek) de şeridi kaydırır.
+  function markaKaydir(pist, yol) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var OTO = -48;                       // kendi hızı, px/sn (eksi: sola)
+    var yer = 0, hiz = OTO, yari = 0, ustunde = false, basili = null, cekildi = false;
+    var gorunur = true, son = 0, kare = 0;
+
+    function olc() { yari = yol.offsetWidth / 2; }
+    function yaz() {
+      if (yari > 0) yer = ((yer % yari) - yari) % yari;   // hep (-yari, 0] arasında
+      yol.style.transform = 'translate3d(' + yer.toFixed(2) + 'px,0,0)';
+    }
+    function adim(an) {
+      kare = 0;
+      if (!gorunur) { son = 0; return; }
+      var dt = son ? Math.min(0.05, (an - son) / 1000) : 0;
+      son = an;
+      if (!(basili && cekildi)) {
+        var hedef = ustunde || basili ? 0 : OTO;
+        hiz = hedef + (hiz - hedef) * Math.exp(-dt * 2.4);
+        yer += hiz * dt;
+        yaz();
+      }
+      kare = requestAnimationFrame(adim);
+    }
+    function baslat() { if (!kare && gorunur) kare = requestAnimationFrame(adim); }
+
+    olc();
+    if (window.ResizeObserver) new ResizeObserver(olc).observe(yol);
+    else setInterval(olc, 2000);
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (l) { gorunur = l[l.length - 1].isIntersecting; baslat(); }).observe(pist);
+    }
+
+    pist.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') ustunde = true; });
+    pist.addEventListener('pointerleave', function () { ustunde = false; });
+    pist.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    pist.addEventListener('pointerdown', function (e) {
+      if (e.button || basili) return;
+      basili = { no: e.pointerId, x0: e.clientX, x: e.clientX, an: e.timeStamp };
+      cekildi = false;
+      hiz = 0;
+    });
+    pist.addEventListener('pointermove', function (e) {
+      if (!basili || e.pointerId !== basili.no) return;
+      if (!cekildi) {
+        if (Math.abs(e.clientX - basili.x0) < 6) return;  // küçük oynama tıklamadır
+        cekildi = true;
+        pist.classList.add('yom-tut');
+        try { pist.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var dx = e.clientX - basili.x, dt = Math.max(1, e.timeStamp - basili.an) / 1000;
+      yer += dx;
+      hiz = hiz * 0.6 + (dx / dt) * 0.4;
+      basili.x = e.clientX; basili.an = e.timeStamp;
+      yaz();
+    });
+    function birak(e) {
+      if (!basili || e.pointerId !== basili.no) return;
+      // Durdurup bekledikten sonra bırakılırsa savrulmaz
+      if (cekildi && e.timeStamp - basili.an > 90) hiz = 0;
+      hiz = Math.max(-4000, Math.min(4000, hiz));
+      basili = null;
+      pist.classList.remove('yom-tut');
+      if (cekildi) setTimeout(function () { cekildi = false; }, 60);
+    }
+    // Şeridin dışında bırakılsa da yakalansın
+    window.addEventListener('pointerup', birak);
+    window.addEventListener('pointercancel', birak);
+    // Çekme bitince gelen tıklama markayı açmasın
+    pist.addEventListener('click', function (e) {
+      if (cekildi) { cekildi = false; e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    pist.addEventListener('wheel', function (e) {
+      var dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      if (!dx || Math.abs(e.deltaY) > Math.abs(dx)) return;   // dikey: sayfa kayar
+      e.preventDefault();
+      yer -= e.deltaMode === 1 ? dx * 32 : dx;
+      hiz = 0;
+      yaz();
+    }, { passive: false });
+    // Klavyeyle gezerken odaktaki logo görünür alana gelsin
+    pist.addEventListener('focusin', function (e) {
+      var a = e.target.closest('.yom-mrk-l');
+      if (!a || basili || !a.matches(':focus-visible')) return;
+      pist.scrollLeft = 0;
+      yer = pist.clientWidth / 2 - a.offsetLeft - a.offsetWidth / 2;
+      hiz = 0;
+      yaz();
+      requestAnimationFrame(function () { pist.scrollLeft = 0; });
+    });
+    baslat();
+  }
+
   // Şeridi kurar. Logosu olan marka yoksa hiçbir şey eklenmez.
   var markaKuruldu = false;
   function markaSeridi() {
@@ -1425,7 +1523,6 @@
         // Kesintisiz kayma için liste iki eş yarıdan oluşur; kopyalar ekran
         // okuyucudan gizlenir. Bir yarı geniş ekranı doldurmalı (en az 16 logo).
         var yari = Math.max(1, Math.ceil(16 / m.length)), kopya = yari * 2;
-        yol.style.animationDuration = (yari * m.length * 3.6) + 's';
         var kaplar = m.map(function () { return []; });
         for (var k = 0; k < kopya; k++) {
           for (var i = 0; i < m.length; i++) {
@@ -1474,6 +1571,7 @@
         bolum.appendChild(b);
         bolum.appendChild(pist);
         store.parentElement.insertBefore(bolum, store);
+        markaKaydir(pist, yol);
       })
       .catch(function () { markaKuruldu = false; });
   }

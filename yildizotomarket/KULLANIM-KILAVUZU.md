@@ -139,7 +139,8 @@ altında görünen **kayan marka şeridini** yönetir.
 
 Şerit, **logosu yüklenmiş ve açık** olan markaları gösterir. Hiç logo yoksa
 şerit görünmez; bir tane bile eklerseniz görünmeye başlar. Fare şeridin üstüne
-gelince kayma durur. **Logoya basan müşteri, mağazada o markanın ürünlerini
+gelince kayma durur; fareyle ya da parmakla tutup sağa sola çekilebilir,
+hızla bırakılırsa savrulur. **Logoya basan müşteri, mağazada o markanın ürünlerini
 görür.** Bunun için markanın adı, ürünlerdeki marka adıyla aynı olmalıdır
 (büyük/küçük harf fark etmez). *Bağlantı* alanına bir adres yazarsanız logo
 oraya gider; boş bırakın ki ürünler açılsın.
