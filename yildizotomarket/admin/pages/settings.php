@@ -10,7 +10,7 @@ function handle_settings(array $CFG): void
     $s = settings();
     $errs = [];                                    // tüm hatalar toplanır, ilkinde durulmaz
     $txt = fn(string $k, int $max = 300) => mb_substr(trim((string)($_POST[$k] ?? '')), 0, $max);
-    $num = fn(string $k) => (float)str_replace(',', '.', (string)($_POST[$k] ?? '0'));
+    $num = fn(string $k) => price_in((string)($_POST[$k] ?? '')) ?? 0.0;
 
     foreach (['brand', 'legal_name', 'owner', 'address', 'phone', 'whatsapp', 'email', 'web',
               'tax_office', 'tax_no', 'mersis', 'trade_reg', 'etbis', 'kep', 'chamber', 'hours'] as $k) {

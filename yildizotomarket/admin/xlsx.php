@@ -307,6 +307,10 @@ function xlsx_read(string $file): array
                 } elseif (preg_match('~<v>(.*?)</v>~s', $ic, $vm)) {
                     $deger = $vm[1];
                     if ($tip === 's') $deger = $ortak[(int)$deger] ?? '';
+                    // Sayı hücresinde nokta her zaman ondalıktır: 275.625 fiyatı
+                    // price_in() içinde “275 bin 625” sanılmasın.
+                    elseif ($rows && preg_match('/^\d+\.\d{3}$/', $deger)
+                        && preg_match('/^(Normal fiyat|İndirimli fiyat|Desi)/u', (string)($rows[0][$sutun] ?? ''))) $deger .= '0';
                 } elseif ($tip === 'str' && preg_match('~<t[^>]*>(.*?)</t>~s', $ic, $sm2)) {
                     $deger = $sm2[1];
                 }

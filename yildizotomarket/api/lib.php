@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '9.15');
+define('YOM_VERSION', '9.16');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -153,7 +153,10 @@ function price_in(string $s): ?float
 {
     $s = trim(str_replace([' ', "\xc2\xa0", '₺', 'TL', 'tl'], '', $s));
     if ($s === '') return null;
+    // Panel 1500'ü “1.500” diye gösterir; bu nokta binlik ayracıdır, ondalık
+    // değil. Yoksa liste her kaydedildiğinde 1.500 ₺ → 1,5 ₺ oluyordu.
     if (str_contains($s, ',')) $s = str_replace(['.', ','], ['', '.'], $s);
+    elseif (preg_match('/^[1-9]\d{0,2}(\.\d{3})+$/', $s)) $s = str_replace('.', '', $s);
     if (!is_numeric($s)) return null;
     $v = round((float)$s, 2);
     return ($v >= 0 && $v < 1000000) ? $v : null;
