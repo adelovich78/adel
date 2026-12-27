@@ -154,6 +154,20 @@ adaptör). Böylece yüzlerce silecek, diğer ürünleri listede bastırmaz.
 **Silecek & cam suyu** kategorisi ise cam suyu, silecek motoru, fıskiye ve
 silecek koluna ayrılmıştır.
 
+### Silecek bulucu: araca göre silecek
+
+`yildizotomarket.com/silecek/` sayfasında müşteri **marka, model ve yıl** seçer, uyan ön ve arka
+silecekleri görür. Bağlantısı mağazada, arama çubuğunun hemen üstündedir.
+
+Ayrı bir liste doldurmanız gerekmez: sayfa, silecek ürünlerinin Türkçe açıklamasındaki
+**“Uyumlu araçlar:”** bölümünü okur. Yeni bir silecek eklerken açıklamaya şu biçimde yazmanız yeter
+(markalar arasında **;**, modeller arasında **,**, sonunda **nokta**, yıllar parantez içinde):
+
+> Uyumlu araçlar: RENAULT CLIO 6 (2025-), CAPTUR 2 (2020-2024); DACIA JOGGER (2022-).
+
+Yanlış bir eşleşme görürseniz ürünün açıklamasından o aracı silin; bulucudan da hemen kalkar.
+Gizli ürünler bulucuda görünmez, stokta olmayanlar “Stokta yok” yazısıyla görünür.
+
 ### Fiyatı girilmemiş ürünler satışa kapalıdır
 
 Fiyatı **0** olan bir ürün sitede görünür ama **satın alınamaz**:

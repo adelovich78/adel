@@ -24,6 +24,7 @@ $legalTs = max(
 $urls = [
     ['/', $homeTs, 'weekly', '1.0'],
     ['/yasal/', $legalTs, 'monthly', '0.4'],
+    ['/silecek/', is_file(PRODUCTS_FILE) ? (int)filemtime(PRODUCTS_FILE) : 0, 'monthly', '0.7'],
 ];
 foreach (array_keys(legal_docs()) as $slug) {
     $urls[] = ['/yasal/?s=' . $slug, $legalTs, 'yearly', '0.3'];

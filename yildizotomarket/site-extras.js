@@ -19,7 +19,7 @@
   var path = location.pathname;
   // PHP'nin kendi başlık ve alt bilgisini ürettiği sayfalar. Ürün sayfası da
   // buraya dahildir: aksi hâlde vitrin alt bilgisi ikinci kez eklenir.
-  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme|urun)/.test(path);
+  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme|urun|silecek)/.test(path);
 
   function lang() {
     try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; }
@@ -54,6 +54,7 @@
       adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme',
       accInfo: 'Hesabınızdaki bilgiler kullanılacak', accEdit: 'Değiştir',
       searchPh: 'Ürün, marka veya kod ara…', allBrands: 'Tüm markalar',
+      slcBas: 'Aracına uygun sileceği bul', slcAlt: 'Marka, model ve yılı seç; uyan silecekleri göster.',
       sortDef: 'Sıralama: varsayılan', sortUp: 'Fiyat: düşükten yükseğe',
       sortDown: 'Fiyat: yüksekten düşüğe', sortName: 'İsme göre (A–Z)',
       inStock: 'Sadece stoktakiler', clearF: 'Temizle',
@@ -75,6 +76,7 @@
       adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development',
       accInfo: 'Your account details will be used', accEdit: 'Change',
       searchPh: 'Search by product, brand or code…', allBrands: 'All brands',
+      slcBas: 'Find the right wipers for your car', slcAlt: 'Pick make, model and year to see what fits.',
       sortDef: 'Sort: default', sortUp: 'Price: low to high',
       sortDown: 'Price: high to low', sortName: 'Name (A–Z)',
       inStock: 'In stock only', clearF: 'Clear',
@@ -157,6 +159,14 @@
     + '@media print{#yom-top{display:none}}'
     // Mağaza arama çubuğu: vitrinin kendi renk değişkenlerini kullanır,
     // böylece açık ve koyu temada kendiliğinden uyumlu kalır.
+    + '#yom-slc{margin-top:26px;display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);'
+    + 'border-radius:16px;background:var(--card);color:inherit;text-decoration:none}'
+    + '#yom-slc:hover,#yom-slc:focus-visible{border-color:#f2a516;outline:none}'
+    + '#yom-slc svg{width:30px;height:30px;flex:none;color:#f2a516}'
+    + '#yom-slc span{flex:1;min-width:0;font-size:13.5px;line-height:1.4;opacity:.95}'
+    + '#yom-slc b{display:block;font-size:16px;font-weight:800}'
+    + '#yom-slc i{font-style:normal;font-size:20px;color:#f2a516}'
+    + '#yom-slc+#yom-ara{margin-top:14px}'
     + '#yom-ara{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;'
     + 'font-family:Manrope,system-ui,sans-serif}'
     + '#yom-ara .yf{position:relative;flex:1 1 260px;min-width:180px}'
@@ -1169,7 +1179,11 @@
     // Dil değiştiyse çubuk yeniden yazılır, seçimler korunur.
     if (eski && araDil !== lang()) { eski.parentNode.removeChild(eski); eski = null; }
     if (eski) {
-      if (eski.nextElementSibling !== row) row.parentNode.insertBefore(eski, row);
+      if (eski.nextElementSibling !== row) {
+        row.parentNode.insertBefore(eski, row);
+        var sb = document.getElementById('yom-slc');
+        if (sb) eski.parentNode.insertBefore(sb, eski);
+      }
       return;
     }
     araDil = lang();
@@ -1250,6 +1264,18 @@
     }
 
     row.parentNode.insertBefore(bar, row);
+    // Silecek bulucu bağlantısı, arama çubuğunun hemen üstünde durur.
+    var slc = document.getElementById('yom-slc');
+    if (!slc) {
+      slc = document.createElement('a');
+      slc.id = 'yom-slc';
+      slc.href = '/silecek/';
+    }
+    slc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+      + 'stroke-linejoin="round" aria-hidden="true"><path d="M2 16a14 14 0 0 1 20 0"></path><path d="M12 19 7 8"></path>'
+      + '<path d="M4.5 10.5 9.5 5.5"></path><circle cx="12" cy="19" r="1.6"></circle></svg>'
+      + '<span><b>' + t('slcBas') + '</b>' + t('slcAlt') + '</span><i aria-hidden="true">&rsaquo;</i>';
+    bar.parentNode.insertBefore(slc, bar);
     araUygula();
 
     // React kartları yeniden çizdiğinde (kategori, dil, sepet) süzgeç tekrar uygulanır.
