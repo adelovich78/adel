@@ -48,6 +48,15 @@ body.urn-kilit{overflow:hidden}
 .urn-fiyat s{font-size:19px;color:var(--muted)}
 .urn-kazanc{margin:6px 0 0;font-size:13.5px;font-weight:700;color:var(--ok)}
 .urn-taksit{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.urn-depo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;max-width:520px}
+.urn-depo div{border:1.5px solid var(--line);border-radius:14px;padding:13px 16px}
+.urn-depo span{display:block;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.urn-depo b{display:block;margin-top:5px;font:800 28px/1.15 Sora,Manrope,sans-serif;color:var(--fg)}
+.urn-depo .ver{border-color:var(--ok)}
+.urn-depo .ver b{color:var(--ok)}
+.urn-depo-not{margin:11px 0 0;max-width:520px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.urn-depo-not b{color:var(--fg)}
+@media(max-width:420px){.urn-depo div{padding:11px 12px}.urn-depo b{font-size:23px}}
 .urn-stok{margin:14px 0 0;font-size:13.5px;font-weight:700}
 .urn-cesit{margin:18px 0 0}
 .urn-cesit>span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:9px}
@@ -95,6 +104,7 @@ border-radius:12px;text-decoration:none;color:var(--fg);font-size:14px;font-weig
 .urn-bkf{display:block;background:var(--img-bg);border-radius:10px;padding:10px}
 .urn-bkf img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}
 .urn-bka{font-size:13.5px;font-weight:700;line-height:1.35}
+.urn-bkd{font-size:12px;font-weight:700;color:var(--ok)}
 .urn-bkp{font-family:Sora,Manrope,sans-serif;font-weight:800;color:var(--fg)}
 @media(max-width:900px){
   .urn-ust{grid-template-columns:1fr;gap:24px}
@@ -403,13 +413,24 @@ echo implode(' &nbsp;·&nbsp; ', $kod) . '</p>';
 // Fiyatı girilmemiş ürün: rakam yerine arama daveti. Ürün sayfada kalır,
 // aramadan ve Google'dan bulunur; yalnızca satın alma kapalıdır.
 $satilir = satilabilir($p);
-echo '<p class="urn-fiyat">';
+$depo = depozito($p);
 if (!$satilir) {
-    echo '<b class="urn-fiyatsiz">' . e(ut('Fiyat için arayın', 'Call for price')) . '</b></p>'
+    echo '<p class="urn-fiyat"><b class="urn-fiyatsiz">' . e(ut('Fiyat için arayın', 'Call for price')) . '</b></p>'
         . '<p class="urn-fiyatsiz-not"><a class="btn amber" href="tel:'
         . e(preg_replace('/\s/', '', (string)cfg('company.phone'))) . '">'
         . e((string)cfg('company.phone')) . '</a></p>';
+} elseif ($depo > 0) {
+    // Akü: eski aküsünü verenin ve vermeyenin ödeyeceği iki fiyat yan yana.
+    if ($pr['on_sale']) echo '<p class="urn-fiyat"><s>₺' . money($pr['base']) . '</s></p>';
+    echo '<div class="urn-depo"><div class="ver"><span>' . e(ut('Eski akünüzü verirseniz', 'With your old battery')) . '</span><b>₺'
+        . money($pr['final'] - $depo) . '</b></div><div><span>' . e(ut('Eski akü vermezseniz', 'Without an old battery')) . '</span><b>₺'
+        . money($pr['final']) . '</b></div></div><p class="urn-depo-not">' . ($EN
+        ? 'You pay ₺' . money($pr['final']) . ' when ordering; ₺' . money($depo) . ' of this is the old battery deposit. <b>Once we receive your old battery, the ₺'
+            . money($depo) . ' deposit is refunded.</b>'
+        : 'Siparişte ₺' . money($pr['final']) . ' ödersiniz; bunun ₺' . money($depo) . ' tutarı eski akü depozitosudur. <b>Eski akünüzü bize ulaştırdığınızda ₺'
+            . money($depo) . ' depozito iade edilir.</b>') . '</p>';
 } else {
+    echo '<p class="urn-fiyat">';
     if ($pr['on_sale']) echo '<s>₺' . money($pr['base']) . '</s> ';
     echo '<b>₺' . money($pr['final']) . '</b></p>';
 }
@@ -613,7 +634,9 @@ if ($benzer) {
         echo '<a class="urn-bk" href="' . e($adres($o['id'], $EN ? 'en' : 'tr')) . '">'
             . '<span class="urn-bkf"><img src="' . e($o['img']) . '" alt="" loading="lazy" decoding="async"></span>'
             . '<span class="urn-bka">' . e(uf($o['name'])) . '</span>'
-            . '<span class="urn-bkp">₺' . money($op['final']) . '</span></a>';
+            . '<span class="urn-bkp">₺' . money($op['final']) . '</span>'
+            . (($od = depozito($o)) > 0 ? '<span class="urn-bkd">' . e(ut('Eski akü ile', 'With old battery')) . ' ₺' . money($op['final'] - $od) . '</span>' : '')
+            . '</a>';
     }
     echo '</div>';
 } else {

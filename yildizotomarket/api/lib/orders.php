@@ -256,7 +256,8 @@ function order_detail_html(array $o): string
 
     $h .= '<table class="items">';
     foreach ((array)$o['items'] as $it) {
-        $h .= '<tr><td><b>' . e((string)$it['name']) . '</b>' . ((string)$it['size'] !== '' ? '<div class="muted">' . e((string)$it['size']) . '</div>' : '') . '</td>'
+        $h .= '<tr><td><b>' . e((string)$it['name']) . '</b>' . ((string)$it['size'] !== '' ? '<div class="muted">' . e((string)$it['size']) . '</div>' : '')
+            . (($dn = depozito_notu((float)($it['deposit'] ?? 0))) !== '' ? '<div class="muted">' . e($dn) . '</div>' : '') . '</td>'
             . '<td style="text-align:center">' . (int)$it['qty'] . ' adet</td>'
             . '<td style="text-align:right"><b>' . e(money_tl((float)$it['line'])) . '</b></td></tr>';
     }

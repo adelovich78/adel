@@ -173,6 +173,14 @@ function excel_degisiklikleri_bul(array $rows): array
                 elseif (abs($f - (float)$p['price']) > 0.001) $yeni['price'] = $f;
             }
         }
+        if (isset($sutun['deposit'])) {   // boş = değişiklik yok, 0 = depozitoyu kaldır
+            $v = $oku($r, $sutun['deposit']);
+            if ($v !== '') {
+                $f = price_in($v);
+                if ($f === null) $hatali[] = ['satir' => $satirNo, 'kod' => $id, 'ne' => 'Eski akü depozitosu', 'deger' => $v];
+                elseif (abs($f - (float)$p['deposit']) > 0.001) $yeni['deposit'] = $f;
+            }
+        }
         if (isset($sutun['sale_price'])) {
             $v = $oku($r, $sutun['sale_price']);
             if ($v === '') {
@@ -239,7 +247,7 @@ function excel_goster(string $alan, $v): string
 {
     if (is_bool($v)) return $v ? 'evet' : 'hayır';
     if ($v === null || $v === '') return '—';
-    if (in_array($alan, ['price', 'sale_price'], true)) return money((float)$v) . ' ₺';
+    if (in_array($alan, ['price', 'sale_price', 'deposit'], true)) return money((float)$v) . ' ₺';
     if (in_array($alan, ['desc.tr', 'desc.en'], true)) return mb_strimwidth((string)$v, 0, 60, '…', 'UTF-8');
     return (string)$v;
 }

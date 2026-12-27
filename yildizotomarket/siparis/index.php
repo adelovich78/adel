@@ -232,6 +232,7 @@ if ($do === 'order') {
                 'unit' => $pr['final'],
                 'list' => $pr['base'],
                 'line' => round($pr['final'] * $l['qty'], 2),
+                'deposit' => depozito($l['p']),
                 'no_return' => $l['p']['no_return'],
             ];
         }
@@ -343,6 +344,7 @@ foreach ($lines as $l) {
         . '<div class="muted">' . e(trim($p['size'] . ($p['sku'] !== '' ? ' · ' . $p['sku'] : ''), ' ·')) . '</div>'
         . ($pr['on_sale'] ? '<span class="badge sale">%' . $pr['pct'] . ' indirim</span> ' : '')
         . ($st === STOCK_LOW ? '<span class="badge low">Son ' . (int)$p['stock'] . ' adet</span>' : '')
+        . (($dn = depozito_notu(depozito($p))) !== '' ? '<div class="muted">' . e($dn) . '</div>' : '')
         . ($p['no_return'] ? '<div class="muted">Ambalajı açıldığında cayma hakkı kapsamı dışındadır.</div>' : '')
         . '</td>'
         . '<td style="white-space:nowrap">'

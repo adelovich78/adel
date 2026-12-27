@@ -92,6 +92,7 @@ function order_items_table(array $o): string
     foreach ((array)$o['items'] as $it) {
         $rows .= '<tr><td style="padding:8px 0;border-bottom:1px solid #eef1f7">' . e($it['name'])
             . ($it['size'] !== '' ? '<div style="color:#6b7590;font-size:12px">' . e($it['size']) . '</div>' : '')
+            . (($dn = depozito_notu((float)($it['deposit'] ?? 0))) !== '' ? '<div style="color:#6b7590;font-size:12px">' . e($dn) . '</div>' : '')
             . '</td><td style="padding:8px 0;border-bottom:1px solid #eef1f7;text-align:center">' . (int)$it['qty']
             . '</td><td style="padding:8px 0;border-bottom:1px solid #eef1f7;text-align:right;white-space:nowrap">' . e(money_tl((float)$it['line'])) . '</td></tr>';
     }

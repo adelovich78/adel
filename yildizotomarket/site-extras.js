@@ -228,6 +228,8 @@
     + '@media (max-width:640px){.yom-mrk-l{height:52px;padding:0 20px;zoom:.82}}';
 
   // Fiyatı girilmemiş ürün: rakam yerine arama daveti, sepet düğmesi kapalı.
+  css += '.yom-depo{margin:4px 0 0;font-size:13px;line-height:1.35;font-weight:700;color:#1a9c56}'
+    + '[data-theme=light] .yom-depo,.light .yom-depo{color:#12793f}';
   css += '.yom-fiyatsiz{font-weight:700;letter-spacing:.01em;opacity:.92;white-space:nowrap}'
     + '.yom-kapali{opacity:.4;pointer-events:none;cursor:not-allowed;filter:grayscale(1)}';
 
@@ -955,6 +957,24 @@
     }
   }
 
+  // Akü kartı: fiyatın altına eski akü verilince geçerli fiyat yazılır.
+  // Büyük rakam sepette ödenecek tutardır (depozito içinde).
+  function depozitoKart(a, p) {
+    var d = p && !p.no_price ? +p.deposit || 0 : 0;
+    var not = a.querySelector('.yom-depo');
+    if (!d) { if (not) not.parentNode.removeChild(not); return; }
+    var tutar = '₺' + (p.price - d).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+    var yazi = lang() === 'en' ? 'With your old battery: ' + tutar : 'Eski akünüzü verirseniz: ' + tutar;
+    if (!not) {
+      var el = fiyatKabi(a), satir = el && el.parentNode;
+      if (!satir || !satir.parentNode) return;
+      not = document.createElement('p');
+      not.className = 'yom-depo';
+      satir.parentNode.insertBefore(not, satir.nextSibling);
+    }
+    if (not.textContent !== yazi) not.textContent = yazi;
+  }
+
   // React kartı yeniden çizdiğinde (fare kartın üstüne gelince de oluyor)
   // fiyat yazısı ve kapalı düğme geri gelir; bu yüzden ızgara sürekli izlenir.
   var fiyatMo = null;
@@ -967,7 +987,9 @@
         for (var i = 0; i < g.children.length; i++) {
           var a = g.children[i];
           if (a.tagName !== 'ARTICLE' || a.style.display === 'none') continue;
-          fiyatsizKart(a, araKartUrun(a));
+          var u = araKartUrun(a);
+          fiyatsizKart(a, u);
+          depozitoKart(a, u);
         }
       } catch (e) {}
       fiyatMo.__calisiyor = false;
@@ -1062,6 +1084,7 @@
       if (ok) {
         if (p && p.variants) cesitYazisi(a);
         fiyatsizKart(a, p);
+        depozitoKart(a, p);
         fiyatsizIzle(g);
         gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
       }

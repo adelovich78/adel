@@ -60,6 +60,8 @@ function handle_products(array $CFG): void
         // Remise
         $sale = price_in((string)($_POST['sale_price'] ?? ''));
         if ($sale !== null && $sale >= $price) throw new RuntimeException('İndirimli fiyat, normal fiyattan düşük olmalı.');
+        $dep = price_in((string)($_POST['deposit'] ?? '')) ?? 0.0;
+        if ($dep > 0 && $dep >= ($sale ?? $price)) throw new RuntimeException('Depozito, fiyattan düşük olmalı.');
         $saleStart = trim((string)($_POST['sale_start'] ?? ''));
         $saleEnd = trim((string)($_POST['sale_end'] ?? ''));
         foreach ([$saleStart, $saleEnd] as $d) {
@@ -98,6 +100,7 @@ function handle_products(array $CFG): void
             'gallery'     => $gallery,
             'price'       => $price,
             'sale_price'  => $sale,
+            'deposit'     => $dep,
             'sale_start'  => $saleStart,
             'sale_end'    => $saleEnd,
             'group'       => trim((string)($_POST['group'] ?? '')),
@@ -401,7 +404,8 @@ function render_products(array $CFG): void
             . '<td class="img"><img src="' . h($p['img']) . '" alt="" loading="lazy"></td>'
             . '<td><b>' . h($p['name']['tr']) . '</b><div class="muted">' . h(trim($p['size'] . ($p['sku'] !== '' ? ' · ' . $p['sku'] : ''), ' ·')) . '</div></td>'
             . '<td class="hide-m">' . badge($p['cat']['tr']) . ($p['sub']['tr'] !== '' ? '<div class="muted">' . h($p['sub']['tr']) . '</div>' : '') . '</td>'
-            . '<td><input class="pin" type="text" inputmode="decimal" form="pf" name="prices[' . h($p['id']) . ']" value="' . h(money($p['price'])) . '"></td>'
+            . '<td><input class="pin" type="text" inputmode="decimal" form="pf" name="prices[' . h($p['id']) . ']" value="' . h(money($p['price'])) . '">'
+                . (depozito($p) > 0 ? '<div class="muted">Depozito: ' . h(money(depozito($p))) . ' ₺</div>' : '') . '</td>'
             . '<td>' . ($pr['on_sale']
                 ? badge('%' . $pr['pct'] . ' · ' . money($pr['final']) . ' ₺', '#fff1d6', '#92400e')
                     . ($p['sale_end'] !== '' ? '<div class="muted">' . h(date('d.m.Y', strtotime($p['sale_end']))) . '’e kadar</div>' : '')
@@ -537,7 +541,10 @@ function render_product(array $CFG): void
         . '<div><label>İndirimli fiyat (₺)</label><input type="text" name="sale_price" inputmode="decimal" placeholder="boş = indirim yok" value="' . ($p && $p['sale_price'] !== null ? h(money((float)$p['sale_price'])) : '') . '"></div>'
         . '<div><label>İndirim başlangıcı</label><input type="date" name="sale_start" value="' . $v('sale_start') . '"></div>'
         . '<div><label>İndirim bitişi</label><input type="date" name="sale_end" value="' . $v('sale_end') . '"></div>'
-        . '</div><div class="hint">Tarih alanları boş bırakılırsa indirim hemen başlar ve siz kaldırana kadar sürer. Sitede eski fiyat üstü çizili gösterilir.</div></fieldset>';
+        . '</div><div class="hint">Tarih alanları boş bırakılırsa indirim hemen başlar ve siz kaldırana kadar sürer. Sitede eski fiyat üstü çizili gösterilir.</div>'
+        . '<div class="grid g4" style="margin-top:14px"><div><label>Eski akü depozitosu (₺)</label><input type="text" name="deposit" inputmode="decimal" placeholder="boş = depozito yok" value="'
+        . ($p && $p['deposit'] > 0 ? h(money((float)$p['deposit'])) : '') . '"></div></div>'
+        . '<div class="hint">Yalnızca aküler için. Normal fiyata depozito dâhil yazılır: 3.350 ₺ akü + 750 ₺ depozito = fiyat 4.100, depozito 750. Sitede iki fiyat da görünür.</div></fieldset>';
 
     // --- Stok ---
     echo '<fieldset><legend>Stok ve kargo</legend><div class="grid g3">'

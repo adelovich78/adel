@@ -14,12 +14,23 @@ function normalize_product(array $p, int $i = 0): array
     // Çeşit (renk, amper, hacim...): aynı ürünün farklı seçenekleri tek kartta toplanır.
     $vr = is_array($p['variant'] ?? null) ? $p['variant'] : ['tr' => (string)($p['variant'] ?? ''), 'en' => ''];
 
+    // Eski akü depozitosu: fiyatın İÇİNDEKİ, eski akü getirilince iade edilen tutar.
+    // 27 Aralık'ta bu bilgi açıklamanın ilk paragrafına yazılmıştı; oradan alana
+    // taşınır ve paragraf silinir (sitede fiyatın yanında ayrıca gösteriliyor).
+    $depozito = max(0.0, round((float)($p['deposit'] ?? 0), 2));
+    if (preg_match('/^\s*Eski akü \(depozito\) bilgisi: Bu fiyata ([\d.,]+) TL[^\r\n]*\s*/u', (string)($desc['tr'] ?? ''), $m)) {
+        $depozito = price_in($m[1]) ?? $depozito;
+        $desc['tr'] = substr((string)$desc['tr'], strlen($m[0]));
+        $desc['en'] = preg_replace('/^\s*Old battery deposit: This price includes[^\r\n]*\s*/u', '', (string)($desc['en'] ?? '')) ?? '';
+    }
+
     return [
         'id'          => (string)($p['id'] ?? ''),
         'img'         => (string)($p['img'] ?? ''),
         'gallery'     => array_values(array_filter(array_map('strval', (array)($p['gallery'] ?? [])))),
         'price'       => round((float)($p['price'] ?? 0), 2),
         'sale_price'  => isset($p['sale_price']) && $p['sale_price'] !== '' && $p['sale_price'] !== null ? round((float)$p['sale_price'], 2) : null,
+        'deposit'     => $depozito,
         'sale_start'  => (string)($p['sale_start'] ?? ''),
         'sale_end'    => (string)($p['sale_end'] ?? ''),
         'size'        => (string)($p['size'] ?? ''),
@@ -96,6 +107,22 @@ function pricing(array $p): array
         'pct'   => $on && $base > 0 ? (int)round((1 - $final / $base) * 100) : 0,
         'save'  => $on ? round($base - $final, 2) : 0.0,
     ];
+}
+
+/**
+ * Fiyatın içindeki eski akü depozitosu (yoksa 0). Müşteri fiyatın tamamını
+ * öder; eski aküsünü getirince bu tutar iade edilir.
+ */
+function depozito(array $p): float
+{
+    $d = (float)($p['deposit'] ?? 0);
+    return $d > 0 && $d < pricing($p)['final'] ? $d : 0.0;
+}
+
+/** Sepet, sipariş ve e-postalarda ürünün altına yazılan depozito notu ('' = depozito yok). */
+function depozito_notu(float $d): string
+{
+    return $d > 0 ? 'Fiyata ' . money_tl($d) . ' eski akü depozitosu dâhildir; eski akünüzü bize ulaştırdığınızda iade edilir.' : '';
 }
 
 /**
@@ -299,6 +326,7 @@ function product_public(array $p): array
         // Champs additionnels (ignorés par l'ancienne vitrine, utilisés par /siparis et le script d'enrichissement)
         'sub'        => $p['sub'],
         'size_raw'   => $p['size'],
+        'deposit'    => depozito($p),
         'list_price' => $pr['on_sale'] ? $pr['base'] : null,
         'discount'   => $pr['pct'],
         'stock_state'=> $st,

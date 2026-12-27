@@ -260,6 +260,13 @@ açmanıza gerek yoktur.
 > Tükenen ürünlerin mağazada hiç görünmemesini isterseniz:
 > **Ayarlar → Mağaza → Tükenen ürünleri mağazada tamamen gizle**.
 
+### Eski akü depozitosu
+
+Akülerde **Normal fiyat** alanına depozito dâhil fiyatı, **Eski akü
+depozitosu** alanına depozito tutarını yazın. Örnek: akü 3.350 ₺, depozito
+750 ₺ ise fiyat **4.100**, depozito **750**. Sitede iki fiyat da görünür;
+müşteri 4.100 ₺ öder, eski aküsünü getirince 750 ₺’yi siz iade edersiniz.
+
 ### 4.4 İndirim (kampanya) yapma
 
 **Tek üründe:** ürünü açın, *İndirimli fiyat* alanına yeni fiyatı yazın.

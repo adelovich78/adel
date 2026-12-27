@@ -166,7 +166,8 @@ function render_order(array $CFG): void
     echo '<div class="card"><h2>Ürünler</h2><table><thead><tr><th>Ürün</th><th>Adet</th><th>Birim</th><th style="text-align:right">Tutar</th></tr></thead><tbody>';
     foreach ((array)$o['items'] as $it) {
         echo '<tr><td><b>' . h($it['name']) . '</b><div class="muted">' . h(trim(($it['size'] ?? '') . ($it['sku'] ? ' · ' . $it['sku'] : ''), ' ·'))
-            . (!empty($it['no_return']) ? ' · <i>cayma hakkı dışı</i>' : '') . '</div></td>'
+            . (!empty($it['no_return']) ? ' · <i>cayma hakkı dışı</i>' : '') . '</div>'
+            . (($it['deposit'] ?? 0) > 0 ? '<div class="muted">Depozito: ' . h(money((float)$it['deposit'])) . ' ₺ (eski akü gelince iade)</div>' : '') . '</td>'
             . '<td>' . (int)$it['qty'] . '</td>'
             . '<td>' . h(money((float)$it['unit'])) . ' ₺' . (($it['list'] ?? 0) > ($it['unit'] ?? 0) ? '<div class="muted"><s>' . h(money((float)$it['list'])) . ' ₺</s></div>' : '') . '</td>'
             . '<td style="text-align:right"><b>' . h(money((float)$it['line'])) . ' ₺</b></td></tr>';

@@ -366,6 +366,7 @@ function urun_sutunlari(): array
         $s('Grup (çeşitler için)', 22, 'metin', 'group'),
         $s('Seçenek (TR)', 18, 'metin', 'variant.tr'),
         $s('Seçenek (EN)', 18, 'metin', 'variant.en'),
+        $s('Eski akü depozitosu', 20, 'para', 'deposit'),
     ];
 }
 
@@ -382,6 +383,7 @@ function urun_satiri(array $p): array
         $p['desi'] > 0 ? $p['desi'] : '',
         $p['desc']['tr'], $p['desc']['en'], $p['img'],
         $p['group'], $p['variant']['tr'], $p['variant']['en'],
+        $p['deposit'] > 0 ? $p['deposit'] : '',
     ];
 }
 

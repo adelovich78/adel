@@ -98,6 +98,7 @@ function order_legal_table(?array $o): string
     $rows = '';
     foreach ((array)$o['items'] as $it) {
         $rows .= '<tr><td>' . e($it['name']) . ($it['size'] !== '' ? ' <span class="muted">(' . e($it['size']) . ')</span>' : '')
+            . (($dn = depozito_notu((float)($it['deposit'] ?? 0))) !== '' ? '<div class="muted">' . e($dn) . '</div>' : '')
             . '</td><td style="text-align:center">' . (int)$it['qty'] . '</td><td style="text-align:right">' . money_tl((float)$it['unit'])
             . '</td><td style="text-align:right">' . money_tl((float)$it['line']) . '</td></tr>';
     }
