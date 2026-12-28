@@ -425,7 +425,8 @@ if (!$satilir) {
     // Akü: eski aküsünü verenin ve vermeyenin ödeyeceği iki fiyat yan yana.
     if ($pr['on_sale']) echo '<p class="urn-fiyat"><s>₺' . money($pr['base']) . '</s></p>';
     echo '<dl class="urn-depo"><dt>' . e(ut('Eski akünüzü verirseniz', 'With your old battery')) . ':</dt><dd class="ver">₺'
-        . money($pr['final'] - $depo) . '</dd><dt>' . e(ut('Eski akü vermezseniz', 'Without an old battery')) . ':</dt><dd>₺'
+        . money($pr['final'] - $depo) . '</dd><dt>' . e(ut('İlave depozito bedeli', 'Additional deposit')) . ':</dt><dd class="ek">+₺'
+        . money($depo) . '</dd><dt>' . e(ut('Eski akü vermezseniz', 'Without an old battery')) . ':</dt><dd>₺'
         . money($pr['final']) . '</dd></dl><p class="urn-depo-not">' . ($EN
         ? 'You pay ₺' . money($pr['final']) . ' when ordering; ₺' . money($depo) . ' of this is the old battery deposit. <b>Once we receive your old battery, the ₺'
             . money($depo) . ' deposit is refunded.</b>'
@@ -638,7 +639,7 @@ if ($benzer) {
             . '<span class="urn-bka">' . e(uf($o['name'])) . '</span>'
             . '<span class="urn-bkp">₺' . money($op['final'] - ($od = depozito($o))) . '</span>'
             . ($od > 0 ? '<span class="urn-bkd">' . e(ut('Eski akünüzü verirseniz', 'With your old battery'))
-                . '<i>' . e(ut('Vermezseniz', 'Without')) . ': ₺' . money($op['final']) . '</i></span>' : '')
+                . '<i>' . e(ut('Vermezseniz', 'Without')) . ': +₺' . money($od) . ' ' . e(ut('depozito', 'deposit')) . ' (₺' . money($op['final']) . ')</i></span>' : '')
             . '</a>';
     }
     echo '</div>';

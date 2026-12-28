@@ -54,7 +54,7 @@
       adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme',
       accInfo: 'Hesabınızdaki bilgiler kullanılacak', accEdit: 'Değiştir',
       searchPh: 'Ürün, marka veya kod ara…', allBrands: 'Tüm markalar',
-      slcBas: 'Aracına uygun sileceği bul', slcAlt: 'Marka, model ve yılı seç; uyan silecekleri göster.',
+      slcMenu: 'Silecek Bul', slcBas: 'Aracına uygun sileceği bul', slcAlt: 'Marka, model ve yılı seç; uyan silecekleri göster.',
       sortDef: 'Sıralama: varsayılan', sortUp: 'Fiyat: düşükten yükseğe',
       sortDown: 'Fiyat: yüksekten düşüğe', sortName: 'İsme göre (A–Z)',
       inStock: 'Sadece stoktakiler', clearF: 'Temizle',
@@ -76,7 +76,7 @@
       adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development',
       accInfo: 'Your account details will be used', accEdit: 'Change',
       searchPh: 'Search by product, brand or code…', allBrands: 'All brands',
-      slcBas: 'Find the right wipers for your car', slcAlt: 'Pick make, model and year to see what fits.',
+      slcMenu: 'Wiper Finder', slcBas: 'Find the right wipers for your car', slcAlt: 'Pick make, model and year to see what fits.',
       sortDef: 'Sort: default', sortUp: 'Price: low to high',
       sortDown: 'Price: high to low', sortName: 'Name (A–Z)',
       inStock: 'In stock only', clearF: 'Clear',
@@ -243,6 +243,8 @@
   css += '[data-yom-gizli]{display:none !important}.yom-ucuz{white-space:nowrap}.yom-ucuz b{font-weight:inherit}'
     + '.yom-depo b,.yom-depo i{display:block;font-style:normal;font-weight:700}'
     + '.yom-depo i{color:var(--muted-foreground);font-weight:600}';
+  // Sekiz başlık geniş ekranda tek satıra sığsın
+  css += 'header nav.ml-6{margin-left:12px;gap:0}header nav.ml-6 a{white-space:nowrap;padding-left:9px;padding-right:9px}';
   css += '.yom-depo{margin:4px 0 0;font-size:13px;line-height:1.35;font-weight:700;color:#1a9c56}'
     + '[data-theme=light] .yom-depo,.light .yom-depo{color:#12793f}';
   css += '.yom-fiyatsiz{font-weight:700;letter-spacing:.01em;opacity:.92;white-space:nowrap}'
@@ -1057,7 +1059,26 @@
     function yaz(el, m) { if (el.textContent !== m) el.textContent = m; }
     yaz(ucuz.firstChild, tl(p.price - d));
     yaz(not.firstChild, en ? 'With your old battery' : 'Eski akünüzü verirseniz');
-    yaz(not.lastChild, (en ? 'Without: ₺' : 'Vermezseniz: ₺') + tl(p.price));
+    yaz(not.lastChild, en ? 'Without: +₺' + tl(d) + ' deposit (₺' + tl(p.price) + ')'
+      : 'Vermezseniz: +₺' + tl(d) + ' depozito (₺' + tl(p.price) + ')');
+  }
+
+  // Menülere (üst, mobil, alt) "Akü Bul"un hemen ardına "Silecek Bul" eklenir.
+  function silecekMenu() {
+    if (onShopPage) return;
+    var l = document.querySelectorAll('nav a[href="#finder"]'), ad = t('slcMenu');
+    for (var i = 0; i < l.length; i++) {
+      // React menüyü devralmadan dokunulmaz (yoksa sayfayı baştan çizer)
+      if (!Object.keys(l[i]).some(function (k) { return k.indexOf('__reactProps') === 0; })) continue;
+      var a = l[i].nextElementSibling;
+      if (!a || !a.classList.contains('yom-slc-m')) {
+        a = document.createElement('a');
+        a.href = '/silecek/';
+        a.className = l[i].className + ' yom-slc-m';
+        l[i].parentNode.insertBefore(a, l[i].nextSibling);
+      }
+      if (a.textContent !== ad) a.textContent = ad;
+    }
   }
 
   // Sepet panelinde akü satırı: toplam neden kartta görünenden yüksek, açıklanır.
@@ -1737,6 +1758,7 @@
       wireNews(root);
     }
     if (!consentStored()) showCookie();
+    silecekMenu();
     cartBtn();
     userBtn();
     themeBtn();
@@ -1760,6 +1782,8 @@
     setTimeout(mount, 400);
     setTimeout(mount, 1600);
     setInterval(cartBtn, 1500);
+    setInterval(silecekMenu, 1500);
+    document.addEventListener('click', function () { setTimeout(silecekMenu, 60); });   // dil değişimi
     setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
     setInterval(aramaKur, 1500);  // mağaza arama çubuğu silinirse geri gelir
     setInterval(markaSeridi, 1200);  // vitrin geç çizilirse şerit yine de girer
@@ -1775,6 +1799,7 @@
     if (window.MutationObserver) {
       var mo = new MutationObserver(function () {
         if (onShopPage) return;
+        silecekMenu();           // mobil menü açılınca
         if (!document.getElementById('yom-x')) mount();
         else if (!document.querySelector('.yom-theme-btn')) { themeBtn(); userBtn(); }
         else if (!document.querySelector('.yom-user-btn')) userBtn();
