@@ -59,12 +59,13 @@ if ($do === 'setcart') {
     $cart = [];
     if (is_array($raw)) {
         foreach ($raw as $id => $qty) {
-            $id = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$id) ?? '', 0, 60);
+            $id = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$id) ?? '', 0, 120);
             $qty = (int)$qty;
             if ($id !== '' && $qty > 0) $cart[$id] = min(50, $qty);
         }
     }
     $_SESSION['cart'] = $cart;
+    $_SESSION['cart_set'] = true;
     redir('');
 }
 
@@ -111,7 +112,7 @@ if ($doneNo !== '') {
                 . e((string)$o['customer']['email']) . ' adresiyle ücretsiz üyelik oluşturursanız bu sipariş otomatik olarak hesabınıza bağlanır. '
                 . '<a href="/hesap/?p=kayit">Üye ol</a></div>';
         }
-        echo '<script>try{localStorage.removeItem("yildiz-cart")}catch(e){}</script>';
+        echo '<script>try{localStorage.removeItem("yildiz-cart");localStorage.removeItem("yom-cart-son")}catch(e){}</script>';
     } else {
         echo '<div class="card"><h1>Sipariş bulunamadı</h1><p>Bağlantı geçersiz görünüyor. <a href="/siparis-takip/">Sipariş takibi</a> sayfasından numaranızla sorgulayabilirsiniz.</p></div>';
     }
@@ -307,7 +308,10 @@ foreach ($errors as $m) echo '<div class="flash err">' . e($m) . '</div>';
 foreach ($notices as $m) echo '<div class="flash info">' . e($m) . '</div>';
 if (!cfg('store.open', true)) echo '<div class="flash err">' . e((string)cfg('store.closed_note')) . '</div>';
 
-// Synchronisation du panier du navigateur vers la session (une seule fois par chargement)
+// Tarayıcıdaki sepet ile oturumdaki sepetin eşitlenmesi.
+// "yom-cart-son", iki tarafın en son aynı olduğu hâldir. Tarayıcıdaki sepet o günden
+// beri değiştiyse (yeni ürün eklendi) ya da oturum yeni başladıysa tarayıcı esastır;
+// değişmediyse sunucu esastır (adet bu sayfada değiştirildi, stok sınırı uygulandı).
 echo '<form method="post" id="syncf" style="display:none"><input type="hidden" name="csrf" value="' . e($csrf) . '">'
     . '<input type="hidden" name="do" value="setcart"><input type="hidden" name="cart" id="syncv"></form>'
     . '<script>(function(){try{var raw=localStorage.getItem("yildiz-cart")||"{}";'
@@ -315,9 +319,10 @@ echo '<form method="post" id="syncf" style="display:none"><input type="hidden" n
     . 'var loc=JSON.parse(raw)||{};'
     . 'var a=JSON.stringify(Object.keys(loc).sort().map(function(k){return k+":"+loc[k]}));'
     . 'var b=JSON.stringify(Object.keys(srv).sort().map(function(k){return k+":"+srv[k]}));'
-    . 'if(a!==b&&!sessionStorage.getItem("yom-synced")){sessionStorage.setItem("yom-synced","1");'
+    . 'var son=localStorage.getItem("yom-cart-son"),bilir=' . (!empty($_SESSION['cart_set']) ? 'true' : 'false') . ';'
+    . 'if(a!==b&&(!bilir||a!==son)){localStorage.setItem("yom-cart-son",a);'
     . 'document.getElementById("syncv").value=raw;document.getElementById("syncf").submit();return;}'
-    . 'localStorage.setItem("yildiz-cart",JSON.stringify(srv));}catch(e){}})();</script>';
+    . 'localStorage.setItem("yildiz-cart",JSON.stringify(srv));localStorage.setItem("yom-cart-son",b);}catch(e){}})();</script>';
 
 if (!$lines) {
     echo '<div class="card"><h1>Sepetiniz boş</h1><p>Mağazadan ürün ekledikten sonra bu sayfadan siparişinizi tamamlayabilirsiniz.</p>'
@@ -351,7 +356,7 @@ foreach ($lines as $l) {
         . '<form method="post" style="display:flex;gap:6px;align-items:center">'
         . '<input type="hidden" name="csrf" value="' . e($csrf) . '"><input type="hidden" name="do" value="qty">'
         . '<input type="hidden" name="id" value="' . e($p['id']) . '">'
-        . '<input type="number" name="qty" value="' . (int)$l['qty'] . '" min="0" max="' . max_qty($p) . '" style="width:78px" onchange="this.form.submit()">'
+        . '<input type="number" name="qty" value="' . (int)$l['qty'] . '" min="1" max="' . max_qty($p) . '" style="width:78px" onchange="if(!(this.value>=1))this.value=1;this.form.submit()">'
         . '<button class="btn ghost sm" title="Güncelle">↻</button></form></td>'
         . '<td style="text-align:right;white-space:nowrap">'
         . ($pr['on_sale'] ? '<s class="muted">' . e(money_tl($pr['base'] * $l['qty'])) . '</s><br>' : '')

@@ -54,6 +54,7 @@ function page_head(string $title, string $desc = '', bool $noindex = false, stri
         . '<a class="brand" href="/"><img src="/assets/logo-vfdLcLwj.png" width="320" height="320" alt=""><span><b>YILDIZ</b><i>OTO MARKET</i></span></a>'
         . '<nav class="hdnav"><a href="/#store">' . ($en ? 'Store' : 'Mağaza') . '</a>'
         . '<a href="/siparis-takip/">' . ($en ? 'Order tracking' : 'Sipariş takibi') . '</a>'
+        . cart_button()
         . account_button()
         . theme_button()
         . (trim((string)$c['phone']) !== '' ? '<a href="tel:' . e(preg_replace('/\s+/', '', (string)$c['phone'])) . '" class="tel">' . e($c['phone']) . '</a>' : '')
@@ -62,6 +63,16 @@ function page_head(string $title, string $desc = '', bool $noindex = false, stri
         . '<a href="/siparis-takip/">' . ($en ? 'Order tracking' : 'Sipariş takibi') . '</a>'
         . '<a href="/hesap/">' . ($en ? 'My account' : 'Hesabım') . '</a></div>'
         . '</div></header><main class="wrap main">';
+}
+
+/** Sepet düğmesi — içindeki sayı tarayıcıdaki sepetten okunur (site-extras.js). */
+function cart_button(): string
+{
+    $lbl = page_lang() === 'en' ? 'My cart' : 'Sepetim';
+    return '<a class="yom-cart-top" href="/siparis/" aria-label="' . e($lbl) . '" title="' . e($lbl) . '">'
+        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle>'
+        . '<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg><i hidden>0</i></a>';
 }
 
 /** Üyelik (hesabım) düğmesi — giriş yapılmışsa baş harf rozeti gösterir. */
@@ -172,7 +183,7 @@ a{color:var(--link)}
   .brand b{font-size:16px}
   .brand i{font-size:9px;letter-spacing:.22em}
   .hdnav{margin-left:auto;gap:10px;font-size:13px}
-  .hdnav a:not(.tel):not(.yom-user-btn){display:none}
+  .hdnav a:not(.tel):not(.yom-user-btn):not(.yom-cart-top){display:none}
   .hdnav .tel{padding:8px 12px}
 }
 @media(max-width:720px){
@@ -243,10 +254,23 @@ html[data-theme="dark"] .steps li.on{background:var(--amber);color:#1b1300;borde
 html[data-theme="dark"] .toc a.on{background:var(--amber);color:#1b1300;border-color:var(--amber)}
 .doc{font-size:15.5px}
 .doc h3{border-top:1px solid var(--line);padding-top:18px}
-.yom-user-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;width:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--chip-bg);color:var(--fg);text-decoration:none;-webkit-tap-highlight-color:transparent}
-.yom-user-btn:hover{border-color:var(--link)}
+.yom-user-btn,.yom-cart-top{display:inline-flex;align-items:center;justify-content:center;height:38px;width:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--chip-bg);color:var(--fg);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.yom-user-btn:hover,.yom-cart-top:hover{border-color:var(--link)}
 .yom-user-btn.on{border-color:var(--amber);color:var(--amber)}
-.yom-user-btn svg{width:19px;height:19px}
+.yom-user-btn svg,.yom-cart-top svg{width:19px;height:19px}
+.hdnav .yom-cart-top{position:relative;color:var(--fg)}
+.yom-cart-top i{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--amber);color:#1b1300;font:800 11px/19px Manrope,sans-serif;text-align:center}
+.yom-cart-top i[hidden]{display:none}
+.yom-cart-top.yeni{border-color:var(--amber);animation:yomsepet .45s ease-out}
+@keyframes yomsepet{40%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.yom-cart-top.yeni{animation:none}}
+/* Dar telefon: numara yerine telefon simgesi, başlık tek satırda kalsın */
+@media(max-width:400px){
+  .hdnav{gap:7px}
+  .hdnav .tel{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;font-size:0}
+  .hdnav .tel::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--tel-ik) center/contain no-repeat;mask:var(--tel-ik) center/contain no-repeat;
+    --tel-ik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z'/%3E%3C/svg%3E")}
+}
 .acc{display:grid;grid-template-columns:232px 1fr;gap:20px;align-items:start}
 @media(max-width:860px){.acc{grid-template-columns:1fr}}
 .accnav{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;position:sticky;top:84px}

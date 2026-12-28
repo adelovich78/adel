@@ -133,6 +133,8 @@
     + '#yom-cookie a{color:var(--yl-ck-link)}'
     + '#yom-cart{position:fixed;right:18px;bottom:88px;z-index:2147482000;background:#f2a516;color:#1b1300;border-radius:999px;padding:14px 20px;font:800 15px Manrope,sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(6,16,31,.3);display:none;align-items:center;gap:10px}'
     + '#yom-cart:hover{filter:brightness(.96)}'
+    + '.yom-cart-ic{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#f2a516;color:#1b1300;font-weight:800;font-size:16px;text-decoration:none}'
+    + '.yom-cart-ic:hover{filter:brightness(.96)}'
     + '#yom-cart i{font-style:normal;background:#0a1630;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px}'
     + '@media(max-width:600px){#yom-cart{right:12px;bottom:84px;padding:12px 16px;font-size:14px}}'
     // Yönetim paneli bağlantısı : görünür ama dikkat çekmeyen
@@ -554,7 +556,46 @@
     });
   }
 
+  // PHP sayfalarının başlığındaki sepet düğmesi: içindeki ürün sayısı.
+  function sepetRozet(yeni) {
+    var l = document.querySelectorAll('.yom-cart-top'), n = cartCount();
+    for (var i = 0; i < l.length; i++) {
+      var r = l[i].querySelector('i');
+      if (r) { r.textContent = n > 99 ? '99+' : n; r.hidden = n < 1; }
+      if (yeni) { l[i].classList.remove('yeni'); void l[i].offsetWidth; l[i].classList.add('yeni'); }
+    }
+  }
+
+  // Sepet panelindeki "−" düğmesi 1 adette durur: ürün yalnızca çöp kutusuyla silinir.
+  function eksiAdet(b) {
+    var s = b.nextElementSibling;
+    return s ? parseInt(s.textContent, 10) : 0;
+  }
+  function eksiAyar() {
+    var l = document.querySelectorAll('button[aria-label$="\u2212"]');
+    for (var i = 0; i < l.length; i++) {
+      var son = eksiAdet(l[i]) === 1;
+      l[i].style.opacity = son ? '.35' : '';
+      l[i].style.cursor = son ? 'not-allowed' : '';
+      if (son) l[i].setAttribute('aria-disabled', 'true'); else l[i].removeAttribute('aria-disabled');
+    }
+  }
+  function sepetKur() {
+    sepetRozet();
+    window.addEventListener('yom-sepet', function () { sepetRozet(true); });
+    window.addEventListener('storage', function () { sepetRozet(); });
+    window.addEventListener('pageshow', function () { sepetRozet(); });
+    // Yakalama aşaması: React'in kendi tıklama işleyicisinden önce çalışır.
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button[aria-label$="\u2212"]');
+      if (b && eksiAdet(b) === 1) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+      setTimeout(cartBtn, 60);
+    }, true);
+  }
+
   function cartBtn() {
+    sepetRozet();
+    eksiAyar();
     var a = document.getElementById('yom-cart');
     if (!a) {
       a = document.createElement('a');
@@ -564,7 +605,21 @@
     }
     var n = cartCount();
     a.innerHTML = '<span>' + t('cartBtn') + '</span><i>' + n + '</i>';
-    a.style.display = (n > 0 && !onShopPage) ? 'inline-flex' : 'none';
+    // Sepet paneli açıkken yüzen düğme toplam tutarı örtüyordu: panelin içine,
+    // WhatsApp düğmesinin hemen üstüne alınır.
+    var kok = onShopPage ? null : cartRoot();
+    a.style.display = (n > 0 && !onShopPage && !kok) ? 'inline-flex' : 'none';
+    if (kok && !kok.querySelector('.yom-cart-ic')) {
+      for (var i = 0; i < kok.children.length; i++) {
+        if (!/^whatsapp ile sipariş|^order on whatsapp/i.test((kok.children[i].textContent || '').trim())) continue;
+        var ic = document.createElement('a');
+        ic.className = 'yom-cart-ic';
+        ic.href = '/siparis/';
+        ic.textContent = t('cartBtn');
+        kok.insertBefore(ic, kok.children[i]);
+        break;
+      }
+    }
   }
 
 
@@ -1658,6 +1713,7 @@
     injectCss();
     dilCerezi();                // dil tercihi PHP sayfalarına çerezle aktarılır
     wireExistingThemeBtns();    // PHP sayfalarında tema düğmesi beklemeden çalışır
+    sepetKur();                 // sepet sayısı ve paneldeki "−" düğmesi
     wireTopBtn();               // başa dön düğmesi her sayfada çalışır
     // Vitrin React'in yerleşmesini bekle, sonra ekle
     setTimeout(mount, 400);

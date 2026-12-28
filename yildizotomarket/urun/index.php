@@ -85,7 +85,7 @@ border-radius:12px;text-decoration:none;color:var(--fg);font-size:14px;font-weig
 .urn-guven i{display:block;font-style:normal;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
 .urn-ik{width:22px;height:22px;flex:none;color:var(--amber);margin-top:1px}
 .urn-sek{margin-top:44px}
-.urn-sekbas{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.urn-sekbas{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .urn-sb{flex:none;border:0;background:transparent;color:var(--muted);font:700 14.5px Manrope,sans-serif;padding:14px 20px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .urn-sb:hover{color:var(--fg)}
 .urn-sb.on{color:var(--fg);border-bottom-color:var(--amber)}
@@ -269,6 +269,8 @@ function urun_js(string $id, int $maxQ): string
     try { localStorage.setItem('yildiz-cart', JSON.stringify(sepet)); } catch (e) {}
     mesaj.innerHTML = U.ekle.replace('{n}', yeni)
       + '<a href="/siparis/">' + U.tamam + '</a> &nbsp;·&nbsp; <a href="/#store">' + U.devam + '</a>';
+    // Başlıktaki sepet düğmesi beklemeden güncellensin.
+    try { window.dispatchEvent(new Event('yom-sepet')); } catch (e) {}
     if (yeni === simdi && n > 0) mesaj.textContent = U.limit.replace('{m}', U.max);
   });
 })();
