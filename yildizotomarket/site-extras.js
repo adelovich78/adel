@@ -1504,6 +1504,30 @@
     for (n = 1; n <= 20 && parlaklik(d, i) < 0.17; n++) for (j = 0; j < 3; j++) d[i + j] = r[j] + (255 - r[j]) * n / 20;
   }
 
+  /** Çevresi (neredeyse) tümüyle saydam olan beyaz parçaları işaretler: zemine yazılmış harfler. */
+  function markaSerbestBeyaz(d, w, h) {
+    var son = new Uint8Array(w * h), gor = new Uint8Array(w * h), n, m, k, i, x, y;
+    var beyaz = function (n) {
+      i = n * 4;
+      var en = Math.max(d[i], d[i + 1], d[i + 2]), az = Math.min(d[i], d[i + 1], d[i + 2]);
+      return d[i + 3] >= 40 && az > 175 && en - az < 40;
+    };
+    for (n = 0; n < w * h; n++) {
+      if (gor[n] || !beyaz(n)) continue;
+      var parca = [n], bos = 0, dolu = 0; gor[n] = 1;
+      for (k = 0; k < parca.length; k++) {
+        m = parca[k]; x = m % w; y = (m - x) / w;
+        [x ? m - 1 : -1, x < w - 1 ? m + 1 : -1, y ? m - w : -1, y < h - 1 ? m + w : -1].forEach(function (q) {
+          if (q < 0 || d[q * 4 + 3] < 40) { bos++; return; }
+          if (!beyaz(q)) { dolu++; return; }
+          if (!gor[q]) { gor[q] = 1; parca.push(q); }
+        });
+      }
+      if (parca.length >= 12 && bos > (bos + dolu) * 0.9) for (k = 0; k < parca.length; k++) son[parca[k]] = 1;
+    }
+    return son;
+  }
+
   function markaLogo(adres, bitti) {
     var im = new Image();
     im.onerror = function () { bitti(null); };
@@ -1576,13 +1600,16 @@
             if (it[0] > 0.7 && it[1] < 40) beyazPay++;
             if (it[1] > 110 && parlaklik(d, i) < 0.09) koyuPay++;
           }
-          // Açık tema: çoğu beyaz ya da açık gri olan logo koyulaşır. Renkli
-          // logonun içindeki beyaz yazıya dokunulmaz (payı küçüktür).
-          if (beyazPay > dolu * 0.45) {
-            for (i = 0; i < d.length; i += 4) {
-              it = isikTon(i);
-              if (it[0] > 0.45 && it[1] < 40) for (t = 0; t < 3; t++) d[i + t] = 40;
-            }
+          // Açık tema: çoğu beyaz ya da açık gri olan logo ile doğrudan zemine
+          // yazılmış beyaz harfler koyulaşır; renkli blok içindeki beyaza dokunulmaz.
+          var hepsi = beyazPay > dolu * 0.45, serbest = hepsi ? null : markaSerbestBeyaz(d, w, h), degisti = false;
+          for (i = 0; i < d.length; i += 4) {
+            it = isikTon(i);
+            if (hepsi ? !(it[0] > 0.45 && it[1] < 40) : !serbest[i / 4]) continue;
+            for (t = 0; t < 3; t++) d[i + t] = 40;
+            degisti = true;
+          }
+          if (degisti) {
             kx.putImageData(v, -x0, -y0);
             acik = kes.toDataURL('image/png');
             d.set(oz);
