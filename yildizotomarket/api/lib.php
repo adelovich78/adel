@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '9.22');
+define('YOM_VERSION', '9.23');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -177,6 +177,8 @@ function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'
 require __DIR__ . '/lib/settings.php';
 require __DIR__ . '/lib/products.php';
 require __DIR__ . '/lib/silecek.php';
+require __DIR__ . '/lib/aku.php';
+require __DIR__ . '/lib/bulucu.php';
 require __DIR__ . '/lib/orders.php';
 require __DIR__ . '/lib/subscribers.php';
 require __DIR__ . '/lib/accounts.php';

@@ -21,43 +21,16 @@ $baska  = $model && $al('yil') === 'baska';
 $yil    = $model && in_array((int)$al('yil'), $yillar, true) ? (int)$al('yil') : 0;
 $arac   = $model ? $marka . ' ' . $model['ad'] . ($yil ? ' ' . $yil : '') : '';
 
-$css = <<<'CSS'
-.slc-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end}
-.slc-form select{height:50px}
-.slc-form .btn{height:50px;white-space:nowrap}
-.slc-h{margin:30px 0 14px}
-.slc-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.slc-k{display:flex;gap:16px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);box-shadow:var(--shadow);color:inherit;text-decoration:none}
-.slc-k:hover,.slc-k:focus-visible{border-color:var(--amber);outline:none}
-.slc-f{flex:none;width:112px;height:140px;background:var(--img-bg);border-radius:12px;padding:8px}
-.slc-f img{width:100%;height:100%;object-fit:contain;display:block}
-.slc-b{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
-.slc-b b{font:700 15.5px/1.35 Sora,Manrope,sans-serif}
-.slc-b .muted{font-size:13.5px}
-.slc-p{margin-top:auto;font:800 20px Sora,Manrope,sans-serif}
-.slc-u{font-size:13px;font-weight:700;color:var(--bd-sale-fg);background:var(--bd-sale-bg);border-radius:9px;padding:6px 10px}
-.slc-n{margin-top:22px}
-.slc-n p:last-child{margin:0}
-.slc-d{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-@media(max-width:860px){.slc-form{grid-template-columns:1fr}.slc-l{grid-template-columns:1fr}}
-@media(max-width:420px){.slc-f{width:88px;height:116px}.slc-k{padding:13px;gap:13px}}
-CSS;
-
 page_head(
     $arac !== '' ? $arac . ' ' . $t('silecek', 'wiper blades') : $t('Silecek bulucu: aracınıza uygun silecek', 'Wiper finder for your car'),
     $t('Araç markanızı, modelini ve yılını seçin; aracınıza uyan ön ve arka cam sileceklerini ölçüsü ve fiyatıyla görün.',
        'Choose your car make, model and year to see the front and rear wiper blades that fit, with size and price.'),
-    false, $css, site_url('/silecek/')
+    false, BULUCU_CSS, site_url('/silecek/')
 );
 
 echo '<h1>' . e($t('Aracınıza uygun sileceği bulun', 'Find the right wipers for your car')) . '</h1>'
     . '<p class="lead">' . e($t('Marka, model ve yılı seçin.', 'Choose make, model and year.')) . '</p>';
 
-$sec = static function (string $ad, string $etiket, string $bos, array $sec, string $deger): string {
-    $o = '<option value="">' . e($bos) . '</option>';
-    foreach ($sec as $k => $v) $o .= '<option value="' . e($k) . '"' . ((string)$k === $deger ? ' selected' : '') . '>' . e($v) . '</option>';
-    return '<div><label for="slc-' . $ad . '">' . e($etiket) . '</label><select id="slc-' . $ad . '" name="' . $ad . '">' . $o . '</select></div>';
-};
 $mSec = $moSec = $ySec = [];
 foreach ($dizin as $m => $_) $mSec[slugify($m)] = $m;
 if ($marka !== '') foreach ($dizin[$marka] as $k => $v) $moSec[$k] = $v['ad'];
@@ -66,9 +39,9 @@ $baskaYazi = $t('Başka bir yıl', 'Another year');
 if ($model) $ySec['baska'] = $baskaYazi;
 
 echo '<form class="card slc-form" method="get" action="/silecek/">'
-    . $sec('marka', $t('Marka', 'Make'), $t('Marka seçin', 'Choose make'), $mSec, $marka !== '' ? slugify($marka) : '')
-    . $sec('model', 'Model', $t('Model seçin', 'Choose model'), $moSec, $modelK)
-    . $sec('yil', $t('Yıl', 'Year'), $t('Yıl seçin', 'Choose year'), $ySec, $baska ? 'baska' : ($yil ? (string)$yil : ''))
+    . bulucu_sec('marka', $t('Marka', 'Make'), $t('Marka seçin', 'Choose make'), $mSec, $marka !== '' ? slugify($marka) : '')
+    . bulucu_sec('model', 'Model', $t('Model seçin', 'Choose model'), $moSec, $modelK)
+    . bulucu_sec('yil', $t('Yıl', 'Year'), $t('Yıl seçin', 'Choose year'), $ySec, $baska ? 'baska' : ($yil ? (string)$yil : ''))
     . '<button class="btn amber">' . e($t('Sileceği bul', 'Find wipers')) . '</button></form>';
 
 /** Bir silecek kartı. */
@@ -92,19 +65,9 @@ $kart = static function (array $r) use ($EN, $t): string {
         . '</span></a>';
 };
 
-/** Telefon ve WhatsApp düğmeleri; mesaja seçilen araç yazılır. */
-$iletisim = static function () use ($arac, $t): string {
-    $c = cfg('company');
-    $wa = preg_replace('/\D/', '', (string)($c['whatsapp'] ?? ''));
-    $tel = trim((string)($c['phone'] ?? ''));
-    $msj = $arac !== ''
-        ? $t('Merhaba, ' . $arac . ' aracım için silecek arıyorum.', 'Hello, I am looking for wipers for my ' . $arac . '.')
-        : $t('Merhaba, aracım için silecek arıyorum: ', 'Hello, I am looking for wipers for my car: ');
-    return '<div class="slc-d">'
-        . ($wa !== '' ? '<a class="btn sm" href="https://wa.me/' . e($wa) . '?text=' . e(rawurlencode($msj)) . '" target="_blank" rel="noopener">WhatsApp</a>' : '')
-        . ($tel !== '' ? '<a class="btn ghost sm" href="tel:' . e(preg_replace('/\s+/', '', $tel)) . '">' . e($tel) . '</a>' : '')
-        . '</div>';
-};
+$iletisim = static fn(): string => bulucu_iletisim($arac !== ''
+    ? $t('Merhaba, ' . $arac . ' aracım için silecek arıyorum.', 'Hello, I am looking for wipers for my ' . $arac . '.')
+    : $t('Merhaba, aracım için silecek arıyorum: ', 'Hello, I am looking for wipers for my car: '));
 
 if ($model && !$baska) {
     $s = silecek_sonuc($model, $yil);

@@ -168,6 +168,19 @@ Ayrı bir liste doldurmanız gerekmez: sayfa, silecek ürünlerinin Türkçe aç
 Yanlış bir eşleşme görürseniz ürünün açıklamasından o aracı silin; bulucudan da hemen kalkar.
 Gizli ürünler bulucuda görünmez, stokta olmayanlar “Stokta yok” yazısıyla görünür.
 
+### Akü bulucu: araca göre akü
+
+`yildizotomarket.com/aku/` sayfasında müşteri **marka, model, yıl ve yakıt** seçer, mağazadaki uygun
+aküleri fotoğrafı ve fiyatıyla görür. Menüdeki **Akü Bul** ve mağazadaki kutu bu sayfayı açar.
+
+Sonuç, araç sınıfına göre **tahmindir**; sayfa müşteriden eski aküsünü ölçmesini ister. Ayrı bir liste
+doldurmanız gerekmez: kategorisi **Akü** olan her ürün, adındaki değerlere göre kendiliğinden eklenir.
+Bu yüzden akü adında şunlar yazmalıdır:
+
+* kapasite: **60Ah** (yazmıyorsa akü bulucuda çıkmaz) ve marş akımı: **540A**,
+* Start-Stop aküsüyse **EFB** ya da **AGM**,
+* Japon tipi kasaysa **Japon** ya da **JIS** (yalnızca Uzak Doğu marka araçlarda önerilir).
+
 ### Fiyatı girilmemiş ürünler satışa kapalıdır
 
 Fiyatı **0** olan bir ürün sitede görünür ama **satın alınamaz**:

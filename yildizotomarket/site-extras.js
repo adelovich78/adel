@@ -19,7 +19,7 @@
   var path = location.pathname;
   // PHP'nin kendi başlık ve alt bilgisini ürettiği sayfalar. Ürün sayfası da
   // buraya dahildir: aksi hâlde vitrin alt bilgisi ikinci kez eklenir.
-  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme|urun|silecek)/.test(path);
+  var onShopPage = /^\/(siparis|siparis-takip|abonelik|yasal|admin|hesap|odeme|urun|silecek|aku)/.test(path);
 
   function lang() {
     try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; }
@@ -54,7 +54,8 @@
       adminLink: 'Yönetim paneli', toTop: 'Başa dön', credit: 'Tasarım ve geliştirme',
       accInfo: 'Hesabınızdaki bilgiler kullanılacak', accEdit: 'Değiştir',
       searchPh: 'Ürün, marka veya kod ara…', allBrands: 'Tüm markalar',
-      slcMenu: 'Silecek Bul', slcBas: 'Aracına uygun sileceği bul', slcAlt: 'Marka, model ve yılı seç; uyan silecekleri göster.',
+      slcMenu: 'Silecek Bul', akuBas: 'Aracına uygun aküyü bul', akuAlt: 'Marka, model ve yılı seç; uyan aküleri göster.',
+      slcBas: 'Aracına uygun sileceği bul', slcAlt: 'Marka, model ve yılı seç; uyan silecekleri göster.',
       sortDef: 'Sıralama: varsayılan', sortUp: 'Fiyat: düşükten yükseğe',
       sortDown: 'Fiyat: yüksekten düşüğe', sortName: 'İsme göre (A–Z)',
       inStock: 'Sadece stoktakiler', clearF: 'Temizle',
@@ -76,7 +77,8 @@
       adminLink: 'Store management', toTop: 'Back to top', credit: 'Design and development',
       accInfo: 'Your account details will be used', accEdit: 'Change',
       searchPh: 'Search by product, brand or code…', allBrands: 'All brands',
-      slcMenu: 'Wiper Finder', slcBas: 'Find the right wipers for your car', slcAlt: 'Pick make, model and year to see what fits.',
+      slcMenu: 'Wiper Finder', akuBas: 'Find the right battery for your car', akuAlt: 'Pick make, model and year to see what fits.',
+      slcBas: 'Find the right wipers for your car', slcAlt: 'Pick make, model and year to see what fits.',
       sortDef: 'Sort: default', sortUp: 'Price: low to high',
       sortDown: 'Price: high to low', sortName: 'Name (A–Z)',
       inStock: 'In stock only', clearF: 'Clear',
@@ -161,9 +163,10 @@
     + '@media print{#yom-top{display:none}}'
     // Mağaza arama çubuğu: vitrinin kendi renk değişkenlerini kullanır,
     // böylece açık ve koyu temada kendiliğinden uyumlu kalır.
-    + '#yom-slc{margin-top:26px;display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);'
+    + '#yom-slc{margin-top:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:760px){#yom-slc{grid-template-columns:1fr;gap:10px}}'
+    + '#yom-slc a{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);'
     + 'border-radius:16px;background:var(--card);color:inherit;text-decoration:none}'
-    + '#yom-slc:hover,#yom-slc:focus-visible{border-color:#f2a516;outline:none}'
+    + '#yom-slc a:hover,#yom-slc a:focus-visible{border-color:#f2a516;outline:none}'
     + '#yom-slc svg{width:30px;height:30px;flex:none;color:#f2a516}'
     + '#yom-slc span{flex:1;min-width:0;font-size:13.5px;line-height:1.4;opacity:.95}'
     + '#yom-slc b{display:block;font-size:16px;font-weight:800}'
@@ -1063,13 +1066,14 @@
       : 'Vermezseniz: +₺' + tl(d) + ' depozito (₺' + tl(p.price) + ')');
   }
 
-  // Menülere (üst, mobil, alt) "Akü Bul"un hemen ardına "Silecek Bul" eklenir.
+  // Menülerde (üst, mobil, alt) "Akü Bul" /aku/ sayfasını açar, hemen ardına "Silecek Bul" eklenir.
   function silecekMenu() {
     if (onShopPage) return;
-    var l = document.querySelectorAll('nav a[href="#finder"]'), ad = t('slcMenu');
+    var l = document.querySelectorAll('nav a[href="#finder"], nav a[href="/aku/"]'), ad = t('slcMenu');
     for (var i = 0; i < l.length; i++) {
       // React menüyü devralmadan dokunulmaz (yoksa sayfayı baştan çizer)
       if (!Object.keys(l[i]).some(function (k) { return k.indexOf('__reactProps') === 0; })) continue;
+      l[i].setAttribute('href', '/aku/');
       var a = l[i].nextElementSibling;
       if (!a || !a.classList.contains('yom-slc-m')) {
         a = document.createElement('a');
@@ -1381,17 +1385,18 @@
     }
 
     row.parentNode.insertBefore(bar, row);
-    // Silecek bulucu bağlantısı, arama çubuğunun hemen üstünde durur.
+    // Akü ve silecek bulucu bağlantıları, arama çubuğunun hemen üstünde yan yana durur.
     var slc = document.getElementById('yom-slc');
-    if (!slc) {
-      slc = document.createElement('a');
-      slc.id = 'yom-slc';
-      slc.href = '/silecek/';
-    }
-    slc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
-      + 'stroke-linejoin="round" aria-hidden="true"><path d="M2 16a14 14 0 0 1 20 0"></path><path d="M12 19 7 8"></path>'
-      + '<path d="M4.5 10.5 9.5 5.5"></path><circle cx="12" cy="19" r="1.6"></circle></svg>'
-      + '<span><b>' + t('slcBas') + '</b>' + t('slcAlt') + '</span><i aria-hidden="true">&rsaquo;</i>';
+    if (!slc) { slc = document.createElement('div'); slc.id = 'yom-slc'; }
+    var ciz = function (adres, bas, alt, yol) {
+      return '<a href="' + adres + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+        + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + yol + '</svg>'
+        + '<span><b>' + t(bas) + '</b>' + t(alt) + '</span><i aria-hidden="true">&rsaquo;</i></a>';
+    };
+    slc.innerHTML = ciz('/aku/', 'akuBas', 'akuAlt', '<rect x="2.5" y="7.5" width="19" height="12" rx="1.6"></rect>'
+        + '<path d="M6 7.5V5h3v2.5M15 7.5V5h3v2.5M6 13h3.4M14.6 13H18M16.3 11.3v3.4"></path>')
+      + ciz('/silecek/', 'slcBas', 'slcAlt', '<path d="M2 16a14 14 0 0 1 20 0"></path><path d="M12 19 7 8"></path>'
+        + '<path d="M4.5 10.5 9.5 5.5"></path><circle cx="12" cy="19" r="1.6"></circle>');
     bar.parentNode.insertBefore(slc, bar);
     araUygula();
 
