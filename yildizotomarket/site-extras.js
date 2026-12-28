@@ -240,6 +240,9 @@
     + '@media (max-width:640px){.yom-mrk-l{height:52px;padding:0 20px;zoom:.82}}';
 
   // Fiyatı girilmemiş ürün: rakam yerine arama daveti, sepet düğmesi kapalı.
+  css += '[data-yom-gizli]{display:none !important}.yom-ucuz{white-space:nowrap}.yom-ucuz b{font-weight:inherit}'
+    + '.yom-depo b,.yom-depo i{display:block;font-style:normal;font-weight:700}'
+    + '.yom-depo i{color:var(--muted-foreground);font-weight:600}';
   css += '.yom-depo{margin:4px 0 0;font-size:13px;line-height:1.35;font-weight:700;color:#1a9c56}'
     + '[data-theme=light] .yom-depo,.light .yom-depo{color:#12793f}';
   css += '.yom-fiyatsiz{font-weight:700;letter-spacing:.01em;opacity:.92;white-space:nowrap}'
@@ -609,6 +612,7 @@
     // WhatsApp düğmesinin hemen üstüne alınır.
     var kok = onShopPage ? null : cartRoot();
     a.style.display = (n > 0 && !onShopPage && !kok) ? 'inline-flex' : 'none';
+    if (kok) depozitoPanel(kok);
     if (kok && !kok.querySelector('.yom-cart-ic')) {
       for (var i = 0; i < kok.children.length; i++) {
         if (!/^whatsapp ile sipariş|^order on whatsapp/i.test((kok.children[i].textContent || '').trim())) continue;
@@ -1022,22 +1026,59 @@
     }
   }
 
-  // Akü kartı: fiyatın altına eski akü verilince geçerli fiyat yazılır.
-  // Büyük rakam sepette ödenecek tutardır (depozito içinde).
+  // Akü kartı: büyük yazılan fiyat, eski akü verilince geçerli olan düşük fiyattır.
+  // Altında, eski akü verilmezse ödenecek (depozitolu) tutar da yazar.
+  function tl(n) { return n.toLocaleString('tr-TR', { maximumFractionDigits: 2 }); }
   function depozitoKart(a, p) {
     var d = p && !p.no_price ? +p.deposit || 0 : 0;
-    var not = a.querySelector('.yom-depo');
-    if (!d) { if (not) not.parentNode.removeChild(not); return; }
-    var tutar = '₺' + (p.price - d).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
-    var yazi = lang() === 'en' ? 'With your old battery: ' + tutar : 'Eski akünüzü verirseniz: ' + tutar;
+    var ucuz = a.querySelector('.yom-ucuz'), not = a.querySelector('.yom-depo');
+    var asil = a.querySelector('p.font-display:not(.yom-ucuz)');
+    if (!d || !asil) {
+      if (ucuz) ucuz.parentNode.removeChild(ucuz);
+      if (not) not.parentNode.removeChild(not);
+      if (asil) asil.removeAttribute('data-yom-gizli');
+      return;
+    }
+    if (!ucuz) {
+      // React'in kendi fiyat satırı silinmez, gizlenir; yanına bizimki konur.
+      ucuz = document.createElement('p');
+      ucuz.className = asil.className + ' yom-ucuz';
+      ucuz.innerHTML = '<b></b> <span class="text-base">₺</span>';
+      asil.parentNode.insertBefore(ucuz, asil);
+    }
+    if (!asil.hasAttribute('data-yom-gizli')) asil.setAttribute('data-yom-gizli', '1');
     if (!not) {
-      var el = fiyatKabi(a), satir = el && el.parentNode;
-      if (!satir || !satir.parentNode) return;
       not = document.createElement('p');
       not.className = 'yom-depo';
-      satir.parentNode.insertBefore(not, satir.nextSibling);
+      not.innerHTML = '<b></b><i></i>';
+      asil.parentNode.parentNode.insertBefore(not, asil.parentNode.nextSibling);
     }
-    if (not.textContent !== yazi) not.textContent = yazi;
+    var en = lang() === 'en';
+    function yaz(el, m) { if (el.textContent !== m) el.textContent = m; }
+    yaz(ucuz.firstChild, tl(p.price - d));
+    yaz(not.firstChild, en ? 'With your old battery' : 'Eski akünüzü verirseniz');
+    yaz(not.lastChild, (en ? 'Without: ₺' : 'Vermezseniz: ₺') + tl(p.price));
+  }
+
+  // Sepet panelinde akü satırı: toplam neden kartta görünenden yüksek, açıklanır.
+  function depozitoPanel(kok) {
+    if (!araAd || !kok.parentElement) return;
+    var l = kok.parentElement.querySelectorAll('li');
+    for (var i = 0; i < l.length; i++) {
+      var ad = l[i].querySelector('p');
+      var p = ad ? araAd[araNorm((ad.textContent || '').replace(/\s+/g, ' ').trim())] : null;
+      var d = p ? +p.deposit || 0 : 0, not = l[i].querySelector('.yom-depo');
+      if (!d) { if (not) not.parentNode.removeChild(not); continue; }
+      var m = lang() === 'en'
+        ? 'Includes a ₺' + tl(d) + ' old battery deposit per item, refunded once we receive your old battery.'
+        : 'Adet başına ₺' + tl(d) + ' eski akü depozitosu dâhildir; eski akünüz bize ulaşınca iade edilir.';
+      if (!not) {
+        not = document.createElement('p');
+        not.className = 'yom-depo';
+        ad.parentNode.appendChild(not);
+      }
+      if (not.textContent !== m) not.textContent = m;
+    }
   }
 
   // React kartı yeniden çizdiğinde (fare kartın üstüne gelince de oluyor)
@@ -1151,7 +1192,7 @@
         fiyatsizKart(a, p);
         depozitoKart(a, p);
         fiyatsizIzle(g);
-        gorunen.push({ el: a, fiyat: araFiyat(a, p), ad: (a.querySelector('img') || {}).alt || '' });
+        gorunen.push({ el: a, fiyat: araFiyat(a, p) - (p && !p.no_price ? +p.deposit || 0 : 0), ad: (a.querySelector('img') || {}).alt || '' });
       }
     }
 

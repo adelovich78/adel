@@ -278,7 +278,8 @@ açmanıza gerek yoktur.
 
 Akülerde **Normal fiyat** alanına depozito dâhil fiyatı, **Eski akü
 depozitosu** alanına depozito tutarını yazın. Örnek: akü 3.350 ₺, depozito
-750 ₺ ise fiyat **4.100**, depozito **750**. Sitede iki fiyat da görünür;
+750 ₺ ise fiyat **4.100**, depozito **750**. Mağazada büyük yazıyla
+düşük fiyat (3.350 ₺, eski akü verilince), altında 4.100 ₺ görünür;
 müşteri 4.100 ₺ öder, eski aküsünü getirince 750 ₺’yi siz iade edersiniz.
 
 ### 4.4 İndirim (kampanya) yapma

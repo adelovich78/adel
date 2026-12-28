@@ -104,6 +104,7 @@ border-radius:12px;text-decoration:none;color:var(--fg);font-size:14px;font-weig
 .urn-bkf img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}
 .urn-bka{font-size:13.5px;font-weight:700;line-height:1.35}
 .urn-bkd{font-size:12px;font-weight:700;color:var(--ok)}
+.urn-bkd i{display:block;font-style:normal;color:var(--muted)}
 .urn-bkp{font-family:Sora,Manrope,sans-serif;font-weight:800;color:var(--fg)}
 @media(max-width:900px){
   .urn-ust{grid-template-columns:1fr;gap:24px}
@@ -635,8 +636,9 @@ if ($benzer) {
         echo '<a class="urn-bk" href="' . e($adres($o['id'], $EN ? 'en' : 'tr')) . '">'
             . '<span class="urn-bkf"><img src="' . e($o['img']) . '" alt="" loading="lazy" decoding="async"></span>'
             . '<span class="urn-bka">' . e(uf($o['name'])) . '</span>'
-            . '<span class="urn-bkp">₺' . money($op['final']) . '</span>'
-            . (($od = depozito($o)) > 0 ? '<span class="urn-bkd">' . e(ut('Eski akü ile', 'With old battery')) . ' ₺' . money($op['final'] - $od) . '</span>' : '')
+            . '<span class="urn-bkp">₺' . money($op['final'] - ($od = depozito($o))) . '</span>'
+            . ($od > 0 ? '<span class="urn-bkd">' . e(ut('Eski akünüzü verirseniz', 'With your old battery'))
+                . '<i>' . e(ut('Vermezseniz', 'Without')) . ': ₺' . money($op['final']) . '</i></span>' : '')
             . '</a>';
     }
     echo '</div>';
