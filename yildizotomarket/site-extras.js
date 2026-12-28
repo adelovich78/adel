@@ -1489,6 +1489,21 @@
   //  2) Çevredeki boşluk kırpılır ki bütün logolar aynı büyüklükte görünsün.
   //  3) Koyu temada siyah/lacivert yazılar açılır (MONERO gibi). Dolu kutu
   //     biçimindeki logolar (NIKEN gibi) olduğu gibi bırakılır.
+  /** Algılanan parlaklık (0-1); zeminle karşıtlığı bununla ölçeriz. */
+  function parlaklik(d, i) {
+    var f = function (c) { c /= 255; return c <= 0.04 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]);
+  }
+  /** Koyu rengi, tonunu bozmadan koyu zeminde okunacak parlaklığa çıkarır. */
+  function aydinlat(d, i) {
+    var en = Math.max(d[i], d[i + 1], d[i + 2]), j, n;
+    if (!en || parlaklik(d, i) >= 0.17) return;
+    var k = 255 / en;                                      // önce rengi en canlı hâline getir
+    var r = [d[i] * k, d[i + 1] * k, d[i + 2] * k], once = [d[i], d[i + 1], d[i + 2]];
+    for (n = 1; n <= 20 && parlaklik(d, i) < 0.17; n++) for (j = 0; j < 3; j++) d[i + j] = once[j] + (r[j] - once[j]) * n / 20;
+    for (n = 1; n <= 20 && parlaklik(d, i) < 0.17; n++) for (j = 0; j < 3; j++) d[i + j] = r[j] + (255 - r[j]) * n / 20;
+  }
+
   function markaLogo(adres, bitti) {
     var im = new Image();
     im.onerror = function () { bitti(null); };
@@ -1549,11 +1564,37 @@
         kx.putImageData(v, -x0, -y0);
         var acik = kes.toDataURL('image/png'), koyu = acik;
         if (!kutu) {
+          var oz = new Uint8ClampedArray(d), beyazPay = 0, koyuPay = 0;
+          var isikTon = function (i) {
+            var en = Math.max(d[i], d[i + 1], d[i + 2]);
+            return [(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255, en - Math.min(d[i], d[i + 1], d[i + 2])];
+          };
+          var it, t;
           for (i = 0; i < d.length; i += 4) {
-            var isik = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
-            var ton = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
-            if (isik > 0.2 || ton > 110) continue;         // yeterince açık ya da canlı renk
-            for (var t = 0; t < 3; t++) d[i + t] = Math.round(d[i + t] + (238 - d[i + t]) * 0.95);
+            if (d[i + 3] < 128) continue;
+            it = isikTon(i);
+            if (it[0] > 0.7 && it[1] < 40) beyazPay++;
+            if (it[1] > 110 && parlaklik(d, i) < 0.09) koyuPay++;
+          }
+          // Açık tema: çoğu beyaz ya da açık gri olan logo koyulaşır. Renkli
+          // logonun içindeki beyaz yazıya dokunulmaz (payı küçüktür).
+          if (beyazPay > dolu * 0.45) {
+            for (i = 0; i < d.length; i += 4) {
+              it = isikTon(i);
+              if (it[0] > 0.45 && it[1] < 40) for (t = 0; t < 3; t++) d[i + t] = 40;
+            }
+            kx.putImageData(v, -x0, -y0);
+            acik = kes.toDataURL('image/png');
+            d.set(oz);
+          }
+          // Koyu tema: siyah, koyu gri ve lacivert yazı beyaza döner; çoğu koyu
+          // renk olan logo (koyu mavi, bordo) kendi renginde aydınlatılır.
+          var renkli = koyuPay > dolu * 0.45;
+          for (i = 0; i < d.length; i += 4) {
+            it = isikTon(i);
+            if (renkli && it[1] > 40) { aydinlat(d, i); continue; }
+            if (!(it[0] <= 0.2 && it[1] <= 110) && !(it[0] <= 0.34 && it[1] <= 60)) continue;
+            for (t = 0; t < 3; t++) d[i + t] = Math.round(d[i + t] + (238 - d[i + t]) * 0.95);
           }
           kx.putImageData(v, -x0, -y0);
           koyu = kes.toDataURL('image/png');

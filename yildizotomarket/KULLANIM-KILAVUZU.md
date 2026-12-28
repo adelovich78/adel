@@ -135,7 +135,8 @@ altında görünen **kayan marka şeridini** yönetir.
 
 > **Logo nasıl olmalı?** Arka planı şeffaf **PNG** ya da **WEBP** en iyisidir.
 > Logolar şeritte **zeminsiz ve kendi renkleriyle** durur. Zemini beyaz olan
-> logoların beyazı kendiliğinden temizlenir, siyah yazılar koyu temada açılır.
+> logoların beyazı kendiliğinden temizlenir, siyah, koyu gri ve
+> koyu mavi yazılar koyu temada açılır, beyaz logolar açık temada koyulaşır.
 
 Şerit, **logosu yüklenmiş ve açık** olan markaları gösterir. Hiç logo yoksa
 şerit görünmez; bir tane bile eklerseniz görünmeye başlar. Fare şeridin üstüne
