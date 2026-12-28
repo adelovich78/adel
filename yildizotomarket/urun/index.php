@@ -48,15 +48,14 @@ body.urn-kilit{overflow:hidden}
 .urn-fiyat s{font-size:19px;color:var(--muted)}
 .urn-kazanc{margin:6px 0 0;font-size:13.5px;font-weight:700;color:var(--ok)}
 .urn-taksit{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
-.urn-depo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;max-width:520px}
-.urn-depo div{border:1.5px solid var(--line);border-radius:14px;padding:13px 16px}
-.urn-depo span{display:block;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.35}
-.urn-depo b{display:block;margin-top:5px;font:800 28px/1.15 Sora,Manrope,sans-serif;color:var(--fg)}
-.urn-depo .ver{border-color:var(--ok)}
-.urn-depo .ver b{color:var(--ok)}
+/* Akü fiyatları: seçenek değil bilgi. Düğmeye benzemesin diye kutusuz, düz satır. */
+.urn-depo{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:baseline;gap:6px 18px;margin:0}
+.urn-depo dt{font-size:15px;font-weight:600;color:var(--muted);line-height:1.35}
+.urn-depo dd{margin:0;font:800 22px/1.2 Sora,Manrope,sans-serif;color:var(--fg);white-space:nowrap}
+.urn-depo dd.ver{font-size:32px;color:var(--ok)}
 .urn-depo-not{margin:11px 0 0;max-width:520px;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .urn-depo-not b{color:var(--fg)}
-@media(max-width:420px){.urn-depo div{padding:11px 12px}.urn-depo b{font-size:23px}}
+@media(max-width:420px){.urn-depo{column-gap:12px}.urn-depo dt{font-size:14px}.urn-depo dd{font-size:19px}.urn-depo dd.ver{font-size:26px}}
 .urn-stok{margin:14px 0 0;font-size:13.5px;font-weight:700}
 .urn-cesit{margin:18px 0 0}
 .urn-cesit>span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:9px}
@@ -422,9 +421,9 @@ if (!$satilir) {
 } elseif ($depo > 0) {
     // Akü: eski aküsünü verenin ve vermeyenin ödeyeceği iki fiyat yan yana.
     if ($pr['on_sale']) echo '<p class="urn-fiyat"><s>₺' . money($pr['base']) . '</s></p>';
-    echo '<div class="urn-depo"><div class="ver"><span>' . e(ut('Eski akünüzü verirseniz', 'With your old battery')) . '</span><b>₺'
-        . money($pr['final'] - $depo) . '</b></div><div><span>' . e(ut('Eski akü vermezseniz', 'Without an old battery')) . '</span><b>₺'
-        . money($pr['final']) . '</b></div></div><p class="urn-depo-not">' . ($EN
+    echo '<dl class="urn-depo"><dt>' . e(ut('Eski akünüzü verirseniz', 'With your old battery')) . ':</dt><dd class="ver">₺'
+        . money($pr['final'] - $depo) . '</dd><dt>' . e(ut('Eski akü vermezseniz', 'Without an old battery')) . ':</dt><dd>₺'
+        . money($pr['final']) . '</dd></dl><p class="urn-depo-not">' . ($EN
         ? 'You pay ₺' . money($pr['final']) . ' when ordering; ₺' . money($depo) . ' of this is the old battery deposit. <b>Once we receive your old battery, the ₺'
             . money($depo) . ' deposit is refunded.</b>'
         : 'Siparişte ₺' . money($pr['final']) . ' ödersiniz; bunun ₺' . money($depo) . ' tutarı eski akü depozitosudur. <b>Eski akünüzü bize ulaştırdığınızda ₺'
