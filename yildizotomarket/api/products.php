@@ -33,6 +33,7 @@ foreach ($gruplar as $ad => $uyeler) {
     $cesitler[$ana['id']] = $liste;
 }
 
+$ozet = isset($_GET['ozet']);
 $out = [];
 foreach ($products as $p) {
     if (!$p['active']) continue;
@@ -50,6 +51,8 @@ foreach ($products as $p) {
             $pub['variant_of'] = $ad;
         }
     }
+    // Vitrin özeti: açıklamalar yalnızca ürün sayfasında gerekir (listenin %70'i).
+    if ($ozet) unset($pub['desc']);
     $out[] = $pub;
 }
 
@@ -58,7 +61,7 @@ foreach (load_categories($products) as $c) {
     $cats[] = ['tr' => $c['tr'], 'en' => $c['en'], 'subs' => $c['subs']];
 }
 
-echo json_encode([
+$json = json_encode([
     'products'   => $out,
     'categories' => $cats,
     'shop'       => [
@@ -72,3 +75,10 @@ echo json_encode([
         'currency'   => '₺',
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+// Katalog değişmediyse 304: tarayıcı elindeki kopyayı kullanır, liste yeniden inmez.
+// (mod_deflate etiketin sonuna "-gzip" ekler; karşılaştırmada hesaba katılır.)
+$iz = md5((string)$json);
+header('ETag: "' . $iz . '"');
+if (str_contains((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''), $iz)) { http_response_code(304); exit; }
+echo $json;

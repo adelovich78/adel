@@ -24,6 +24,10 @@ Options -Indexes
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^urun/([A-Za-z0-9._~-]+)/?$ /urun/index.php?id=$1 [L,QSA]
 
+  # Küçük ürün fotoğrafı: henüz üretilmemişse PHP bir kez üretir, sonra düz dosyadır
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^shop-data/uploads/k/(320|560|logo)/([A-Za-z0-9._-]+)$ /api/kucuk.php?b=$1&f=$2 [L]
+
   # Site d'une page : toute URL inexistante renvoie vers l'accueil
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
@@ -47,13 +51,8 @@ Options -Indexes
   # cache, sinon le navigateur réaffiche un formulaire au jeton CSRF périmé.
   # (la variable YOM_NOCACHE est posée plus bas par mod_setenvif)
   Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0" env=YOM_NOCACHE
-  # Le script d'extensions et la feuille de thème n'ont pas de hash dans leur nom :
-  # le navigateur doit revalider à chaque chargement, sinon une mise à jour du site
-  # reste invisible jusqu'à l'expiration du cache (il réaffiche l'ancien script).
-  # La revalidation renvoie 304 tant que le fichier n'a pas changé : coût négligeable.
-  <FilesMatch "^(site-extras\.js|theme\.css)$">
-    Header set Cache-Control "no-cache, must-revalidate"
-  </FilesMatch>
+  # site-extras.js est appelé avec ?v=<version> : il suit la règle « 1 an » ci-dessus.
+  # Penser à changer YOM_VERSION et le ?v= d'index.html à chaque mise à jour.
   <FilesMatch "^(sitemap\.xml|robots\.txt)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>

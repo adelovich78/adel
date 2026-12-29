@@ -17,7 +17,19 @@ if (is_array($liste)) {
         $logo = trim((string)($b['logo'] ?? ''));
         $ad   = trim((string)($b['name'] ?? ''));
         if ($logo === '' || $ad === '' || !($b['active'] ?? true)) continue;
-        $out[] = ['name' => $ad, 'logo' => $logo, 'url' => (string)($b['url'] ?? '')];
+        $bu = ['name' => $ad, 'logo' => $logo, 'url' => (string)($b['url'] ?? '')];
+        // Şerit için logolar yanıtın içinde gider: 40 ayrı bağlantı yerine tek istek.
+        if (isset($_GET['gomulu']) && preg_match('~^/shop-data/uploads/([^/]+)$~', $logo, $m)) {
+            $d = kucuk_dosya('logo', $m[1]);
+            if ($d !== null && filesize($d) < 60000) {
+                $bu['veri'] = 'data:' . (@getimagesize($d)['mime'] ?? 'image/webp') . ';base64,' . base64_encode((string)file_get_contents($d));
+            }
+        }
+        $out[] = $bu;
     }
 }
-echo json_encode(['brands' => $out], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$json = json_encode(['brands' => $out], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$iz = md5((string)$json);
+header('ETag: "' . $iz . '"');
+if (str_contains((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''), $iz)) { http_response_code(304); exit; }
+echo $json;

@@ -47,11 +47,9 @@ function page_head(string $title, string $desc = '', bool $noindex = false, stri
         . '}catch(e){}})();</script>'
         . '<link rel="icon" href="/favicon.png" type="image/png">'
         . '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
-        . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">'
-        . '<style>' . page_css() . ($ekCss !== '' ? $ekCss : '') . '</style></head><body>'
+        . '<style>' . page_fonts() . page_css() . ($ekCss !== '' ? $ekCss : '') . '</style></head><body>'
         . '<header class="hd"><div class="wrap hdin">'
-        . '<a class="brand" href="/"><img src="/assets/logo-vfdLcLwj.png" width="320" height="320" alt=""><span><b>YILDIZ</b><i>OTO MARKET</i></span></a>'
+        . '<a class="brand" href="/"><img src="/assets/logo-yom144.webp" width="144" height="144" alt=""><span><b>YILDIZ</b><i>OTO MARKET</i></span></a>'
         . '<nav class="hdnav"><a href="/#store">' . ($en ? 'Store' : 'Mağaza') . '</a>'
         . '<a href="/siparis-takip/">' . ($en ? 'Order tracking' : 'Sipariş takibi') . '</a>'
         . cart_button()
@@ -63,6 +61,16 @@ function page_head(string $title, string $desc = '', bool $noindex = false, stri
         . '<a href="/siparis-takip/">' . ($en ? 'Order tracking' : 'Sipariş takibi') . '</a>'
         . '<a href="/hesap/">' . ($en ? 'My account' : 'Hesabım') . '</a></div>'
         . '</div></header><main class="wrap main">';
+}
+
+/** Yazı tipleri sitenin kendisinden gelir (Türkçe harfleri içeren tek dosya). */
+function page_fonts(): string
+{
+    $f = '';
+    foreach ([['Manrope', '400 800', 'manrope'], ['Sora', '600 800', 'sora']] as [$ad, $kalin, $d]) {
+        $f .= "@font-face{font-family:$ad;font-style:normal;font-display:swap;font-weight:$kalin;src:url(/assets/fonts/$d-tr1.woff2) format('woff2')}";
+    }
+    return $f;
 }
 
 /** Sepet düğmesi — içindeki sayı tarayıcıdaki sepetten okunur (site-extras.js). */
@@ -167,7 +175,7 @@ p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:6px}
 a{color:var(--link)}
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
 .hd{position:sticky;top:0;z-index:30;background:var(--hd-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.hdin{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap;padding:8px 0}
+.hdin{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap;padding:8px 16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
 .brand img{width:40px;height:40px}
 .brand b{display:block;font:800 18px/1 Sora;letter-spacing:.06em}
@@ -189,7 +197,7 @@ a{color:var(--link)}
 @media(max-width:720px){
   .hdin{justify-content:space-between}
   .hdsub{flex:0 0 100%;display:flex;gap:14px;font-size:13px;font-weight:600;padding-top:2px}
-  .hdsub a{color:var(--muted);text-decoration:none}
+  .hdsub a{color:var(--muted);text-decoration:none;padding:5px 0}
 }
 html[data-theme="dark"] .hdnav .tel{background:var(--amber);color:#1b1300}
 .main{padding:28px 16px 56px}

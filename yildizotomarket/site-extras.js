@@ -56,7 +56,7 @@
       searchPh: 'Ürün, marka veya kod ara…', allBrands: 'Tüm markalar',
       slcMenu: 'Silecek Bul', akuBas: 'Aracına uygun aküyü bul', akuAlt: 'Marka, model ve yılı seç; uyan aküleri göster.',
       slcBas: 'Aracına uygun sileceği bul', slcAlt: 'Marka, model ve yılı seç; uyan silecekleri göster.',
-      sortDef: 'Sıralama: varsayılan', sortUp: 'Fiyat: düşükten yükseğe',
+      sortDef: 'Sıralama', sortUp: 'Fiyat: düşükten yükseğe',
       sortDown: 'Fiyat: yüksekten düşüğe', sortName: 'İsme göre (A–Z)',
       inStock: 'Sadece stoktakiler', clearF: 'Temizle',
       foundOne: 'ürün', noResult: 'Aramanıza uygun ürün bulunamadı.'
@@ -79,7 +79,7 @@
       searchPh: 'Search by product, brand or code…', allBrands: 'All brands',
       slcMenu: 'Wiper Finder', akuBas: 'Find the right battery for your car', akuAlt: 'Pick make, model and year to see what fits.',
       slcBas: 'Find the right wipers for your car', slcAlt: 'Pick make, model and year to see what fits.',
-      sortDef: 'Sort: default', sortUp: 'Price: low to high',
+      sortDef: 'Sort by', sortUp: 'Price: low to high',
       sortDown: 'Price: high to low', sortName: 'Name (A–Z)',
       inStock: 'In stock only', clearF: 'Clear',
       foundOne: 'products', noResult: 'No product matches your search.'
@@ -132,7 +132,11 @@
     + '#yom-cookie .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}'
     + '#yom-cookie button{border:0;border-radius:10px;padding:11px 18px;font:700 14px Manrope,sans-serif;cursor:pointer}'
     + '#yom-cookie .ok{background:var(--yl-ck-ok-bg);color:var(--yl-ck-ok-fg)}#yom-cookie .min{background:var(--yl-ck-min-bg);color:var(--yl-ck-min-fg)}'
-    + '#yom-cookie a{color:var(--yl-ck-link)}'
+    + '#yom-cookie a{color:var(--yl-ck-link);text-decoration:underline}'
+    // Telefonda bant alçalır: iki düğme yan yana, sayfanın ana düğmesi görünür kalır
+    + '@media(max-width:600px){#yom-cookie{left:10px;right:10px;bottom:10px;padding:12px 14px;font-size:12.5px;line-height:1.45}#yom-cookie b{margin-bottom:3px}#yom-cookie .row{flex-wrap:nowrap;margin-top:10px;gap:8px}#yom-cookie .row button{flex:1 1 0;padding:11px 6px;font-size:13px}}'
+    // iPhone, 16 pikselden küçük yazılı kutuya dokununca sayfayı büyütür
+    + '@media(max-width:767px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}'
     + '#yom-cart{position:fixed;right:18px;bottom:88px;z-index:2147482000;background:#f2a516;color:#1b1300;border-radius:999px;padding:14px 20px;font:800 15px Manrope,sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(6,16,31,.3);display:none;align-items:center;gap:10px}'
     + '#yom-cart:hover{filter:brightness(.96)}'
     + '.yom-cart-ic{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#f2a516;color:#1b1300;font-weight:800;font-size:16px;text-decoration:none}'
@@ -329,7 +333,7 @@
       tick = true;
       window.requestAnimationFrame ? requestAnimationFrame(upd) : setTimeout(upd, 60);
     }, { passive: true });
-    upd();
+    bosta(upd);          // ilk ölçüm sayfa çizilirken yerleşimi zorlamasın
   }
 
   function wireNews(root) {
@@ -740,12 +744,24 @@
     syncUserBtns();
   }
 
+  // Katalog tek kez iner: vitrin (React), arama ve SEO verisi index.html'de
+  // tanımlı ortak isteği paylaşır.
+  function katalog() {
+    if (window.yomKatalog) return window.yomKatalog();
+    return fetch('/api/products.php?ozet=1', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+  }
+
+  // Ağır olmayan iş: tarayıcı boşta kalınca yapılır, dokunma ve kaydırma takılmaz.
+  function bosta(f) {
+    if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 1500 });
+    else setTimeout(f, 60);
+  }
+
   // ---------- Ürün yapılandırılmış verisi (SEO / yapay zekâ) ----------
   // Katalog admin panelinden değiştiği için JSON-LD, API'den okunarak üretilir.
   function productSchema() {
     if (onShopPage || document.getElementById('yom-ld')) return;
-    fetch('/api/products.php', { credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+    katalog()
       .then(function (d) {
         var list = (d && d.products) || [];
         if (!list.length || document.getElementById('yom-ld')) return;
@@ -768,7 +784,6 @@
             }
           };
           if (p.brand) item.brand = { '@type': 'Brand', name: p.brand };
-          if (p.desc && (p.desc.tr || p.desc.en)) item.description = p.desc.tr || p.desc.en;
           if (p.cat && p.cat.tr) item.category = p.cat.tr;
           items.push({ '@type': 'ListItem', position: items.length + 1, item: item });
         }
@@ -856,8 +871,7 @@
       var l = araBekleyen || []; araBekleyen = null;
       l.forEach(function (f) { try { f(); } catch (e) {} });
     }
-    fetch('/api/products.php', { credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+    katalog()
       .then(function (d) {
         var list = (d && d.products) || [], m = {}, mk = {}, ad = {};
         for (var i = 0; i < list.length; i++) {
@@ -1182,6 +1196,7 @@
     var bar = document.getElementById('yom-ara');
     var kelime = araDurum.q ? araNorm(araDurum.q).split(/\s+/).filter(Boolean) : [];
     var gorunen = [], toplam = 0, gorulen = {}, marka = markaKod(araDurum.brand);
+    if (window.yomHepsi && (kelime.length || marka || araDurum.sort || araDurum.stock || araDurum.kat || araDurum.alt)) window.yomHepsi();
 
     for (var i = 0; i < g.children.length; i++) {
       var a = g.children[i];
@@ -1528,14 +1543,12 @@
     return son;
   }
 
-  function markaLogo(adres, bitti) {
-    var im = new Image();
-    im.onerror = function () { bitti(null); };
-    im.onload = function () {
-      try {
-        var k = Math.min(1, 420 / im.naturalWidth, 260 / im.naturalHeight);
-        var w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
-        var c = document.createElement('canvas'); c.width = w; c.height = h;
+  // Yalnızca verilen resim ve tuval üreticisiyle çalışır (document yok): aynı kod
+  // hem arka plan işçisinde hem de eski tarayıcıda sayfanın içinde çalışır.
+  function markaIsle(im, enI, boyI, tuval) {
+        var k = Math.min(1, 420 / enI, 260 / boyI);
+        var w = Math.max(1, Math.round(enI * k)), h = Math.max(1, Math.round(boyI * k));
+        var c = tuval(w, h);
         var x = c.getContext('2d', { willReadFrequently: true });
         x.imageSmoothingQuality = 'high';
         x.drawImage(im, 0, 0, w, h);
@@ -1580,13 +1593,15 @@
           if (px < x0) x0 = px; if (px > x1) x1 = px;
           if (py < y0) y0 = py; if (py > y1) y1 = py;
         }
-        if (x1 < 0) return bitti(null);
+        if (x1 < 0) return null;
         var bw = x1 - x0 + 1, bh = y1 - y0 + 1, kutu = dolu / (bw * bh) > 0.85;
 
-        var kes = document.createElement('canvas'); kes.width = bw; kes.height = bh;
-        var kx = kes.getContext('2d');
-        kx.putImageData(v, -x0, -y0);
-        var acik = kes.toDataURL('image/png'), koyu = acik;
+        var kes = function () {
+          var t = tuval(bw, bh);
+          t.getContext('2d').putImageData(v, -x0, -y0);
+          return t;
+        };
+        var acik = kes(), koyu = acik;
         if (!kutu) {
           var oz = new Uint8ClampedArray(d), beyazPay = 0, koyuPay = 0;
           var isikTon = function (i) {
@@ -1610,8 +1625,7 @@
             degisti = true;
           }
           if (degisti) {
-            kx.putImageData(v, -x0, -y0);
-            acik = kes.toDataURL('image/png');
+            acik = kes();
             d.set(oz);
           }
           // Koyu tema: siyah, koyu gri ve lacivert yazı beyaza döner; çoğu koyu
@@ -1623,17 +1637,76 @@
             if (!(it[0] <= 0.2 && it[1] <= 110) && !(it[0] <= 0.34 && it[1] <= 60)) continue;
             for (t = 0; t < 3; t++) d[i + t] = Math.round(d[i + t] + (238 - d[i + t]) * 0.95);
           }
-          kx.putImageData(v, -x0, -y0);
-          koyu = kes.toDataURL('image/png');
+          koyu = kes();
         }
 
         // Eşit yükseklik yerine eşit alan: uzun ve kare logolar dengeli durur
         var oran = bw / bh, gen = Math.min(170, Math.sqrt(5200 * oran)), yuk = gen / oran;
         if (yuk > 54) { yuk = 54; gen = yuk * oran; }
-        bitti({ koyu: koyu, acik: acik, g: Math.round(gen), y: Math.round(yuk) });
-      } catch (e) { bitti(null); }
+        return { koyu: koyu, acik: acik, g: Math.round(gen), y: Math.round(yuk) };
+  }
+
+  // Arka plan işçisi: 40 logonun işlenmesi telefonda 3 saniye sürüyor ve sayfa
+  // o sırada dokunmaya yanıt vermiyordu. İşçi ayrı çekirdekte çalışır.
+  var markaIsci = null, markaSira = {}, markaNo = 0;
+  function markaIsciKur() {
+    if (markaIsci !== null) return markaIsci;
+    markaIsci = false;
+    try {
+      if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return false;
+      new OffscreenCanvas(1, 1).getContext('2d');
+      var kod = [markaBeyazYazi, parlaklik, aydinlat, markaSerbestBeyaz, markaIsle].map(String).join('\n')
+        + '\nonmessage=async function(e){var n=e.data.n,r=null;try{'
+        + 'var b=await createImageBitmap(await(await fetch(e.data.adres)).blob());'
+        + 'r=markaIsle(b,b.width,b.height,function(w,h){return new OffscreenCanvas(w,h)});'
+        + 'if(r){var ayni=r.koyu===r.acik;r.acik=await r.acik.convertToBlob();r.koyu=ayni?r.acik:await r.koyu.convertToBlob();}'
+        + '}catch(x){r=0}postMessage({n:n,r:r})}';
+      var ad = URL.createObjectURL(new Blob([kod], { type: 'text/javascript' }));
+      markaIsci = new Worker(ad);
+      markaIsci.onmessage = function (e) {
+        var i = markaSira[e.data.n], r = e.data.r;
+        delete markaSira[e.data.n];
+        if (!i) return;
+        if (r === 0) return markaSayfada(i.adres, i.bitti);          // işçi yapamadı
+        if (r) {
+          var ayni = r.koyu === r.acik, a = URL.createObjectURL(r.acik);
+          r = { acik: a, koyu: ayni ? a : URL.createObjectURL(r.koyu), g: r.g, y: r.y };
+        }
+        i.bitti(r);
+      };
+      markaIsci.onerror = function () {
+        var kalan = markaSira;
+        markaIsci = false; markaSira = {};
+        Object.keys(kalan).forEach(function (n) { markaSayfada(kalan[n].adres, kalan[n].bitti); });
+      };
+    } catch (e) { markaIsci = false; }
+    return markaIsci;
+  }
+
+  // İşçi olmayan tarayıcı: aynı iş sayfanın içinde yapılır.
+  function markaSayfada(adres, bitti) {
+    var im = new Image();
+    im.onerror = function () { bitti(null); };
+    im.onload = function () {
+      var r = null;
+      try {
+        r = markaIsle(im, im.naturalWidth, im.naturalHeight, function (w, h) {
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          return c;
+        });
+        if (r) { r.acik = r.acik.toDataURL('image/png'); r.koyu = r.koyu.toDataURL('image/png'); }
+      } catch (e) { r = null; }
+      bitti(r);
     };
     im.src = adres;
+  }
+
+  function markaLogo(adres, bitti) {
+    var i = markaIsciKur();
+    if (!i) return markaSayfada(adres, bitti);
+    markaSira[++markaNo] = { adres: adres, bitti: bitti };
+    i.postMessage({ n: markaNo, adres: new URL(adres, location.href).href });
   }
 
   // Şeridi yürütür. Kendi kendine kayar, fare üstündeyken durur; fareyle ya da
@@ -1739,7 +1812,7 @@
     var store = document.getElementById('store');
     if (!store || !store.parentElement) return;          // vitrin henüz çizilmedi
     markaKuruldu = true;                                  // bir kez denenir
-    fetch('/api/brands.php', { credentials: 'same-origin' })
+    fetch('/api/brands.php?gomulu=1', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) { return new Promise(function (ok) { araVeri(function () { ok(d); }); }); })
       .then(function (d) {
@@ -1782,8 +1855,14 @@
             yol.appendChild(kap);
           }
         }
-        m.forEach(function (marka, n) {
-          markaLogo(marka.logo, function (r) {
+        // Logolar tek tek, tarayıcı boştayken işlenir: hepsi birden işlenince
+        // telefonda sayfa saniyelerce donuyordu.
+        var sirada = 0;
+        function siradaki() {
+          if (sirada >= m.length) return;
+          var n = sirada++, marka = m[n];
+          markaLogo(marka.veri || marka.logo, function (r) {
+            bosta(siradaki);
             kaplar[n].forEach(function (kap, sira) {
               // İşlenemeyen logo olduğu gibi gösterilir
               var resim = r ? [['yom-mrk-d', r.koyu], ['yom-mrk-a', r.acik]] : [['', marka.logo]];
@@ -1798,7 +1877,7 @@
               });
             });
           });
-        });
+        }
         yol.addEventListener('click', function (ev) {
           var a = ev.target.closest('[data-marka]');
           // Yeni sekmede açma (Ctrl / orta tuş) tarayıcıya bırakılır
@@ -1811,6 +1890,7 @@
         bolum.appendChild(pist);
         store.parentElement.insertBefore(bolum, store);
         markaKaydir(pist, yol);
+        siradaki();
       })
       .catch(function () { markaKuruldu = false; });
   }
@@ -1840,6 +1920,67 @@
     aramaKur();
   }
 
+  // Sayfa içi bağlantı (#services, #contact…): mağazanın altındaki bir bölüme
+  // gidilirken önce bütün kartlar çizilir, yoksa sonradan eklenen kartlar
+  // hedefi aşağı iter. Vardıktan sonra yer bir kez daha denetlenir.
+  function bolumeGit(hedef) {
+    var yumusak = !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+    var bas = Date.now(), ustu = parseFloat(getComputedStyle(hedef).scrollMarginTop) || 0;
+    var pay = ustu || (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+    var dur = false;
+    ['wheel', 'touchstart', 'keydown'].forEach(function (o) {
+      window.addEventListener(o, function () { dur = true; }, { passive: true, once: true });
+    });
+    if (window.yomHepsi) window.yomHepsi();
+    (function bekle() {
+      var g = araIzgara(), n = g ? g.children.length : 0;
+      if (n <= 24 && Date.now() - bas < 1500) { setTimeout(bekle, 40); return; }
+      hedef.scrollIntoView({ behavior: yumusak ? 'smooth' : 'auto' });
+      var son = null, sabit = 0, kez = 0;
+      (function denetle() {
+        if (dur || ++kez > 60) return;                       // ziyaretçi kendisi kaydırdı
+        var y = Math.round(hedef.getBoundingClientRect().top);
+        sabit = y === son ? sabit + 1 : 0;
+        son = y;
+        if (sabit >= 2) {
+          var alt = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2;
+          if (Math.abs(y - pay) <= 4 || alt) return;
+          hedef.scrollIntoView();
+          sabit = 0;
+        }
+        setTimeout(denetle, 100);
+      })();
+    })();
+  }
+  function bolumBaglantilari() {
+    function altta(h) {
+      var m = document.getElementById('store'), e = h.length > 1 ? document.getElementById(decodeURIComponent(h.slice(1))) : null;
+      return m && e && (m.compareDocumentPosition(e) & 4) && !m.contains(e) ? e : null;
+    }
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || !ev.target.closest) return;
+      var a = ev.target.closest('a[href^="#"]'), e = a && altta(a.getAttribute('href'));
+      if (!e) return;
+      ev.preventDefault();
+      try { history.pushState(history.state, '', a.getAttribute('href')); } catch (x) {}
+      bolumeGit(e);
+    });
+    var ilk = altta(location.hash || '#');
+    if (ilk) bolumeGit(ilk);
+  }
+
+  // React sayfayı devraldığında düğümlere kendi işaretini koyar; o ana kadar beklenir.
+  // PHP sayfalarında React yoktur. İşaret 10 sn içinde gelmezse yine de devam edilir.
+  function vitrinHazir(fn) {
+    var bas = Date.now();
+    (function bak() {
+      var el = document.querySelector('#store h2') || document.querySelector('main');
+      var hazir = onShopPage || !el || Object.keys(el).some(function (k) { return k.indexOf('__reactFiber') === 0; });
+      if (hazir || Date.now() - bas > 10000) fn();
+      else setTimeout(bak, 80);
+    })();
+  }
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
@@ -1851,15 +1992,21 @@
     wireExistingThemeBtns();    // PHP sayfalarında tema düğmesi beklemeden çalışır
     sepetKur();                 // sepet sayısı ve paneldeki "−" düğmesi
     wireTopBtn();               // başa dön düğmesi her sayfada çalışır
-    // Vitrin React'in yerleşmesini bekle, sonra ekle
-    setTimeout(mount, 400);
-    setTimeout(mount, 1600);
-    setInterval(cartBtn, 1500);
-    setInterval(silecekMenu, 1500);
-    document.addEventListener('click', function () { setTimeout(silecekMenu, 60); });   // dil değişimi
-    setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
-    setInterval(aramaKur, 1500);  // mağaza arama çubuğu silinirse geri gelir
-    setInterval(markaSeridi, 1200);  // vitrin geç çizilirse şerit yine de girer
+    // Vitrin React'in yerleşmesini bekle, sonra ekle: daha erken eklenen düğme
+    // React'in sayfayı baştan çizmesine yol açar (yavaş telefonda görülüyordu).
+    vitrinHazir(function () {
+      setTimeout(mount, 60);
+      setTimeout(mount, 1300);
+      setInterval(cartBtn, 1500);
+      setInterval(silecekMenu, 1500);
+      document.addEventListener('click', function () { setTimeout(silecekMenu, 60); });   // dil değişimi
+      setInterval(fillCart, 900);   // sepet paneli açıldığında alanları doldur
+      setInterval(aramaKur, 1500);  // mağaza arama çubuğu silinirse geri gelir
+      markaSeridi();
+      setInterval(markaSeridi, 1200);  // vitrin geç çizilirse şerit yine de girer
+      izle();
+      if (!onShopPage) bolumBaglantilari();
+    });
     setInterval(dilCerezi, 1500); // dil değiştirilirse çerez de güncellenir
     document.addEventListener('click', function (ev) {
       var p = ev.target.closest('[data-cookie-prefs]');
@@ -1869,7 +2016,8 @@
       showCookie();
     });
     // React yeniden çizip bileşenleri kaldırırsa geri ekle
-    if (window.MutationObserver) {
+    function izle() {
+      if (!window.MutationObserver) return;
       var mo = new MutationObserver(function () {
         if (onShopPage) return;
         silecekMenu();           // mobil menü açılınca

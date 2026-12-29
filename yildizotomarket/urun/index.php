@@ -379,7 +379,7 @@ if (count($fotolar) > 1) {
     foreach ($fotolar as $i => $f) {
         echo '<button type="button" class="urn-k' . ($i === 0 ? ' on' : '') . '" data-foto="' . e($f) . '" '
             . 'aria-label="' . e($ad) . ' — ' . e(ut('fotoğraf', 'photo')) . ' ' . ($i + 1) . '">'
-            . '<img src="' . e($f) . '" alt="" loading="lazy" decoding="async"></button>';
+            . '<img src="' . e(kucuk_url($f)) . '" alt="" loading="lazy" decoding="async"></button>';
     }
     echo '</div>';
 }
@@ -635,7 +635,7 @@ if ($benzer) {
     foreach ($benzer as $o) {
         $op = pricing($o);
         echo '<a class="urn-bk" href="' . e($adres($o['id'], $EN ? 'en' : 'tr')) . '">'
-            . '<span class="urn-bkf"><img src="' . e($o['img']) . '" alt="" loading="lazy" decoding="async"></span>'
+            . '<span class="urn-bkf"><img src="' . e(kucuk_url($o['img'], '560')) . '" alt="" loading="lazy" decoding="async"></span>'
             . '<span class="urn-bka">' . e(uf($o['name'])) . '</span>'
             . '<span class="urn-bkp">₺' . money($op['final'] - ($od = depozito($o))) . '</span>'
             . ($od > 0 ? '<span class="urn-bkd">' . e(ut('Eski akünüzü verirseniz', 'With your old battery'))

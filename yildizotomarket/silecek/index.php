@@ -55,7 +55,7 @@ $kart = static function (array $r) use ($EN, $t): string {
         $b['kol'] !== '' ? $t('Kol bağlantısı', 'Arm fitting') . ': ' . $b['kol'] : '',
     ]);
     return '<a class="slc-k" href="/urun/?id=' . e(rawurlencode($p['id'])) . ($EN ? '&amp;lang=en' : '') . '">'
-        . '<span class="slc-f"><img src="' . e($p['img']) . '" alt="" loading="lazy" decoding="async"></span>'
+        . '<span class="slc-f"><img src="' . e(kucuk_url($p['img'])) . '" alt="" loading="lazy" decoding="async"></span>'
         . '<span class="slc-b"><b>' . e($ad) . '</b>'
         . '<span>' . e(implode(' · ', $ozet)) . '</span>'
         . '<span class="muted">' . e(implode(', ', array_unique($r['etiket'])) . ($r['yil'] ? ' (' . silecek_yil_yaz($r['yil'], $EN) . ')' : '')) . '</span>'

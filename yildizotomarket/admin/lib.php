@@ -378,6 +378,7 @@ function delete_upload(?string $url): void
     if ($url && str_starts_with($url, UPLOAD_URL . '/')) {
         $file = UPLOAD_DIR . '/' . basename($url);
         if (is_file($file)) @unlink($file);
+        kucuk_sil($file);
     }
 }
 

@@ -230,9 +230,10 @@ Son e-posta kayıtları** bölümünde görünür (şifre asla yazılmaz).
 ## 9. Dosya yapısı
 
 ```
-index.html             Vitrin (React) — değiştirilmedi, yalnızca <head>’e eklenti yapıldı
+index.html             Vitrin (React) — stiller hız için <head> içindedir
 site-extras.js         Çerez bandı, yasal alt bant, bülten formu, "Siparişi tamamla" ve tema düğmesi
-assets/theme.css       Açık tema renkleri (koyu tema sitenin kendi renkleridir)
+assets/fonts/          Yazı tipleri (Manrope, Sora) — Google'dan değil, siteden yüklenir
+api/kucuk.php          Ürün fotoğraflarının küçük kopyaları (shop-data/uploads/k/, kendiliğinden oluşur)
 sitemap.php            /sitemap.xml olarak sunulur — tarihler otomatik güncellenir
 llms.php               /llms.txt olarak sunulur — yapay zekâ asistanları için mağaza künyesi
 robots.txt             Arama motoru ve yapay zekâ botları için kurallar
@@ -322,7 +323,7 @@ Müşteriler `/hesap/` adresinden **ücretsiz** üye olur. Üyelik **zorunlu de�
 **Tema.** Sitenin her sayfasında (vitrin, sipariş, üyelik, yasal metinler ve yönetim paneli)
 başlıktaki ay / güneş düğmesi koyu ile açık tema arasında geçiş yapar. Seçim tarayıcıda
 `yom-theme` anahtarıyla saklanır, sayfa yenilense de korunur. Varsayılan **koyu** temadır.
-Açık temanın renkleri `assets/theme.css` dosyasındadır; yönetim panelininkiler
+Açık temanın renkleri `index.html` içindeki `<style id="yom-tema">` bölümündedir; yönetim panelininkiler
 `admin/lib.php` içinde tanımlıdır.
 
 **Panel dili.** Yönetim panelinin sağ üst köşesindeki **TR / EN** düğmesi paneli

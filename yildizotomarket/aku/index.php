@@ -58,7 +58,7 @@ $kart = static function (array $a) use ($EN, $t): string {
     $fiyat = pricing($p)['final'];
     $d = depozito($p);
     return '<a class="slc-k" href="/urun/?id=' . e(rawurlencode($p['id'])) . ($EN ? '&amp;lang=en' : '') . '">'
-        . '<span class="slc-f aku-f"><img src="' . e($p['img']) . '" alt="" loading="lazy" decoding="async"></span>'
+        . '<span class="slc-f aku-f"><img src="' . e(kucuk_url($p['img'])) . '" alt="" loading="lazy" decoding="async"></span>'
         . '<span class="slc-b"><b>' . e($ad) . '</b>'
         . '<span>' . $a['ah'] . ' Ah' . ($a['cca'] ? ' · ' . $a['cca'] . ' A' : '') . ($a['efb'] ? ' · EFB' : '') . ($a['agm'] ? ' · AGM' : '') . '</span>'
         . ($a['jis'] ? '<span class="slc-u">' . e($t('Japon tipi kasa: eski akünüz de böyleyse seçin.', 'Japanese type case: choose it only if your old battery is the same.')) . '</span>' : '')
