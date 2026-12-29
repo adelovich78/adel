@@ -10,6 +10,7 @@ header('X-Robots-Tag: noindex');
 $c    = cfg('company');
 $sh   = cfg('shipping');
 $base = rtrim(site_url('/'), '/');
+$tam  = isset($_GET['tam']);   // /llms-full.txt : bütün ürünler ve sık sorulan sorular
 $ln   = static fn(string $s = '') => $s . "\n";
 $free = (float)$sh['free_over'];
 
@@ -23,6 +24,8 @@ echo $ln();
 echo $ln('## Mağaza bilgileri');
 echo $ln();
 foreach ([
+    'Diğer adı'        => 'Yıldız Oto Elektrik (Google Haritalar kaydı)',
+    'Hizmetler'        => 'Dükkânda ücretsiz akü ve şarj sistemi testi, akü değişimi ve montajı; adrese gelen servis yoktur',
     'Adres'            => (string)$c['address'],
     'Telefon'          => (string)$c['phone'],
     'E-posta'          => (string)$c['email'],
@@ -37,25 +40,45 @@ foreach ([
 }
 echo $ln();
 
-echo $ln('## Ürün kategorileri');
-echo $ln();
-$products = array_values(array_filter(load_products(), fn($p) => !empty($p['active'])));
-$cats = [];
-foreach ($products as $p) {
-    $k = (string)($p['cat']['tr'] ?? '');
-    if ($k === '') continue;
-    $cats[$k] = ($cats[$k] ?? 0) + 1;
+// Ürün satırı: ad, adres, fiyat, stok.
+$urun = static function (array $p) use ($base): string {
+    $f = pricing($p)['final'];
+    $d = depozito($p);
+    $fiyat = !satilabilir($p) ? 'fiyat için arayın'
+        : ($d > 0 ? money_tl($f - $d) . ' (eski akü verilirse; verilmezse ' . money_tl($f) . ')' : money_tl($f));
+    return '- [' . str_replace(['[', ']'], ['(', ')'], $p['name']['tr']) . '](' . $base . urun_url($p['id']) . '): ' . $fiyat
+        . ($p['size'] !== '' ? ' · ' . $p['size'] : '') . (stock_state($p) === STOCK_OUT ? ' · stokta yok' : '');
+};
+if ($tam) {
+    foreach (kategori_dizini() as $k => $c) {
+        echo $ln('## ' . $c['tr']) . $ln();
+        if (isset(KATEGORI_METNI[$k])) echo $ln(KATEGORI_METNI[$k][0]) . $ln();
+        foreach ($c['urun'] as $p) echo $ln($urun($p));
+        echo $ln();
+    }
+} else {
+    echo $ln('## Ürün kategorileri') . $ln();
+    foreach (kategori_dizini() as $k => $c) {
+        $f = fiyat_araligi($c['urun']);
+        echo $ln('- [' . $c['tr'] . '](' . $base . kategori_url((string)$k) . '): ' . count($c['urun']) . ' ürün'
+            . ($f ? ', ' . money_tl($f[0]) . ' – ' . money_tl($f[1]) : ''));
+    }
+    echo $ln() . $ln('## Markalar') . $ln();
+    foreach (marka_dizini() as $k => $b) echo $ln('- [' . $b['ad'] . '](' . $base . marka_url((string)$k) . '): ' . count($b['urun']) . ' ürün');
+    echo $ln();
 }
-ksort($cats);
-foreach ($cats as $k => $n) echo $ln('- ' . $k . ' (' . $n . ' ürün)');
-echo $ln();
+
+echo $ln('## Sık sorulan sorular') . $ln();
+foreach (SSS as [$q, $a]) echo $ln('### ' . $q) . $ln($a) . $ln();
 
 echo $ln('## Sayfalar');
 echo $ln();
-echo $ln('- [Mağaza ve ürün kataloğu](' . $base . '/): fiyatlar, stok durumu ve sipariş.');
+echo $ln('- [Bütün ürünler ve fiyatlar (metin)](' . $base . '/llms-full.txt): ' . count(acik_urunler()) . ' ürün, adres ve fiyatlarıyla.');
+echo $ln('- [Araca göre silecek](' . $base . '/silecek/): marka, model ve yıla uyan silecekler.');
+echo $ln('- [Araca göre akü](' . $base . '/aku/): marka, model, yıl ve yakıta göre akü önerisi.');
+echo $ln('- [Mağaza](' . $base . '/): vitrin, sepet ve sipariş.');
 echo $ln('- [Ürün verisi (JSON)](' . $base . '/api/products.php): güncel ürün, fiyat ve stok listesi.');
 echo $ln('- [Sipariş takibi](' . $base . '/siparis-takip/): sipariş numarası ile durum sorgulama.');
-echo $ln('- [Üyelik / hesabım](' . $base . '/hesap/): ücretsiz üyelik; sipariş geçmişi, adres defteri. Üyelik zorunlu değildir.');
 foreach (legal_docs() as $slug => $label) {
     echo $ln('- [' . $label . '](' . $base . '/yasal/?s=' . $slug . ')');
 }

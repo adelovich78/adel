@@ -10,10 +10,6 @@ require dirname(__DIR__) . '/api/lib.php';
 function urun_css(): string
 {
     return <<<'CSS'
-.urn-yol{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin:0 0 18px}
-.urn-yol a{color:var(--muted);text-decoration:none}
-.urn-yol a:hover{color:var(--link);text-decoration:underline}
-.urn-yol b{color:var(--fg);font-weight:700}
 .urn-geri{margin-left:auto;white-space:nowrap}
 .urn-dil{font-weight:700}
 .urn-ust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
@@ -97,18 +93,8 @@ border-radius:12px;text-decoration:none;color:var(--fg);font-size:14px;font-weig
 .urn-tablo{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
 .urn-tablo th,.urn-tablo td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 .urn-tablo th{width:190px;color:var(--muted);font-weight:600}
-.urn-benzer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.urn-bk{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
-.urn-bk:hover{border-color:var(--amber)}
-.urn-bkf{display:block;background:var(--img-bg);border-radius:10px;padding:10px}
-.urn-bkf img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}
-.urn-bka{font-size:13.5px;font-weight:700;line-height:1.35}
-.urn-bkd{font-size:12px;font-weight:700;color:var(--ok)}
-.urn-bkd i{display:block;font-style:normal;color:var(--muted)}
-.urn-bkp{font-family:Sora,Manrope,sans-serif;font-weight:800;color:var(--fg)}
 @media(max-width:900px){
   .urn-ust{grid-template-columns:1fr;gap:24px}
-  .urn-benzer{grid-template-columns:repeat(2,minmax(0,1fr))}
   .urn-bilgi h1{font-size:23px}
   .urn-fiyat b{font-size:29px}
 }
@@ -278,9 +264,7 @@ function urun_js(string $id, int $maxQ): string
 JS;
 }
 
-// Adres iki biçimde gelebilir: /urun/?id=xxx (her sunucuda çalışır) ve
-// .htaccess kuralıyla /urun/xxx. Kanonik adres olarak ilkini kullanıyoruz,
-// böylece mod_rewrite kapalı olsa bile ürün sayfaları açılır.
+// Kalıcı adres /urun/<kod> (.htaccess kuralı); eski /urun/?id=<kod> oraya yönlendirilir.
 // Sayfa dili: vitrindeki TR/EN seçimi ?lang= veya yildiz-lang çerezinden gelir.
 page_lang(site_lang());
 $EN = page_lang() === 'en';
@@ -304,17 +288,15 @@ if ($id === '') {
     if ($pi !== '') $id = rawurldecode($pi);
 }
 $p  = $id !== '' ? product_get($id) : null;
+if ($p && $p['active'] && isset($_GET['id']) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && preg_match('~^/urun/(index\.php)?(\?|$)~', (string)($_SERVER['REQUEST_URI'] ?? ''))) {
+    header('Location: ' . urun_url($p['id'], ($_GET['lang'] ?? '') === 'en') . (($_GET['lang'] ?? '') === 'tr' ? '?lang=tr' : ''), true, 301);
+    exit;
+}
 
 if (!$p || !$p['active']) {
-    http_response_code(404);
-    $b = ut('Ürün bulunamadı', 'Product not found');
-    page_head($b, '', true);
-    echo '<div class="card" style="max-width:560px"><h1>' . e($b) . '</h1>'
-        . '<p class="muted">' . e(ut('Aradığınız ürün kaldırılmış veya adresi değişmiş olabilir.',
-            'The product you are looking for may have been removed or its address may have changed.')) . '</p>'
-        . '<p><a class="btn amber" href="/#store">' . e(ut('Mağazaya dön', 'Back to the store')) . '</a></p></div>';
-    page_foot();
-    exit;
+    sayfa_yok(ut('Ürün bulunamadı', 'Product not found'),
+        ut('Aradığınız ürün kaldırılmış veya adresi değişmiş olabilir.', 'The product you are looking for may have been removed or its address may have changed.'));
 }
 
 $pr    = pricing($p);
@@ -327,10 +309,6 @@ $ad    = uf($p['name']);
 $desc  = uf($p['desc']);
 $kat   = uf($p['cat']);
 $alt   = uf($p['sub']);
-// Adresin diğer dildeki hâli: sayfadaki TR/EN düğmesi ve hreflang için.
-$adres = static function (string $pid, string $dil): string {
-    return '/urun/?id=' . rawurlencode($pid) . ($dil === 'en' ? '&lang=en' : '');
-};
 
 // Galeri: ana fotoğraf her zaman ilk sırada, sonra ek fotoğraflar.
 $fotolar = array_values(array_unique(array_filter(array_merge([$p['img']], $p['gallery']))));
@@ -342,32 +320,33 @@ if (!empty($card['enabled']) && (int)$card['max_installment'] > 1 && $pr['final'
     $taksit = (int)$card['max_installment'];
 }
 
-$ozet = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($desc)) ?? ''), 0, 155);
-page_head($ad, $ozet !== '' ? $ozet : ($ad . ' — ' . (string)cfg('company.brand')), false, urun_css(),
-    site_url($adres($p['id'], $EN ? 'en' : 'tr')));
+// Aynı adı taşıyan ürünler (5A, 10A sigorta gibi) Google'da ayırt edilsin: başlığa seçenek ya da kod eklenir.
+$baslik = $ad;
+$adas = array_filter(acik_urunler(), static fn(array $o): bool => $o['id'] !== $p['id'] && uf($o['name']) === $ad);
+if ($adas) {
+    foreach ([static fn(array $x): string => variant_label($x, $EN) === uf($x['name']) ? '' : variant_label($x, $EN),
+              static fn(array $x): string => $x['sku'], static fn(array $x): string => $x['size']] as $al) {
+        $ayrim = trim($al($p));
+        if ($ayrim === '' || in_array($ayrim, array_map($al, $adas), true)) continue;
+        $baslik .= ' · ' . $ayrim;
+        break;
+    }
+}
+$ozet = kisalt($desc, 158) ?: $ad . ' — ' . (string)cfg('company.brand');
+page_head($baslik, $baslik === $ad ? $ozet : kisalt($baslik . '. ' . $desc, 158), false, URUN_KART_CSS . urun_css(),
+    site_url(urun_url($p['id'])), ['iki_dil' => true, 'resim' => $fotolar[0] ?: '/icon-512.png']);
 
 // ---------- Yol çizgisi (breadcrumb) ----------
-echo '<nav class="urn-yol" aria-label="' . e(ut('Sayfa yolu', 'Breadcrumb')) . '">'
-    . '<a href="/">' . e(ut('Anasayfa', 'Home')) . '</a>';
-// Kategori ve alt kategori, vitrini süzülmüş açar. Adreste her zaman
-// Türkçe ad kullanılır (değişmez anahtar); vitrin etiketi kendi dilinde yazar.
-$katAdres = static function (string $katTr, string $altTr = ''): string {
-    $q = ['kat' => $katTr];
-    if ($altTr !== '') $q['alt'] = $altTr;
-    return '/?' . http_build_query($q) . '#store';
-};
-if ($kat !== '') {
-    echo '<span>/</span><a href="' . e($katAdres((string)$p['cat']['tr'])) . '">' . e($kat) . '</a>';
-}
-if ($alt !== '') {
-    echo '<span>/</span><a href="' . e($katAdres((string)$p['cat']['tr'], (string)$p['sub']['tr'])) . '">' . e($alt) . '</a>';
-}
-echo '<span>/</span><b>' . e($ad) . '</b>'
-    . '<span class="urn-geri"><a class="urn-dil" href="/urun/?id=' . e(rawurlencode($p['id']))
-    . '&amp;lang=' . ($EN ? 'tr' : 'en') . '" '
+$katK = seo_slug((string)$p['cat']['tr']);
+$altK = seo_slug((string)$p['sub']['tr']);
+$yol = [[ut('Anasayfa', 'Home'), '/']];
+if ($kat !== '') $yol[] = [$kat, kategori_url($katK, '', $EN)];
+if ($alt !== '' && isset(kategori_dizini()[$katK]['alt'][$altK])) $yol[] = [$alt, kategori_url($katK, $altK, $EN)];
+$yol[] = [$ad, urun_url($p['id'], $EN)];
+echo yol_cizgisi($yol, '<span class="urn-geri"><a class="urn-dil" href="' . e(urun_url($p['id'])) . '?lang=' . ($EN ? 'tr' : 'en') . '" '
     . 'data-dil="' . ($EN ? 'tr' : 'en') . '" hreflang="' . ($EN ? 'tr' : 'en') . '">'
     . ($EN ? 'Türkçe' : 'English') . '</a>'
-    . ' &nbsp;·&nbsp; <a href="/#store">&lt; ' . e(ut('Mağazaya dön', 'Back to the store')) . '</a></span></nav>';
+    . ' &nbsp;·&nbsp; <a href="/#store">&lt; ' . e(ut('Mağazaya dön', 'Back to the store')) . '</a></span>');
 
 // ---------- Üst blok: galeri + bilgiler ----------
 echo '<div class="urn-ust">';
@@ -407,7 +386,8 @@ echo '<div class="urn-zm" id="urn-zm" role="dialog" aria-modal="true" aria-label
 // Bilgiler
 echo '<div class="urn-bilgi"><h1>' . e($ad) . '</h1><p class="urn-kod">';
 $kod = [];
-if ($p['brand'] !== '') $kod[] = e(ut('Marka', 'Brand')) . ': <b>' . e($p['brand']) . '</b>';
+if ($p['brand'] !== '') $kod[] = e(ut('Marka', 'Brand')) . ': <b>' . (isset(marka_dizini()[seo_slug($p['brand'])])
+    ? '<a href="' . e(marka_url(seo_slug($p['brand']), $EN)) . '">' . e($p['brand']) . '</a>' : e($p['brand'])) . '</b>';
 if ($p['sku'] !== '')   $kod[] = e(ut('Stok kodu', 'Item code')) . ': <b>' . e($p['sku']) . '</b>';
 if ($p['size'] !== '')  $kod[] = e($p['size']);
 echo implode(' &nbsp;·&nbsp; ', $kod) . '</p>';
@@ -469,7 +449,7 @@ if ($grupAdi !== '') {
             $uSt = stock_state($u);
             $uPr = pricing($u);
             $cls = $uSt === STOCK_OUT ? ' class="yok"' : '';
-            echo '<a href="/urun/?id=' . e(rawurlencode($u['id'])) . ($EN ? '&amp;lang=en' : '') . '"'
+            echo '<a href="' . e(urun_url($u['id'], $EN)) . '"'
                 . $cls . ($bu ? ' aria-current="true"' : '')
                 . ' title="' . e($u['name'][$EN ? 'en' : 'tr'] ?: $u['name']['tr']) . '">'
                 . e(variant_label($u, $EN))
@@ -622,27 +602,13 @@ echo '</ul></section>';
 
 // Benzer ürünler
 echo '<section class="urn-si" id="sek-benzer" role="tabpanel">';
-$benzer = [];
-foreach (load_products() as $o) {
-    if ($o['id'] === $p['id'] || !$o['active']) continue;
-    if (trim((string)$o['cat']['tr']) !== trim((string)$p['cat']['tr'])) continue;
-    if (stock_state($o) === STOCK_OUT && !empty($store['hide_out_of_stock'])) continue;
-    $benzer[] = $o;
-    if (count($benzer) >= 8) break;
-}
+$benzer = array_values(array_filter(acik_urunler(), static fn(array $o): bool => $o['id'] !== $p['id'] && $o['cat']['tr'] === $p['cat']['tr']));
+usort($benzer, static fn(array $a, array $b): int => ($b['sub']['tr'] === $p['sub']['tr']) <=> ($a['sub']['tr'] === $p['sub']['tr']));
 if ($benzer) {
     echo '<div class="urn-benzer">';
-    foreach ($benzer as $o) {
-        $op = pricing($o);
-        echo '<a class="urn-bk" href="' . e($adres($o['id'], $EN ? 'en' : 'tr')) . '">'
-            . '<span class="urn-bkf"><img src="' . e(kucuk_url($o['img'], '560')) . '" alt="" loading="lazy" decoding="async"></span>'
-            . '<span class="urn-bka">' . e(uf($o['name'])) . '</span>'
-            . '<span class="urn-bkp">₺' . money($op['final'] - ($od = depozito($o))) . '</span>'
-            . ($od > 0 ? '<span class="urn-bkd">' . e(ut('Eski akünüzü verirseniz', 'With your old battery'))
-                . '<i>' . e(ut('Vermezseniz', 'Without')) . ': +₺' . money($od) . ' ' . e(ut('depozito', 'deposit')) . ' (₺' . money($op['final']) . ')</i></span>' : '')
-            . '</a>';
-    }
+    foreach (array_slice($benzer, 0, 8) as $o) echo urun_karti($o, $EN);
     echo '</div>';
+    if (count($benzer) > 8) echo '<p style="margin:16px 0 0"><a href="' . e(kategori_url($katK, '', $EN)) . '">' . e($EN ? 'See all: ' . $kat : $kat . ' ürünlerinin tümü') . '</a></p>';
 } else {
     echo '<p class="muted">' . e(ut('Bu kategoride başka ürün yok. ', 'There is no other product in this category. '))
         . '<a href="/#store">' . e(ut('Tüm ürünlere bakın', 'See all products')) . '</a>.</p>';
@@ -650,28 +616,38 @@ if ($benzer) {
 echo '</section></div>';
 
 // ---------- Arama motorları için ürün verisi ----------
-$ld = [
-    '@context' => 'https://schema.org',
-    '@type' => 'Product',
-    'name' => $ad,
-    'image' => array_map(fn($f) => site_url($f), $fotolar),
-    'sku' => $p['sku'] ?: $p['id'],
-    'offers' => [
-        '@type' => 'Offer',
-        // Fiyatsız üründe 0 TL yazmak yerine fiyat alanı hiç gönderilmez:
-        // Google'da “0 ₺” görünmesin.
-        'price' => $satilir ? number_format($pr['final'], 2, '.', '') : null,
-        'priceCurrency' => 'TRY',
-        'availability' => !$satilir ? 'https://schema.org/InStoreOnly'
-            : ($st === STOCK_OUT ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'),
-        'url' => site_url($adres($p['id'], $EN ? 'en' : 'tr')),
-    ],
-];
-if ($ld['offers']['price'] === null) unset($ld['offers']['price']);
-if (trim($desc) !== '') $ld['description'] = mb_substr(trim($desc), 0, 600);
-if ($p['brand'] !== '') $ld['brand'] = ['@type' => 'Brand', 'name' => $p['brand']];
-if ($p['barcode'] !== '') $ld['gtin'] = $p['barcode'];
-echo '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+$graf = [ld_yol($yol)];
+// Google fiyatı olmayan ürünü geçersiz sayar: ürün kaydı fiyat girilince kendiliğinden eklenir.
+if ($satilir) {
+    $ozellik = [];
+    if (preg_match_all('/^\s*[-•]\s*([^:\r\n]{2,60}):\s*([^\r\n]{1,200}?)\s*$/mu', $desc, $m, PREG_SET_ORDER)) {
+        foreach (array_slice($m, 0, 25) as $x) if (!preg_match('/belirtilme|doğrulanma|bilinm|not (specified|verified|stated)/iu', $x[2])) $ozellik[] = ['@type' => 'PropertyValue', 'name' => trim($x[1]), 'value' => trim($x[2])];
+    }
+    $graf[] = array_filter([
+        '@type' => 'Product',
+        '@id' => site_url(urun_url($p['id']) . '#urun'),
+        'name' => $baslik,
+        'description' => kisalt($desc, 4000),
+        'image' => array_map(static fn($f) => site_url($f), array_values(array_filter($fotolar))),
+        'sku' => $p['sku'] ?: $p['id'],
+        'gtin' => preg_match('/^(\d{8}|\d{12,14})$/', $p['barcode']) ? $p['barcode'] : null,
+        'category' => $alt !== '' ? $kat . ' > ' . $alt : $kat,
+        'brand' => $p['brand'] !== '' ? ['@type' => 'Brand', 'name' => $p['brand']] : null,
+        'additionalProperty' => $ozellik,
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => site_url(urun_url($p['id'], $EN)),
+            'price' => number_format($pr['final'], 2, '.', ''),
+            'priceCurrency' => 'TRY',
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'availability' => 'https://schema.org/' . ($st === STOCK_OUT ? 'OutOfStock' : 'InStock'),
+            'seller' => ['@type' => 'AutoPartsStore', '@id' => site_url('/#magaza'), 'name' => (string)cfg('company.brand')],
+            'shippingDetails' => ld_kargo($pr['final'], $p['free_ship']),
+            'hasMerchantReturnPolicy' => ld_iade($p['no_return']),
+        ],
+    ]);
+}
+echo ld_yaz(['@graph' => $graf]);
 
 // ---------- Sayfa davranışı ----------
 echo '<script>' . urun_js($p['id'], $maxQ) . '</script>';

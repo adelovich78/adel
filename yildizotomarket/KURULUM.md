@@ -17,13 +17,9 @@ Bu sürümde siteye **gerçek bir sipariş sistemi**, **genişletilmiş yönetim
 2. `shop-data/` klasörünü **silmeyin ve üzerine yazmayın** — ürünleriniz, siparişleriniz,
    aboneleriniz ve ayarlarınız orada durur. Klasör yoksa ilk kullanımda otomatik oluşur.
 3. PHP sürümü **8.0 veya üzeri** olmalıdır (cPanel → MultiPHP Manager).
-4. cPanel → SSL/TLS Status üzerinden **AutoSSL**’i açın. Ardından `.htaccess` dosyasındaki
-   şu iki satırın başındaki `#` işaretlerini kaldırın:
-
-   ```
-   RewriteCond %{HTTPS} off
-   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-   ```
+4. cPanel → SSL/TLS Status üzerinden **AutoSSL**’i açın. `http://` ve `www.` ile yazılan adresler
+   `https://yildizotomarket.com` adresine kendiliğinden yönlendirilir (`.htaccess`). Alan adı
+   değişirse `.htaccess`, `robots.txt`, `index.html` ve `api/lib/settings.php` içindeki adı da değiştirin.
 
 5. `https://siteniz.com/admin/` adresinden giriş yapın ve **Şifre** sayfasından şifreyi değiştirin.
 6. **Ayarlar** sayfasını baştan sona doldurun (ticaret unvanı, vergi dairesi/no, adres,
@@ -234,8 +230,12 @@ index.html             Vitrin (React) — stiller hız için <head> içindedir
 site-extras.js         Çerez bandı, yasal alt bant, bülten formu, "Siparişi tamamla" ve tema düğmesi
 assets/fonts/          Yazı tipleri (Manrope, Sora) — Google'dan değil, siteden yüklenir
 api/kucuk.php          Ürün fotoğraflarının küçük kopyaları (shop-data/uploads/k/, kendiliğinden oluşur)
-sitemap.php            /sitemap.xml olarak sunulur — tarihler otomatik güncellenir
-llms.php               /llms.txt olarak sunulur — yapay zekâ asistanları için mağaza künyesi
+anasayfa.php           Ana sayfa: index.html + güncel ürünler, kategori bağlantıları ve Google verisi
+kategori/              /kategori/… ve /marka/… sayfaları — katalogdan kendiliğinden oluşur
+404.php                Olmayan adresler için "Sayfa bulunamadı" sayfası
+api/lib/seo.php        Kategori tanıtım metinleri, kalıcı adresler ve yapılandırılmış veri
+sitemap.php            /sitemap.xml olarak sunulur — kategori, marka, araç ve ürün sayfaları
+llms.php               /llms.txt (özet) ve /llms-full.txt (bütün ürünler) — yapay zekâ asistanları için
 robots.txt             Arama motoru ve yapay zekâ botları için kurallar
 api/lib.php            Ortak çekirdek
 api/lib/               settings · products · orders · subscribers · accounts · adres · smtp · mailer · payment · legal · page
@@ -339,22 +339,21 @@ Telefonda üst menü sadeleşir, mağaza ve sipariş takibi bağlantıları baş
 
 **Arama motorları ve yapay zekâ.**
 
-- `/sitemap.xml` artık `sitemap.php` tarafından üretilir; ürün veya yasal metin
-  güncellediğinizde tarihler kendiliğinden yenilenir. Google Search Console’a
-  `https://alanadiniz.com/sitemap.xml` adresini ekleyin.
-- `/llms.txt` adresi ChatGPT, Claude, Perplexity gibi asistanlara mağaza bilgilerini,
-  kargo ve iade koşullarını ve ürün kategorilerini özet olarak verir. İçeriği
-  Ayarlar sayfasındaki bilgilerden otomatik üretilir — elle düzenlemeniz gerekmez.
-- `robots.txt` yönetim paneli, sipariş ve ödeme klasörlerini kapatır; ürün listesini
-  (`/api/products.php`) ve yapay zekâ botlarını açık bırakır. Yapay zekâ botlarının
-  sitenizi okumasını istemiyorsanız `robots.txt` içindeki `Allow: /` satırlarını
-  `Disallow: /` yapın.
+- `/sitemap.xml`: ana sayfa, kategoriler, markalar, araca göre silecek sayfaları ve ürünler.
+  Katalog değiştikçe kendiliğinden güncellenir. Google Search Console’a
+  `https://yildizotomarket.com/sitemap.xml` adresini ekleyin.
+- `/kategori/…` ve `/marka/…` sayfaları en az 3 ürünü olan markalar ve alt kategoriler için
+  kendiliğinden açılır. Tanıtım metinleri `api/lib/seo.php` dosyasındadır.
+- Ürün adresleri `/urun/urun-kodu` biçimindedir; eski `/urun/?id=…` adresleri oraya yönlendirilir.
+- `/llms.txt` (özet) ve `/llms-full.txt` (bütün ürünler ve fiyatlar) ChatGPT, Claude,
+  Perplexity gibi asistanlar içindir; ayarlardan ve katalogdan otomatik üretilir.
+- `robots.txt` yönetim paneli, sipariş ve ödeme klasörlerini kapatır; ürünleri, fotoğrafları
+  (`/shop-data/uploads/`) ve yapay zekâ botlarını açık bırakır.
 - Ürün sayfalarına Google’ın zengin sonuçlarda kullandığı **Product / Offer** veri
-  işaretlemesi (JSON-LD) otomatik eklenir: fiyat, para birimi ve stok durumu.
+  işaretlemesi (JSON-LD) otomatik eklenir: fiyat, stok, kargo ve iade koşulları. Fiyatı girilmemiş
+  üründe bu işaret bulunmaz; fiyat girilince eklenir.
 
-> `.htaccess` dosyası `/sitemap.xml` ve `/llms.txt` adreslerini bu PHP dosyalarına
-> yönlendirir. Sunucunuzda `mod_rewrite` kapalıysa adresler `/sitemap.php` ve
-> `/llms.php` olarak da çalışır.
+> Bu adresler için sunucuda `mod_rewrite` açık olmalıdır (cPanel’de açıktır).
 
 ---
 

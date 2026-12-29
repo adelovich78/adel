@@ -26,20 +26,36 @@ function page_lang(?string $set = null): string
     return $l;
 }
 
-function page_head(string $title, string $desc = '', bool $noindex = false, string $ekCss = '', string $kanonik = ''): void
+/**
+ * $kanonik : sayfanın kalıcı adresi (Türkçe hâli, tam adres).
+ * $ek      : 'iki_dil' => sayfanın ?lang=en hâli de var · 'resim' => paylaşım görseli · 'baslik' => tam başlık
+ */
+function page_head(string $title, string $desc = '', bool $noindex = false, string $ekCss = '', string $kanonik = '', array $ek = []): void
 {
     $c  = cfg('company');
     $en = page_lang() === 'en';
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    $full = $title . ' — ' . $c['brand'];
+    $full = $ek['baslik'] ?? $title . ' — ' . $c['brand'];
+    $dil = '';
+    if ($kanonik !== '' && !empty($ek['iki_dil'])) {
+        $ing = $kanonik . (str_contains($kanonik, '?') ? '&' : '?') . 'lang=en';
+        $dil = '<link rel="alternate" hreflang="tr" href="' . e($kanonik) . '"><link rel="alternate" hreflang="en" href="' . e($ing)
+            . '"><link rel="alternate" hreflang="x-default" href="' . e($kanonik) . '">';
+        if ($en) $kanonik = $ing;
+    }
     echo '<!doctype html><html lang="' . ($en ? 'en' : 'tr') . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . e($full) . '</title>'
         . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '')
         . ($noindex ? '<meta name="robots" content="noindex, nofollow">' : '')
-        . ($kanonik !== '' ? '<link rel="canonical" href="' . e($kanonik) . '">' : '')
+        . ($kanonik !== '' ? '<link rel="canonical" href="' . e($kanonik) . '">' . $dil
+            . '<meta property="og:type" content="website"><meta property="og:site_name" content="' . e($c['brand']) . '"><meta property="og:locale" content="' . ($en ? 'en_US' : 'tr_TR') . '">'
+            . '<meta property="og:title" content="' . e($title) . '"><meta property="og:url" content="' . e($kanonik) . '">'
+            . ($desc !== '' ? '<meta property="og:description" content="' . e($desc) . '">' : '')
+            . '<meta property="og:image" content="' . e(site_url($ek['resim'] ?? '/icon-512.png')) . '">'
+            . '<meta name="twitter:card" content="' . (isset($ek['resim']) ? 'summary_large_image' : 'summary') . '">' : '')
         . '<meta name="theme-color" content="#0a1630">'
         . '<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("yom-theme");'
         . 'if(t!=="light"&&t!=="dark"){t="dark";}d.setAttribute("data-theme",t);d.style.colorScheme=t;'
@@ -120,6 +136,9 @@ function page_foot(): void
         . '<a href="#" data-cookie-prefs>' . ($en ? 'Cookie preferences' : 'Çerez tercihleri') . '</a>'
         . '<a class="ftadmin" href="/admin/" rel="nofollow">' . ($en ? 'Admin panel' : 'Yönetim paneli') . '</a></div></div>'
         . '</div>'
+        . '<div class="ftkat"><b>' . ($en ? 'Categories' : 'Kategoriler') . '</b><div class="ftlinks">' . dizin_baglantilari($en, 12)
+        . '<a href="/kategori/' . ($en ? '?lang=en' : '') . '">' . ($en ? 'All categories and brands' : 'Tüm kategoriler ve markalar') . '</a>'
+        . '<a href="/silecek/">' . ($en ? 'Wiper finder' : 'Silecek bulucu') . '</a><a href="/aku/">' . ($en ? 'Battery finder' : 'Akü bulucu') . '</a></div></div>'
         . '<p class="ftc">© ' . date('Y') . ' ' . e(seller_name() ?: $c['brand']) . ' · Tüm hakları saklıdır. Bu site üzerinden yapılan satışlar 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerine tabidir.</p>'
         . webina_credit()
         . '</div></footer><script src="/site-extras.js?v=' . YOM_VERSION . '" defer></script></body></html>';
@@ -244,6 +263,7 @@ html[data-theme="dark"] .steps li.on{background:var(--amber);color:#1b1300;borde
 .ft b{color:var(--ft-head);display:block;margin-bottom:8px;font-family:Sora}
 .ftcols{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}
 @media(max-width:760px){.ftcols{grid-template-columns:1fr}}
+.ftkat{margin-top:24px}
 .ftlinks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .ft a{color:var(--ft-fg);text-decoration:none}.ft a:hover{color:var(--ft-head);text-decoration:underline}
 .ftc{border-top:1px solid var(--ft-rule);margin-top:22px;padding-top:16px;color:var(--ft-c);font-size:12.5px}

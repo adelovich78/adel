@@ -171,6 +171,8 @@ function seller_name(): string
 function site_url(string $path = '/'): string
 {
     $host = $_SERVER['HTTP_HOST'] ?? parse_url((string)cfg('company.web'), PHP_URL_HOST) ?? 'localhost';
+    // Alan adının her yazımı (www'li, http'li) tek adrese bağlanır; test sunucuları kendi adresinde kalır.
+    if (preg_match('/^(www\.)?yildizotomarket\.com$/i', $host)) return 'https://yildizotomarket.com' . $path;
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     return ($https ? 'https://' : 'http://') . $host . $path;
 }

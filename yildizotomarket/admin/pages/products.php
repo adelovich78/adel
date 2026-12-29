@@ -452,7 +452,7 @@ function render_product(array $CFG): void
         . '<input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . h($p['id'] ?? '') . '">'
         . '<input type="hidden" name="back" value="' . ($isNew ? 'p=product' : 'p=product&id=' . h(urlencode((string)$id))) . '">';
     if (!$isNew && $id !== '') {
-        echo '<p class="hint" style="margin:0 0 14px">Ürün sayfası: <a href="/urun/?id=' . h(rawurlencode((string)$id))
+        echo '<p class="hint" style="margin:0 0 14px">Ürün sayfası: <a href="' . h(urun_url((string)$id))
             . '" target="_blank" rel="noopener">sitede nasıl göründüğüne bakın ↗</a></p>';
     }
 

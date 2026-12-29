@@ -1,13 +1,30 @@
 # Yıldız Oto Market — configuration Apache (cPanel)
-DirectoryIndex index.html index.php
+# Ana sayfayı anasayfa.php sunar (index.html + güncel katalog)
+DirectoryIndex anasayfa.php index.html index.php
 Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Forcer HTTPS (décommenter une fois le certificat SSL/AutoSSL actif)
-  # RewriteCond %{HTTPS} off
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Tek adres : http:// ve www. → https://yildizotomarket.com
+  # Dört koşul birlikte : sunucu HTTPS'i hangi yolla bildirirse bildirsin döngü oluşmaz.
+  # .well-known : sertifika yenilemesi (AutoSSL) yönlendirilmez.
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{HTTP_HOST} ^www\.yildizotomarket\.com(:\d+)?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://yildizotomarket.com%{REQUEST_URI} [L,R=301]
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{HTTP_HOST} ^yildizotomarket\.com(:\d+)?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{ENV:HTTPS} !=on
+  RewriteCond %{SERVER_PORT} !=443
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://yildizotomarket.com%{REQUEST_URI} [L,R=301]
+
+  # Ana sayfanın dosya adıyla yazılmış hâlleri
+  RewriteCond %{THE_REQUEST} ^[A-Z]+\s/(index\.html|anasayfa\.php)[?\s]
+  RewriteRule ^ / [L,R=301]
 
   # Les données de la boutique ne sont jamais servies directement
   RewriteRule ^shop-data/(?!uploads/).* - [F,L]
@@ -15,6 +32,14 @@ Options -Indexes
   # Plan du site et fiche llms.txt générés dynamiquement (dates et catalogue à jour)
   RewriteRule ^sitemap\.xml$ /sitemap.php [L]
   RewriteRule ^llms\.txt$ /llms.php [L]
+  RewriteRule ^llms-full\.txt$ /llms.php?tam=1 [L]
+
+  # Kategori, marka ve araç sayfaları
+  RewriteRule ^kategori/([a-z0-9-]+)/?$ /kategori/index.php?k=$1 [L,QSA]
+  RewriteRule ^kategori/([a-z0-9-]+)/([a-z0-9-]+)/?$ /kategori/index.php?k=$1&a=$2 [L,QSA]
+  RewriteRule ^marka/?$ /kategori/ [L,R=301]
+  RewriteRule ^marka/([a-z0-9-]+)/?$ /kategori/index.php?m=$1 [L,QSA]
+  RewriteRule ^silecek/([a-z0-9-]+)/([a-z0-9-]+)/?$ /silecek/index.php?marka=$1&model=$2 [L,QSA]
 
   # Fiche produit : /urun/<identifiant> → /urun/index.php?id=<identifiant>
   # Les deux conditions sont indispensables : sans elles, /urun/index.php
@@ -28,10 +53,10 @@ Options -Indexes
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^shop-data/uploads/k/(320|560|logo)/([A-Za-z0-9._-]+)$ /api/kucuk.php?b=$1&f=$2 [L]
 
-  # Site d'une page : toute URL inexistante renvoie vers l'accueil
+  # URL inexistante : vraie page 404 (une redirection vers l'accueil est une « soft 404 » pour Google)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ / [L,R=302]
+  RewriteRule ^ /404.php [L]
 </IfModule>
 
 # Compression
@@ -89,5 +114,5 @@ Options -Indexes
   AddType application/xml .xml
 </IfModule>
 
-# Page d'erreur : renvoi vers l'accueil
-ErrorDocument 404 /index.html
+# Page d'erreur
+ErrorDocument 404 /404.php

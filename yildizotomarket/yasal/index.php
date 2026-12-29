@@ -8,7 +8,7 @@ $slug = (string)($_GET['s'] ?? '');
 if (!isset($docs[$slug])) $slug = '';
 
 if ($slug === '') {
-    page_head('Yasal bilgiler', 'KVKK aydınlatma metni, mesafeli satış sözleşmesi, iade ve teslimat koşulları.');
+    page_head('Yasal bilgiler', 'KVKK aydınlatma metni, mesafeli satış sözleşmesi, iade ve teslimat koşulları.', false, '', site_url('/yasal/'));
     echo '<div class="card"><h1>Yasal bilgiler</h1>'
         . '<p class="lead">Mağazamızdan yapılan satışlar 6502 sayılı Tüketicinin Korunması Hakkında Kanun, Mesafeli Sözleşmeler Yönetmeliği, 6563 sayılı Elektronik Ticaret Kanunu ve 6698 sayılı KVKK hükümlerine tabidir.</p>'
         . '<div class="toc">';
@@ -19,7 +19,7 @@ if ($slug === '') {
 }
 
 $doc = legal_html($slug);
-page_head($doc['title'], $doc['title'] . ' — ' . (string)cfg('company.brand'));
+page_head($doc['title'], $doc['title'] . ' — ' . (string)cfg('company.brand'), false, '', site_url('/yasal/?s=' . rawurlencode($slug)));
 echo '<div class="toc">';
 foreach ($docs as $k => $label) echo '<a href="?s=' . e($k) . '"' . ($k === $slug ? ' class="on"' : '') . '>' . e($label) . '</a>';
 echo '</div>';

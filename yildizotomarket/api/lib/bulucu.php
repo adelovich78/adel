@@ -20,6 +20,8 @@ const BULUCU_CSS = <<<'CSS'
 .slc-n{margin-top:22px}
 .slc-n p:last-child{margin:0}
 .slc-d{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.slc-t{margin-top:22px}.slc-t h3{margin:16px 0 4px;font-size:15px}
+.slc-t p{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;font-size:14px}.slc-t a{padding:4px 0}
 @media(max-width:860px){.slc-form{grid-template-columns:1fr}.slc-l{grid-template-columns:1fr}}
 @media(max-width:420px){.slc-f{width:88px;height:116px}.slc-k{padding:13px;gap:13px}}
 CSS;

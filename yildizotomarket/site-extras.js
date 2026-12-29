@@ -27,9 +27,18 @@
   // PHP sayfaları (ürün sayfası) localStorage'ı okuyamaz; dil tercihi bu yüzden
   // ayrıca çereze yazılır. Zorunlu bir çerezdir: hiçbir takip yapmaz.
   var sonDil = null;
+  // Ana sayfanın altındaki kategori bağlantıları sunucudan Türkçe gelir.
+  function dizinDili(en) {
+    var l = document.querySelectorAll('#yom-dizin [data-en]');
+    for (var i = 0; i < l.length; i++) {
+      if (!l[i].hasAttribute('data-tr')) l[i].setAttribute('data-tr', l[i].textContent);
+      l[i].textContent = l[i].getAttribute(en ? 'data-en' : 'data-tr');
+    }
+  }
   function dilCerezi() {
     var d = lang();
     if (d === sonDil) return;
+    dizinDili(d === 'en');
     var ilk = sonDil === null;
     sonDil = d;
     try { document.cookie = LANG_KEY + '=' + d + ';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
@@ -757,52 +766,6 @@
     else setTimeout(f, 60);
   }
 
-  // ---------- Ürün yapılandırılmış verisi (SEO / yapay zekâ) ----------
-  // Katalog admin panelinden değiştiği için JSON-LD, API'den okunarak üretilir.
-  function productSchema() {
-    if (onShopPage || document.getElementById('yom-ld')) return;
-    katalog()
-      .then(function (d) {
-        var list = (d && d.products) || [];
-        if (!list.length || document.getElementById('yom-ld')) return;
-        var items = [];
-        for (var i = 0; i < list.length && i < 60; i++) {
-          var p = list[i];
-          var name = (p.name && (p.name.tr || p.name.en)) || '';
-          if (!name || !(p.price > 0)) continue;
-          var item = {
-            '@type': 'Product',
-            name: name,
-            image: location.origin + (p.img || ''),
-            sku: p.sku || p.id,
-            offers: {
-              '@type': 'Offer',
-              price: String(p.price),
-              priceCurrency: 'TRY',
-              availability: p.stock_state === 'out' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-              url: location.origin + '/#store'
-            }
-          };
-          if (p.brand) item.brand = { '@type': 'Brand', name: p.brand };
-          if (p.cat && p.cat.tr) item.category = p.cat.tr;
-          items.push({ '@type': 'ListItem', position: items.length + 1, item: item });
-        }
-        if (!items.length) return;
-        var el = document.createElement('script');
-        el.type = 'application/ld+json';
-        el.id = 'yom-ld';
-        el.textContent = JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          name: 'Yıldız Oto Market ürün kataloğu',
-          numberOfItems: items.length,
-          itemListElement: items
-        });
-        document.head.appendChild(el);
-      })
-      .catch(function () {});
-  }
-
   // ---------- Montaj ----------
   // ---------- Mağaza: hızlı arama ve filtreler ----------
   // Vitrin derlenmiş React olduğu için kartların kendisine dokunulmaz:
@@ -1451,7 +1414,7 @@
       if (sepetDugmesi && !(p.variants && p.variants.length > 1)) return;
       ev.preventDefault();
       ev.stopPropagation();
-      location.href = '/urun/?id=' + encodeURIComponent(p.id) + (lang() === 'en' ? '&lang=en' : '');
+      location.href = '/urun/' + encodeURIComponent(p.id) + (lang() === 'en' ? '?lang=en' : '');
     }, true);
   }
 
@@ -1916,7 +1879,6 @@
     userBtn();
     themeBtn();
     topBtn();
-    productSchema();
     aramaKur();
   }
 

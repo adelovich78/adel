@@ -31,7 +31,7 @@ page_head(
     $t('Araç markanızı, modelini ve yılını seçin; aracınıza uygun aküleri fotoğrafı ve fiyatıyla görün.',
        'Choose your car make, model and year to see suitable batteries with photo and price.'),
     false, BULUCU_CSS . '.slc-form .btn{width:100%}.aku-form{grid-template-columns:repeat(3,minmax(0,1fr))}.aku-form .btn{grid-column:1/-1}.aku-f{height:112px}.slc-p i{display:block;font:600 13px/1.4 Manrope,sans-serif;color:var(--muted)}.slc-p i.ver{color:var(--ok)}'
-        . '@media(max-width:860px){.aku-form{grid-template-columns:repeat(2,minmax(0,1fr))}}', site_url('/aku/')
+        . '@media(max-width:860px){.aku-form{grid-template-columns:repeat(2,minmax(0,1fr))}}', site_url('/aku/'), ['iki_dil' => true]
 );
 
 echo '<h1>' . e($t('Aracınıza uygun aküyü bulun', 'Find the right battery for your car')) . '</h1>'
@@ -57,8 +57,8 @@ $kart = static function (array $a) use ($EN, $t): string {
     $ad = trim((string)($p['name'][$EN ? 'en' : 'tr'] ?? '')) ?: $p['name']['tr'];
     $fiyat = pricing($p)['final'];
     $d = depozito($p);
-    return '<a class="slc-k" href="/urun/?id=' . e(rawurlencode($p['id'])) . ($EN ? '&amp;lang=en' : '') . '">'
-        . '<span class="slc-f aku-f"><img src="' . e(kucuk_url($p['img'])) . '" alt="" loading="lazy" decoding="async"></span>'
+    return '<a class="slc-k" href="' . e(urun_url($p['id'], $EN)) . '">'
+        . '<span class="slc-f aku-f"><img src="' . e(kucuk_url($p['img'])) . '" alt="' . e($ad) . '" loading="lazy" decoding="async"></span>'
         . '<span class="slc-b"><b>' . e($ad) . '</b>'
         . '<span>' . $a['ah'] . ' Ah' . ($a['cca'] ? ' · ' . $a['cca'] . ' A' : '') . ($a['efb'] ? ' · EFB' : '') . ($a['agm'] ? ' · AGM' : '') . '</span>'
         . ($a['jis'] ? '<span class="slc-u">' . e($t('Japon tipi kasa: eski akünüz de böyleyse seçin.', 'Japanese type case: choose it only if your old battery is the same.')) . '</span>' : '')
