@@ -7,7 +7,7 @@
 declare(strict_types=1);
 
 define('YOM_LIB', 1);
-define('YOM_VERSION', '9.27');
+define('YOM_VERSION', '9.28');
 
 define('SITE_ROOT', dirname(__DIR__));
 define('DATA_DIR', SITE_ROOT . '/shop-data');
@@ -19,6 +19,7 @@ define('CUSTOM_CATS_FILE', DATA_DIR . '/categories.json');
 define('HIDDEN_CATS_FILE', DATA_DIR . '/categories-hidden.json');
 define('ORDERS_FILE',      DATA_DIR . '/orders.json');
 define('SUBSCRIBERS_FILE', DATA_DIR . '/subscribers.json');
+define('REVIEWS_FILE',     DATA_DIR . '/reviews.json');
 define('ACCOUNTS_FILE',    DATA_DIR . '/accounts.json');
 define('SETTINGS_FILE',    DATA_DIR . '/settings.json');
 define('COUNTERS_FILE',    DATA_DIR . '/counters.json');
@@ -182,6 +183,7 @@ require __DIR__ . '/lib/silecek.php';
 require __DIR__ . '/lib/aku.php';
 require __DIR__ . '/lib/bulucu.php';
 require __DIR__ . '/lib/orders.php';
+require __DIR__ . '/lib/yorum.php';
 require __DIR__ . '/lib/subscribers.php';
 require __DIR__ . '/lib/accounts.php';
 require __DIR__ . '/lib/adres.php';

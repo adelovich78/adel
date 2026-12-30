@@ -185,6 +185,7 @@ function mail_order_status(array $o, string $note = ''): bool
         . ($note !== '' ? '<p style="margin:0 0 14px;color:#6b7590">' . nl2br(e($note)) . '</p>' : '')
         . ($track !== '' ? '<p style="margin:0 0 14px"><b>Kargo takip no:</b> ' . e($track)
             . ($link ? '<br><a href="' . e($link) . '" style="color:#2c4178">Gönderiyi sorgula</a>' : '') . '</p>' : '')
+        . ($st === 'delivered' ? yorum_daveti($o) : '')
         . order_items_table($o)
         . '<p style="margin:18px 0 0"><a href="' . e(order_public_url($o)) . '" style="display:inline-block;background:#f2a516;color:#1b1300;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px">Sipariş detayı</a></p>';
     return send_mail((string)$o['customer']['email'], status_label($st) . ' · ' . $o['no'], $body, (string)cfg('company.email'));

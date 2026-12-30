@@ -531,6 +531,22 @@ azaltamazsınız.
 **CSV indir** düğmesi, görüntülenen listeyi Excel’de açılabilecek bir dosya
 olarak indirir. Mali müşavirinize göndermek için kullanabilirsiniz.
 
+### 6.6 Ürün yorumları
+
+Bir siparişi **Teslim edildi** yapıp e-posta kutusunu işaretli bırakırsanız müşteriye giden
+e-postada aldığı her ürün için yıldızlar çıkar. Müşteri yıldıza dokunur, isterse birkaç cümle
+yazar. E-postayı kaçıran müşteri aynı düğmeyi **Sipariş takibi** ve **Hesabım** sayfalarında bulur.
+
+Yeni yorum size e-postayla bildirilir ve üst menüdeki **Yorumlar** sayfasında onayınızı bekler:
+
+- **Yayımla** — yorum ürün sayfasında görünür, puan ortalamasına ve Google verisine katılır.
+- **Geri çevir** — nedenini listeden seçin; müşteriye otomatik bildirilir, düzeltip yeniden yazabilir.
+- **Mağaza yanıtı** — yorumun altında herkese görünür. Sorun çözüldüyse buraya yazın.
+
+> **Olumsuz yorum, olumsuz olduğu için geri çevrilemez.** Yönetmelik (m.28/B) olumlu ve olumsuz
+> yorumların ayrım yapılmadan en az bir yıl yayında kalmasını ister. Kendi ürününüze yorum
+> yazmayın, yorum karşılığında indirim ya da hediye vermeyin.
+
 ---
 
 ## 7. Müşteriler (üyelik hesapları)

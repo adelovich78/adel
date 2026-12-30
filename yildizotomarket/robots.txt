@@ -10,6 +10,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /yorum/
 Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/
@@ -43,6 +44,7 @@ Disallow: /admin/
 Disallow: /shop-data/
 Disallow: /siparis/
 Disallow: /siparis-takip/
+Disallow: /yorum/
 Disallow: /hesap/
 Disallow: /abonelik/
 Disallow: /odeme/

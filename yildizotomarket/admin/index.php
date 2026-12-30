@@ -93,7 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'l
 }
 
 // ---------- Routage ----------
-$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'customers', 'subscribers', 'settings', 'legal', 'password', 'excel', 'webp', 'brands'];
+$pages = ['dashboard', 'products', 'product', 'categories', 'orders', 'order', 'reviews', 'customers', 'subscribers', 'settings', 'legal', 'password', 'excel', 'webp', 'brands'];
 $page = (string)($_GET['p'] ?? 'dashboard');
 if (!in_array($page, $pages, true)) $page = 'dashboard';
 $module = in_array($page, ['product', 'products'], true) ? 'products'
@@ -133,7 +133,7 @@ if (isset($_GET['xlsx'])) {
 // ---------- Affichage ----------
 $titles = [
     'dashboard' => 'Özet', 'products' => 'Ürünler', 'product' => 'Ürün', 'categories' => 'Kategoriler',
-    'orders' => 'Siparişler', 'order' => 'Sipariş', 'customers' => 'Müşteriler', 'subscribers' => 'Aboneler',
+    'orders' => 'Siparişler', 'order' => 'Sipariş', 'reviews' => 'Yorumlar', 'customers' => 'Müşteriler', 'subscribers' => 'Aboneler',
     'settings' => 'Ayarlar', 'legal' => 'Yasal metinler', 'password' => 'Şifre',
     'excel' => 'Excel ile güncelle', 'webp' => 'Fotoğraf dönüştürücü', 'brands' => 'Markalar',
 ];

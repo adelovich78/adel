@@ -254,10 +254,14 @@ function order_detail_html(array $o): string
             . ($link ? ' · <a href="' . e($link) . '" target="_blank" rel="noopener">Gönderiyi sorgula ↗</a>' : '') . '</div>';
     }
 
+    $yazilir = yorumlanabilir($o);
+    $yazilan = $yazilir ? siparis_yorumlari((string)$o['no']) : [];
     $h .= '<table class="items">';
     foreach ((array)$o['items'] as $it) {
         $h .= '<tr><td><b>' . e((string)$it['name']) . '</b>' . ((string)$it['size'] !== '' ? '<div class="muted">' . e((string)$it['size']) . '</div>' : '')
-            . (($dn = depozito_notu((float)($it['deposit'] ?? 0))) !== '' ? '<div class="muted">' . e($dn) . '</div>' : '') . '</td>'
+            . (($dn = depozito_notu((float)($it['deposit'] ?? 0))) !== '' ? '<div class="muted">' . e($dn) . '</div>' : '')
+            . (isset($yazilir[(string)$it['id']]) ? '<div style="margin-top:8px"><a class="btn ' . (isset($yazilan[(string)$it['id']]) ? 'ghost' : 'amber') . ' sm" href="' . e(yorum_url($o, (string)$it['id'])) . '">'
+                . (isset($yazilan[(string)$it['id']]) ? 'Yorumunuzu görün' : '★ Ürünü değerlendir') . '</a></div>' : '') . '</td>'
             . '<td style="text-align:center">' . (int)$it['qty'] . ' adet</td>'
             . '<td style="text-align:right"><b>' . e(money_tl((float)$it['line'])) . '</b></td></tr>';
     }

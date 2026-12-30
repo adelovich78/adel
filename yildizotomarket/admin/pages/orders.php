@@ -204,6 +204,7 @@ function render_order(array $CFG): void
         . '<div><label>Müşteriye not (isteğe bağlı)</label><input type="text" name="note" maxlength="300" placeholder="örn. Ürününüz yarın kargoya verilecek."></div>'
         . '</div>'
         . '<label class="chk"><input type="checkbox" name="notify" value="1" checked> Müşteriye bilgilendirme e-postası gönder</label>'
+        . '<p class="muted" style="margin:2px 0 6px">“Teslim edildi” e-postasında müşteriden aldığı ürünleri değerlendirmesi de istenir.</p>'
         . '<label class="chk"><input type="checkbox" name="restock" value="1"> İptal / iade durumunda ürünleri stoğa geri ekle</label>'
         . '<button class="btn" style="margin-top:8px">Durumu kaydet</button></form>';
 

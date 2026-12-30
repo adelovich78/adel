@@ -293,7 +293,9 @@ function acc_export(array $acc): array
     }
     $sub = sub_find((string)$acc['email']);
     if ($sub) unset($sub['token']);
-    return ['hesap' => $a, 'siparisler' => $orders, 'bulten' => $sub, 'olusturma' => date('c')];
+    $no = array_column($orders, 'no');
+    $yorum = array_values(array_filter(yorumlar_yukle(), static fn(array $y): bool => in_array($y['order'], $no, true)));
+    return ['hesap' => $a, 'siparisler' => $orders, 'yorumlar' => $yorum, 'bulten' => $sub, 'olusturma' => date('c')];
 }
 
 /**

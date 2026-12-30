@@ -441,6 +441,7 @@ function admin_nav(string $page): string
         'categories'  => 'Kategoriler',
         'brands'      => 'Markalar',
         'orders'      => 'Siparişler',
+        'reviews'     => 'Yorumlar',
         'customers'   => 'Müşteriler',
         'subscribers' => 'Aboneler',
         'settings'    => 'Ayarlar',
@@ -448,10 +449,11 @@ function admin_nav(string $page): string
         'excel'       => 'Excel ile güncelle',
         'webp'        => 'Fotoğraf dönüştürücü',
     ];
-    $new = count(array_filter(orders_load(), fn($o) => ($o['status'] ?? '') === 'new'));
+    $new = ['orders' => count(array_filter(orders_load(), fn($o) => ($o['status'] ?? '') === 'new')),
+        'reviews' => count(array_filter(yorumlar_yukle(), fn($y) => $y['status'] === 'pending'))];
     $out = '';
     foreach ($items as $k => $label) {
-        $cnt = ($k === 'orders' && $new > 0) ? ' <i class="n">' . $new . '</i>' : '';
+        $cnt = !empty($new[$k]) ? ' <i class="n">' . $new[$k] . '</i>' : '';
         $cur = str_starts_with($page, $k) || ($k === 'products' && $page === 'product') || ($k === 'orders' && $page === 'order');
         $out .= '<a class="' . ($cur ? 'on' : '') . '" href="' . admin_url(['p' => $k]) . '">' . h($label) . $cnt . '</a>';
     }

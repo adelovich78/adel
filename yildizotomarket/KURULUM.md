@@ -232,6 +232,7 @@ assets/fonts/          Yazı tipleri (Manrope, Sora) — Google'dan değil, site
 api/kucuk.php          Ürün fotoğraflarının küçük kopyaları (shop-data/uploads/k/, kendiliğinden oluşur)
 anasayfa.php           Ana sayfa: index.html + güncel ürünler, kategori bağlantıları ve Google verisi
 kategori/              /kategori/… ve /marka/… sayfaları — katalogdan kendiliğinden oluşur
+yorum/                 Müşterinin teslim aldığı ürünleri değerlendirdiği sayfa (api/lib/yorum.php)
 404.php                Olmayan adresler için "Sayfa bulunamadı" sayfası
 api/lib/seo.php        Kategori tanıtım metinleri, kalıcı adresler ve yapılandırılmış veri
 sitemap.php            /sitemap.xml olarak sunulur — kategori, marka, araç ve ürün sayfaları

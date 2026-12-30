@@ -90,6 +90,21 @@ border-radius:12px;text-decoration:none;color:var(--fg);font-size:14px;font-weig
 .urn-si p{margin:0 0 12px}
 .urn-liste{margin:0;padding-left:20px}
 .urn-liste li{margin:0 0 10px;line-height:1.7}
+.urn-puan{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}
+.urn-puan .yz{font-size:18px}
+.urn-puan:hover span:last-child{text-decoration:underline}
+.yr-ozet{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin:0 0 20px}
+.yr-ozet>div>b{display:block;font:800 40px/1 Sora,sans-serif}
+.yr-ozet .yz{font-size:20px;margin:8px 0 4px}
+.yr-dag{flex:1;min-width:220px;max-width:340px;margin:0;font-size:13px}
+.yr-dag div{display:flex;align-items:center;gap:8px}
+.yr-dag i{flex:1;height:7px;border-radius:9px;background:linear-gradient(90deg,var(--amber) var(--y),var(--line) var(--y))}
+.yr-dag span{width:26px;text-align:right;color:var(--muted)}
+.yr{border-top:1px solid var(--line);padding:16px 0}
+.yr p{white-space:pre-line;overflow-wrap:anywhere;margin:8px 0 0!important}
+.yr small{color:var(--muted);font-size:13px;margin-left:8px}
+.yr-yanit{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--amber);background:var(--card);border-radius:0 10px 10px 0}
+.yr-kural{margin:18px 0 0;color:var(--muted);font-size:14px}.yr-kural summary{cursor:pointer;font-weight:700}.yr-kural li{margin:0 0 6px}
 .urn-tablo{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
 .urn-tablo th,.urn-tablo td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 .urn-tablo th{width:190px;color:var(--muted);font-weight:600}
@@ -217,6 +232,17 @@ function urun_js(string $id, int $maxQ): string
     });
   });
 
+  // Başlığın altındaki yıldızlar yorum sekmesini açar.
+  function yorumAc(e){
+    if (e) e.preventDefault();
+    var b = document.querySelector('[data-sek=yorum]');
+    b.click();
+    b.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
+  var puan = document.querySelector('.urn-puan');
+  if (puan) puan.addEventListener('click', yorumAc);
+  if (location.hash === '#yorumlar') yorumAc();
+
   // Adreste ?lang= varsa vitrin de aynı dile geçsin: tercih burada yazılır.
   try {
     if (/[?&]lang=/.test(location.search)) localStorage.setItem('yildiz-lang', U.dil);
@@ -332,8 +358,10 @@ if ($adas) {
         break;
     }
 }
+$yorumlar = urun_yorumlari($p['id']);
+$ortalama = $yorumlar ? array_sum(array_column($yorumlar, 'stars')) / count($yorumlar) : 0.0;
 $ozet = kisalt($desc, 158) ?: $ad . ' — ' . (string)cfg('company.brand');
-page_head($baslik, $baslik === $ad ? $ozet : kisalt($baslik . '. ' . $desc, 158), false, URUN_KART_CSS . urun_css(),
+page_head($baslik, $baslik === $ad ? $ozet : kisalt($baslik . '. ' . $desc, 158), false, URUN_KART_CSS . YILDIZ_CSS . urun_css(),
     site_url(urun_url($p['id'])), ['iki_dil' => true, 'resim' => $fotolar[0] ?: '/icon-512.png']);
 
 // ---------- Yol çizgisi (breadcrumb) ----------
@@ -391,6 +419,9 @@ if ($p['brand'] !== '') $kod[] = e(ut('Marka', 'Brand')) . ': <b>' . (isset(mark
 if ($p['sku'] !== '')   $kod[] = e(ut('Stok kodu', 'Item code')) . ': <b>' . e($p['sku']) . '</b>';
 if ($p['size'] !== '')  $kod[] = e($p['size']);
 echo implode(' &nbsp;·&nbsp; ', $kod) . '</p>';
+echo '<a class="urn-puan" href="#yorumlar">' . yildiz($ortalama) . '<span>' . e($yorumlar
+    ? number_format($ortalama, 1, $EN ? '.' : ',', '') . ' · ' . count($yorumlar) . ($EN ? (count($yorumlar) === 1 ? ' review' : ' reviews') : ' yorum')
+    : ut('Henüz yorum yok', 'No reviews yet')) . '</span></a>';
 
 // Fiyatı girilmemiş ürün: rakam yerine arama daveti. Ürün sayfada kalır,
 // aramadan ve Google'dan bulunur; yalnızca satın alma kapalıdır.
@@ -516,6 +547,7 @@ echo '</div></div>';   // .urn-bilgi / .urn-ust
 // ---------- Sekmeler ----------
 $sekmeler = [
     'ozellik' => ut('Ürün Özellikleri', 'Product Details'),
+    'yorum'   => ut('Yorumlar', 'Reviews') . ' (' . count($yorumlar) . ')',
     'odeme'   => ut('Ödeme Seçenekleri', 'Payment Options'),
     'teslim'  => ut('Teslimat ve İade', 'Delivery and Returns'),
     'benzer'  => ut('Benzer Ürünler', 'Similar Products'),
@@ -552,6 +584,28 @@ if ($tablo) {
     echo '</tbody></table>';
 }
 echo '</section>';
+
+// Yorumlar (yalnızca satın alanlar; bkz. api/lib/yorum.php)
+echo '<section class="urn-si" id="sek-yorum" role="tabpanel">';
+if ($yorumlar) {
+    $adet = array_count_values(array_column($yorumlar, 'stars'));
+    echo '<div class="yr-ozet"><div><b>' . number_format($ortalama, 1, $EN ? '.' : ',', '') . '</b>' . yildiz($ortalama)
+        . '<div class="muted">' . count($yorumlar) . ' ' . e(ut('doğrulanmış yorum', 'verified reviews')) . '</div></div><div class="yr-dag">';
+    for ($i = 5; $i >= 1; $i--) echo '<div>' . $i . ' ★<i style="--y:' . round(($adet[$i] ?? 0) * 100 / count($yorumlar)) . '%"></i><span>' . ($adet[$i] ?? 0) . '</span></div>';
+    echo '</div></div>';
+    foreach ($yorumlar as $i => $y) {
+        if ($i === 10) echo '<details><summary>' . e(ut('Diğer yorumlar', 'More reviews')) . ' (' . (count($yorumlar) - 10) . ')</summary>';
+        echo '<article class="yr">' . yildiz((float)$y['stars']) . '<small><b>' . e($y['name']) . '</b> · ' . e(date('d.m.Y', strtotime($y['created'])))
+            . ' · ' . e(ut('Bu ürünü satın aldı', 'Bought this product')) . '</small>' . ($y['text'] !== '' ? '<p>' . e($y['text']) . '</p>' : '')
+            . ($y['reply'] !== '' ? '<div class="yr-yanit"><b>' . e((string)cfg('company.brand')) . '</b><p>' . e($y['reply']) . '</p></div>' : '') . '</article>';
+    }
+    if (count($yorumlar) > 10) echo '</details>';
+} else {
+    echo '<p>' . e(ut('Bu ürün için henüz yorum yok.', 'There are no reviews for this product yet.')) . '</p>';
+}
+echo '<p style="margin:18px 0 0">' . e(ut('Bu ürünü bizden aldıysanız siparişinizden değerlendirebilirsiniz.', 'If you bought this product from us, you can review it from your order.'))
+    . '</p><p style="margin:10px 0 0"><a class="btn amber" href="/siparis-takip/">' . e(ut('Siparişimi bul ve değerlendir', 'Find my order and review')) . '</a></p>'
+    . yorum_kurallari($EN) . '</section>';
 
 // Ödeme
 echo '<section class="urn-si" id="sek-odeme" role="tabpanel"><ul class="urn-liste">';
@@ -634,6 +688,7 @@ if ($satilir) {
         'category' => $alt !== '' ? $kat . ' > ' . $alt : $kat,
         'brand' => $p['brand'] !== '' ? ['@type' => 'Brand', 'name' => $p['brand']] : null,
         'additionalProperty' => $ozellik,
+        ...ld_yorumlar($yorumlar),
         'offers' => [
             '@type' => 'Offer',
             'url' => site_url(urun_url($p['id'], $EN)),
