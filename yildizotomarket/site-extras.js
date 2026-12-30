@@ -45,6 +45,23 @@
     // Dil değişti: "Fiyat için arayın" / "Call for price" yazısı da çevrilsin.
     // (React kartı yeniden çizmezse metin eski dilde kalırdı.)
     if (!ilk && typeof araUygula === 'function') { try { araUygula(); } catch (e) {} }
+    if (!ilk) sabitDili();
+  }
+  // Sayfaya bir kez eklenen yazılar (marka şeridi, alt bant, çerez penceresi,
+  // başa dön düğmesi) dil değişince kendiliğinden çevrilmez; burada yenilenir.
+  function sabitDili() {
+    markaDili();
+    var x = document.getElementById('yom-x'), eski = x && x.querySelector('.yom-legal');
+    if (eski) {
+      var yeni = legalBar(), a = eski.querySelector('form'), b = yeni.querySelector('form');
+      b.email.value = a.email.value;                 // yazılmış adres silinmesin
+      b.consent.checked = a.consent.checked;
+      x.replaceChild(yeni, eski);
+      wireNews(x);
+    }
+    var c = document.getElementById('yom-cookie');
+    if (c) c.parentNode.replaceChild(cookieBanner(), c);
+    if (document.getElementById('yom-top')) topBtn();
   }
   var T = {
     tr: {
@@ -1768,6 +1785,17 @@
     baslat();
   }
 
+  // Şeridin başlığı ve logo ipuçları, seçili dilde
+  function markaDili() {
+    var bolum = document.querySelector('.yom-mrk');
+    if (!bolum) return;
+    var en = lang() === 'en', ad = en ? 'Brands we carry' : 'Çalıştığımız markalar';
+    bolum.setAttribute('aria-label', ad);
+    bolum.querySelector('.yom-mrk-b').textContent = ad;
+    var l = bolum.querySelectorAll('[data-marka]');
+    for (var i = 0; i < l.length; i++) l[i].title = l[i].getAttribute('data-marka') + (en ? ' products' : ' ürünleri');
+  }
+
   // Şeridi kurar. Logosu olan marka yoksa hiçbir şey eklenmez.
   var markaKuruldu = false;
   function markaSeridi() {
@@ -1786,10 +1814,8 @@
         m.forEach(function (x) { x.marka = x.url ? '' : markaBul(x.name); });
         var bolum = document.createElement('section');
         bolum.className = 'yom-mrk';
-        bolum.setAttribute('aria-label', lang() === 'en' ? 'Brands we carry' : 'Çalıştığımız markalar');
         var b = document.createElement('p');
         b.className = 'yom-mrk-b';
-        b.textContent = lang() === 'en' ? 'Brands we carry' : 'Çalıştığımız markalar';
         var pist = document.createElement('div');
         pist.className = 'yom-mrk-p';
         var yol = document.createElement('div');
@@ -1806,7 +1832,6 @@
             if (m[i].url) { kap.href = m[i].url; kap.target = '_blank'; kap.rel = 'noopener nofollow'; }
             else if (m[i].marka) {
               kap.href = '/?marka=' + encodeURIComponent(m[i].marka) + '#store';
-              kap.title = m[i].marka + (lang() === 'en' ? ' products' : ' ürünleri');
               kap.setAttribute('data-marka', m[i].marka);
             }
             if (k > 0) {
@@ -1852,6 +1877,7 @@
         bolum.appendChild(b);
         bolum.appendChild(pist);
         store.parentElement.insertBefore(bolum, store);
+        markaDili();
         markaKaydir(pist, yol);
         siradaki();
       })
@@ -1970,6 +1996,7 @@
       if (!onShopPage) bolumBaglantilari();
     });
     setInterval(dilCerezi, 1500); // dil değiştirilirse çerez de güncellenir
+    document.addEventListener('click', function () { setTimeout(dilCerezi, 60); });  // beklemeden
     document.addEventListener('click', function (ev) {
       var p = ev.target.closest('[data-cookie-prefs]');
       if (!p) return;
