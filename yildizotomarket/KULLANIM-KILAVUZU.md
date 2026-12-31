@@ -270,16 +270,19 @@ görebilirsiniz.
 ### 4.2 Fiyat ve stok değiştirme (hızlı yol)
 
 **Ürünler** listesinde fiyat ve stok kutuları doğrudan satır üzerinde
-düzenlenebilir. Birkaç ürünü değiştirip sayfanın altındaki
-**Fiyat ve stokları kaydet** düğmesine basmanız yeterlidir — tek tek ürün
-açmanıza gerek yoktur.
+düzenlenebilir. Değeri yazıp **Enter**’a basın ya da kutudan çıkın: hemen
+kaydedilir (kutu kısa süre yeşil olur), sayfa yerinden oynamaz.
+
+- Stok kutusuna adet yazılınca o ürünün **stok takibi kendiliğinden açılır**.
+- Kutu boşaltılırsa takip kapanır (kutuda — görünür).
+- **Düzenle** ile bir ürünü açıp kaydettiğinizde liste aynı ürünün satırına döner.
 
 ### 4.3 Stokta yok yapma
 
 İki yolu vardır:
 
-- **Stok adedini takip ediyorsanız:** ürün formunda *Stok adedini takip et*
-  kutusunu işaretleyin ve adedi girin. Her siparişte stok otomatik düşer;
+- **Stok adedini takip ediyorsanız:** listede stok kutusuna adedi yazın (ya da
+  ürün formunda *Stok adedini takip et* kutusunu işaretleyip adedi girin). Her siparişte stok otomatik düşer;
   sıfıra inince ürün “stokta yok” olur ve sipariş verilemez.
 - **Takip kullanmıyorsanız:** listede ürünün stok rozetine tıklayın ya da
   formdaki *Stokta yok olarak işaretle* kutusunu işaretleyin. Ürün sitede

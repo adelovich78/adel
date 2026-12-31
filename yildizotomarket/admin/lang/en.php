@@ -294,6 +294,8 @@ return [
 'Bu filtreye uyan ürün yok.' => 'No product matches this filter.',
 'Fiyat ve stokları kaydet' => 'Save prices and stock',
 'Fiyat ve stoklar kaydedildi.' => 'Prices and stock saved.',
+'Fiyatı veya stok adedini satırda yazıp Enter’a basın ya da kutudan çıkın: hemen kaydedilir. Stok kutusu boşsa o ürünün adedi takip edilmez.' => 'Type the price or the stock quantity in the row, then press Enter or leave the box: it is saved at once. If the stock box is empty, that product’s quantity is not tracked.',
+'Stok adedi (boş: takip yok)' => 'Stock quantity (empty: not tracked)',
 'Toplu fiyat ayarı' => 'Bulk price change',
 'Toplu indirim (kampanya)' => 'Bulk discount (campaign)',
 'Kapsam' => 'Scope',
@@ -981,6 +983,7 @@ return [
 'Seçilen ürünlerin kategorisi değişecek. Devam edilsin mi?' => 'The category of the selected products will change. Continue?',
 'Ürünü olmayan kategoriler listeden kaldırılacak. Devam edilsin mi?' => 'Categories with no product will be removed from the list. Continue?',
 
+'Kaydedilemedi. Yazdığınız değeri kontrol edin; doğruysa sayfayı yenileyip tekrar deneyin.' => 'Not saved. Check the value you typed; if it is correct, refresh the page and try again.',
 '\u2713 Fotoğraf hazır' => '\u2713 Photo ready',
 '\u2713 Ek fotoğraflar hazır' => '\u2713 Extra photos ready',
 'Dönüştürülüyor…' => 'Converting…',

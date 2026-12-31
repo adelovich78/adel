@@ -139,19 +139,41 @@ function handle_products(array $CFG): void
         }
         save_products($list);
         delete_product_uploads($eskiler ?? [], $list);
-        go('p=products');
+        // Listeye, süzgeç bozulmadan ve kaydedilen ürünün satırına dönülür.
+        go('p=products' . (!empty($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . '#u-' . rawurlencode($id));
 
     case 'price':                                            // prix et stock modifiés dans la liste
+        $hata = false; $son = null;
         foreach ((array)($_POST['prices'] ?? []) as $pid => $val) {
             $i = $idx((string)$pid);
             $v = price_in((string)$val);
-            if ($i !== null && $v !== null) $list[$i]['price'] = $v;
+            if ($i === null || $v === null) { $hata = true; continue; }
+            $list[$i]['price'] = $v; $son = $i;
         }
         foreach ((array)($_POST['stocks'] ?? []) as $pid => $val) {
             $i = $idx((string)$pid);
-            if ($i !== null && $val !== '' && is_numeric($val)) $list[$i]['stock'] = max(0, (int)$val);
+            $val = trim((string)$val);
+            if ($i === null || ($val !== '' && !preg_match('/^\d{1,6}$/', $val))) { $hata = true; continue; }
+            $son = $i;
+            if ($val === '') { $list[$i]['track_stock'] = false; continue; }   // boş kutu: takip yok
+            // Adet yazılınca takip açılır; elde ürün varsa “stokta yok” işareti kalkar.
+            if ((int)$val > 0 && (!$list[$i]['track_stock'] || $list[$i]['stock'] !== (int)$val)) $list[$i]['out_of_stock'] = false;
+            $list[$i]['track_stock'] = true;
+            $list[$i]['stock'] = (int)$val;
         }
-        save_products($list);
+        if ($son !== null) save_products($list);
+        if (!empty($_POST['anlik'])) {                       // tek kutu, sayfa yenilenmeden
+            while (ob_get_level()) ob_end_clean();
+            header('Content-Type: application/json; charset=utf-8');
+            $r = ['ok' => !$hata && $son !== null];
+            if ($r['ok']) {
+                $p = $list[$son];
+                [$sinif, $yazi] = stok_rozeti($p);
+                $r += ['fiyat' => money($p['price']), 'stok' => $p['track_stock'] ? (string)$p['stock'] : '', 'sinif' => $sinif, 'yazi' => t($yazi)];
+            }
+            echo json_encode($r, JSON_UNESCAPED_UNICODE);
+            exit;
+        }
         flash('Fiyat ve stoklar kaydedildi.');
         go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . satir_capasi());
 
@@ -220,7 +242,7 @@ function handle_products(array $CFG): void
             array_splice($list, $i + 1, 0, [$copy]);
             save_products($list);
             flash('Ürün kopyalandı; düzenleyip yayına alabilirsiniz.');
-            go('p=product&id=' . urlencode($nid));
+            go('p=product&id=' . urlencode($nid) . (!empty($_POST['back_q']) ? '&b=' . urlencode((string)$_POST['back_q']) : ''));
         }
         go('p=products');
 
@@ -234,8 +256,8 @@ function handle_products(array $CFG): void
             delete_product_uploads($eskiler, $list);
             flash('“' . h($n) . '” silindi.');
         }
-        // Silinen ürünün çapası kalmadı; en azından süzgeç korunur.
-        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : ''));
+        // Silinen satır artık yok: sayfadaki betik önceki kaydırma yerine döner.
+        go('p=products' . (isset($_POST['back_q']) ? '&' . (string)$_POST['back_q'] : '') . satir_capasi());
 
     case 'bulk':                                             // ajustement global des prix
         $pct = (float)str_replace(',', '.', (string)($_POST['pct'] ?? '0'));
@@ -308,6 +330,16 @@ function export_products(): void
         ];
     }
     csv_download('urunler-' . date('Y-m-d') . '.csv', $rows);
+}
+
+/** Listedeki stok rozeti: [sınıf, yazı]. */
+function stok_rozeti(array $p): array
+{
+    return match (stock_state($p)) {
+        STOCK_OUT => ['no', '○ Stokta yok'],
+        STOCK_LOW => ['on', '◐ Azaldı'],
+        default   => ['on', '● Stokta'],
+    };
 }
 
 function render_products(array $CFG): void
@@ -393,13 +425,13 @@ function render_products(array $CFG): void
     }
     echo '</div>';
 
+    echo '<p class="hint" style="margin:0 0 10px">Fiyatı veya stok adedini satırda yazıp Enter’a basın ya da kutudan çıkın: hemen kaydedilir. Stok kutusu boşsa o ürünün adedi takip edilmez.</p>';
     echo '<form method="post" id="pf">' . csrf_field() . '<input type="hidden" name="do" value="price"><input type="hidden" name="back_q" value="' . h($backQ) . '"></form>'
         . '<div style="overflow-x:auto"><table><thead><tr><th></th><th>Ürün</th><th class="hide-m">Kategori</th><th>Fiyat (₺)</th><th>İndirim</th><th>Stok</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>';
 
     $sonSatir = count($rows) - 1;
     foreach ($rows as $gorunenSira => $p) {
-        $pr = pricing($p); $st = stock_state($p);
-        $i = product_index($list, $p['id']);
+        $pr = pricing($p); [$rozet, $rozetYazi] = stok_rozeti($p);
         echo '<tr id="u-' . h($p['id']) . '" class="' . ($p['active'] ? '' : 'off') . '" data-q="' . h(mb_strtolower($p['name']['tr'] . ' ' . $p['cat']['tr'] . ' ' . $p['sub']['tr'] . ' ' . $p['sku'] . ' ' . $p['brand'], 'UTF-8')) . '">'
             . '<td class="img"><img src="' . h($p['img']) . '" alt="" loading="lazy"></td>'
             . '<td><b>' . h($p['name']['tr']) . '</b><div class="muted">' . h(trim($p['size'] . ($p['sku'] !== '' ? ' · ' . $p['sku'] : ''), ' ·')) . '</div></td>'
@@ -410,30 +442,93 @@ function render_products(array $CFG): void
                 ? badge('%' . $pr['pct'] . ' · ' . money($pr['final']) . ' ₺', '#fff1d6', '#92400e')
                     . ($p['sale_end'] !== '' ? '<div class="muted">' . h(date('d.m.Y', strtotime($p['sale_end']))) . '’e kadar</div>' : '')
                 : ($p['sale_price'] !== null ? '<span class="muted">planlandı</span>' : '<span class="muted">—</span>')) . '</td>'
-            . '<td>' . ($p['track_stock']
-                ? '<input class="pin" style="width:72px!important" type="number" min="0" form="pf" name="stocks[' . h($p['id']) . ']" value="' . (int)$p['stock'] . '">'
-                : '<span class="muted">takip yok</span>')
+            . '<td><input class="pin" style="width:72px!important" type="text" inputmode="numeric" maxlength="6" autocomplete="off" form="pf" name="stocks[' . h($p['id']) . ']" value="' . ($p['track_stock'] ? (int)$p['stock'] : '') . '" placeholder="—" title="Stok adedi (boş: takip yok)">'
             . '<form method="post" style="margin-top:4px">' . csrf_field() . '<input type="hidden" name="do" value="stockflag"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '">'
-            . '<button class="st ' . ($st === STOCK_OUT ? 'no' : 'on') . '" title="Stok durumunu değiştir">' . ($st === STOCK_OUT ? '○ Stokta yok' : ($st === STOCK_LOW ? '◐ Azaldı' : '● Stokta')) . '</button></form></td>'
+            . '<button class="st ' . $rozet . '" title="Stok durumunu değiştir">' . $rozetYazi . '</button></form></td>'
             . '<td><form method="post">' . csrf_field() . '<input type="hidden" name="do" value="toggle"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '">'
             . '<button class="st ' . ($p['active'] ? 'on' : 'no') . '" title="Değiştirmek için tıklayın">' . ($p['active'] ? '● Satışta' : '○ Gizli') . '</button></form></td>'
             . '<td><div class="row-actions">'
-            . '<a class="btn ghost sm" href="' . admin_url(['p' => 'product', 'id' => $p['id']]) . '">Düzenle</a>'
+            . '<a class="btn ghost sm" href="' . admin_url(array_filter(['p' => 'product', 'id' => $p['id'], 'b' => $backQ])) . '">Düzenle</a>'
             // Pasiflik ekranda görünen listeye göre: süzgeçliyken de
             // “en üstteki” ürünün yukarı okları kapalı görünür.
             . tasi_dugmesi($p['id'], $backQ, 'top',    '⤒', 'En başa al', $gorunenSira === 0)
             . tasi_dugmesi($p['id'], $backQ, 'up',     '↑', 'Yukarı',     $gorunenSira === 0)
             . tasi_dugmesi($p['id'], $backQ, 'down',   '↓', 'Aşağı',      $gorunenSira === $sonSatir)
             . tasi_dugmesi($p['id'], $backQ, 'bottom', '⤓', 'En sona al', $gorunenSira === $sonSatir)
-            . '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="duplicate"><input type="hidden" name="id" value="' . h($p['id']) . '"><button class="btn ghost sm" title="Kopyala">⧉</button></form>'
+            . '<form method="post">' . csrf_field() . '<input type="hidden" name="do" value="duplicate"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '"><button class="btn ghost sm" title="Kopyala">⧉</button></form>'
             . '<form method="post" onsubmit="return confirm(' . h(json_encode($p['name']['tr'] . ' silinsin mi? Bu işlem geri alınamaz.', JSON_UNESCAPED_UNICODE)) . ')">' . csrf_field() . '<input type="hidden" name="do" value="delete"><input type="hidden" name="back_q" value="' . h($backQ) . '"><input type="hidden" name="id" value="' . h($p['id']) . '"><button class="btn red sm">Sil</button></form>'
             . '</div></td></tr>';
     }
     if (!$rows) echo '<tr><td colspan="8" class="muted" style="padding:22px">Bu filtreye uyan ürün yok.</td></tr>';
     echo '</tbody></table></div>'
         . '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn amber" form="pf">Fiyat ve stokları kaydet</button></div></div>'
-        . '<script>document.getElementById("q").addEventListener("input",function(e){var v=e.target.value.toLocaleLowerCase("tr");'
-        . 'document.querySelectorAll("tbody tr[data-q]").forEach(function(r){r.style.display=r.dataset.q.indexOf(v)>-1?"":"none"})});</script>';
+        . '<script>' . liste_betigi() . '</script>';
+}
+
+/** Ürün listesinin betiği: arama, yerinde kayıt, işlemden sonra aynı satıra dönüş. */
+function liste_betigi(): string
+{
+    return <<<'JS'
+(function () {
+  var q = document.getElementById('q'), f = document.getElementById('pf');
+  function oku(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function yaz(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  // --- Arama; bir ürün düzenlenip dönülünce aranan kelime yerinde kalır ---
+  function ara() {
+    var v = q.value.toLocaleLowerCase('tr');
+    document.querySelectorAll('tbody tr[data-q]').forEach(function (r) { r.style.display = r.dataset.q.indexOf(v) > -1 ? '' : 'none'; });
+  }
+  q.addEventListener('input', function () { yaz('yom-ara', q.value); ara(); });
+  var donus = location.hash.indexOf('#u-') === 0;
+  if (donus && oku('yom-ara')) { q.value = oku('yom-ara'); ara(); }
+  else if (!donus) yaz('yom-ara', '');
+
+  // --- Dönüş: önce ürünün satırı, satır artık listede yoksa eski kaydırma yeri ---
+  if (donus) addEventListener('load', function () {
+    if (document.getElementById('flash-err')) return;
+    var r = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (r) { r.style.display = ''; r.scrollIntoView(); }
+    else scrollTo(0, +oku('yom-yer') || 0);
+  });
+  addEventListener('pagehide', function () { yaz('yom-yer', Math.round(scrollY)); });
+
+  // --- Fiyat ve stok: kutudan çıkınca tek başına kaydedilir, sayfa yenilenmez ---
+  function kutular() { return document.querySelectorAll('input.pin[form=pf]'); }
+  function renk(k, r) { k.style.borderColor = r; k.style.boxShadow = r ? '0 0 0 2px ' + r : ''; }
+  function kaydet(k) {
+    var v = new FormData(), gonderilen = k.value;
+    v.append('csrf', f.elements.csrf.value);
+    v.append('do', 'price'); v.append('anlik', '1'); v.append(k.name, gonderilen);
+    renk(k, 'var(--amber)');
+    fetch(location.pathname + '?p=products', { method: 'POST', body: v, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        var stok = k.name.indexOf('stocks[') === 0, son = stok ? r.stok : r.fiyat;
+        k.defaultValue = son;
+        if (k.value === gonderilen) k.value = son;        // bu arada yeniden yazılmadıysa
+        var d = k.closest('tr').querySelector('[value=stockflag]').form.querySelector('button');
+        d.className = 'st ' + r.sinif; d.textContent = r.yazi;
+        renk(k, 'var(--green)');
+        setTimeout(function () { renk(k, ''); }, 1500);
+      })
+      .catch(function () {
+        renk(k, 'var(--red)');
+        alert('Kaydedilemedi. Yazdığınız değeri kontrol edin; doğruysa sayfayı yenileyip tekrar deneyin.');
+      });
+  }
+  kutular().forEach(function (k) {
+    k.addEventListener('change', function () { if (k.value.trim() !== k.defaultValue) kaydet(k); else renk(k, ''); });
+    k.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); k.blur(); } });
+  });
+  // Alttaki düğme yalnızca henüz kaydedilmemiş kutuları gönderir: uzun listede
+  // sunucunun alan sınırı (max_input_vars) aşılmaz, başka değişiklik ezilmez.
+  f.addEventListener('submit', function () {
+    kutular().forEach(function (k) { if (k.value.trim() === k.defaultValue) k.disabled = true; });
+  });
+})();
+JS;
 }
 
 function render_product(array $CFG): void
@@ -444,13 +539,15 @@ function render_product(array $CFG): void
     $p = null;
     foreach ($list as $x) if ($x['id'] === $id) $p = $x;
     $isNew = $p === null;
+    $backQ = (string)($_GET['b'] ?? '');                     // listenin süzgeci
     $v = fn(string $path, $d = '') => h($p ? (str_contains($path, '.') ? ($p[explode('.', $path)[0]][explode('.', $path)[1]] ?? $d) : ($p[$path] ?? $d)) : $d);
 
     echo '<h1>' . ($isNew ? 'Yeni ürün ekle' : 'Ürünü düzenle') . '</h1>'
         . '<p class="muted" style="margin:0 0 18px">Kaydettiğiniz anda sitedeki mağazada görünür. Alanların Türkçe olanları zorunludur; İngilizce alanlar boş bırakılırsa Türkçesi kullanılır.</p>'
         . '<form method="post" enctype="multipart/form-data">' . csrf_field()
         . '<input type="hidden" name="do" value="save"><input type="hidden" name="id" value="' . h($p['id'] ?? '') . '">'
-        . '<input type="hidden" name="back" value="' . ($isNew ? 'p=product' : 'p=product&id=' . h(urlencode((string)$id))) . '">';
+        . '<input type="hidden" name="back" value="' . ($isNew ? 'p=product' : 'p=product&id=' . h(urlencode((string)$id))) . ($backQ !== '' ? '&amp;b=' . h(urlencode($backQ)) : '') . '">'
+        . '<input type="hidden" name="back_q" value="' . h($backQ) . '">';
     if (!$isNew && $id !== '') {
         echo '<p class="hint" style="margin:0 0 14px">Ürün sayfası: <a href="' . h(urun_url((string)$id))
             . '" target="_blank" rel="noopener">sitede nasıl göründüğüne bakın ↗</a></p>';
@@ -566,7 +663,7 @@ function render_product(array $CFG): void
         . '</fieldset>';
 
     echo '<div class="sticky-actions"><button class="btn amber">Kaydet</button>'
-        . '<a class="btn ghost" href="' . admin_url(['p' => 'products']) . '">Vazgeç</a>'
+        . '<a class="btn ghost" href="./?p=products' . ($backQ !== '' ? '&amp;' . h($backQ) : '') . ($isNew ? '' : '#u-' . h(rawurlencode($id))) . '">Vazgeç</a>'
         . ($p ? '<span class="muted" style="margin-left:auto;align-self:center">Son güncelleme: ' . ($p['updated'] ? h(date('d.m.Y H:i', strtotime($p['updated']))) : '—') . '</span>' : '')
         . '</div></form>'
         . '<script>var SUBS=' . json_encode($subsJson, JSON_UNESCAPED_UNICODE) . ',CUR=' . json_encode($p['sub']['tr'] ?? '', JSON_UNESCAPED_UNICODE) . ';'
